@@ -9,7 +9,7 @@ export const pl = {
   },
   a11y: { skip: "Przejdź do treści", menu: "Menu", mainNav: "Menu główne", quick: "Szybki kontakt", langSwitch: "Język strony" },
   top: { address: "ul. Przykładowa 12, Warszawa", hours: "Pon–Pt 9:00–19:00, Sob 9:00–15:00", whatsapp: "WhatsApp" },
-  demoBanner: "Strona demonstracyjna: fikcyjny salon, dane i opinie przykładowe, zdjęcia wygenerowane przez AI",
+  demoBanner: "Demo: fikcyjny salon, dane i opinie przykładowe, zdjęcia z AI",
   langNames: { pl: "Polski", en: "English" },
   notFound: { title: "Nie znaleziono strony", text: "Tej strony nie ma. Wróć na stronę główną.", back: "Strona główna" },
   brandSub: "Salon fryzjerski · Warszawa",

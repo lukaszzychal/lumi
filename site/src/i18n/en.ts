@@ -11,7 +11,7 @@ export const en: Dict = {
   },
   a11y: { skip: "Skip to content", menu: "Menu", mainNav: "Main menu", quick: "Quick contact", langSwitch: "Site language" },
   top: { address: "ul. Przykładowa 12, Warsaw", hours: "Mon–Fri 9:00–19:00, Sat 9:00–15:00", whatsapp: "WhatsApp" },
-  demoBanner: "Demo website: fictional salon, sample data and reviews, AI-generated photos",
+  demoBanner: "Demo: fictional salon, sample data and reviews, AI photos",
   langNames: { pl: "Polski", en: "English" },
   notFound: { title: "Page not found", text: "This page does not exist. Go back to the home page.", back: "Home page" },
   brandSub: "Hair salon · Warsaw",
