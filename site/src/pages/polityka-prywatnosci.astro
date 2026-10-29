@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import Privacy from "../components/Privacy.astro";
+import { pl } from "../i18n/pl";
+---
+
+<Base lang="pl" page="privacy" title={pl.meta.privacyTitle} description={pl.privacy.paras[0]}>
+  <Privacy lang="pl" />
+</Base>

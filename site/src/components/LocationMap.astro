@@ -1,0 +1,95 @@
+---
+import { salon, type Lang } from "../config";
+import { pl } from "../i18n/pl";
+import { en } from "../i18n/en";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const m = (lang === "pl" ? pl : en).map;
+const { lat, lon } = salon.geo;
+const d = 0.006; // połowa szerokości kadru mapy w stopniach
+const bbox = [lon - d, lat - d * 0.6, lon + d, lat + d * 0.6].map((n) => n.toFixed(4)).join("%2C");
+const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lon}`;
+const dest = `${lat},${lon}`;
+const links = [
+  { label: m.google, href: `https://www.google.com/maps/dir/?api=1&destination=${dest}` },
+  { label: m.apple, href: `https://maps.apple.com/?daddr=${dest}` },
+  { label: m.osm, href: `https://www.openstreetmap.org/directions?to=${lat}%2C${lon}` },
+];
+---
+
+<div class="space-y-3 rounded-xl bg-surface-low p-5" data-map data-src={embed} data-title={m.frameTitle} data-attribution={m.attribution}>
+  <h3 class="text-label-md font-semibold uppercase tracking-wider text-on-surface-variant">{m.title}</h3>
+
+  <div class="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-highest" data-map-slot>
+    <svg viewBox="0 0 400 300" role="img" aria-label={m.staticAlt} class="absolute inset-0 h-full w-full">
+      <rect width="400" height="300" fill="#f6dccf"></rect>
+      <g fill="#efc5b8">
+        <rect x="12" y="14" width="110" height="70" rx="4"></rect>
+        <rect x="140" y="14" width="96" height="70" rx="4"></rect>
+        <rect x="256" y="14" width="132" height="70" rx="4"></rect>
+        <rect x="12" y="104" width="76" height="82" rx="4"></rect>
+        <rect x="108" y="104" width="128" height="82" rx="4"></rect>
+        <rect x="256" y="104" width="132" height="82" rx="4"></rect>
+        <rect x="12" y="206" width="150" height="80" rx="4"></rect>
+        <rect x="182" y="206" width="206" height="80" rx="4"></rect>
+      </g>
+      <rect x="108" y="104" width="128" height="82" rx="4" fill="#e9d2b6"></rect>
+      <g stroke="#fff8f6" stroke-width="9" stroke-linecap="round" fill="none">
+        <path d="M0 94h400M0 196h400M130 0v300M246 0v300"></path>
+      </g>
+      <path d="M0 262 L400 36" stroke="#fff8f6" stroke-width="12" stroke-linecap="round" fill="none"></path>
+      <path d="M200 196c-16-22-26-34-26-50a26 26 0 1 1 52 0c0 16-10 28-26 50z" fill="#9e4f2a" transform="translate(0 -6)"></path>
+      <circle cx="200" cy="140" r="9" fill="#fff8f6"></circle>
+    </svg>
+  </div>
+
+  <p class="text-label-sm uppercase text-on-surface-variant">{m.sample}</p>
+
+  <button type="button" class="btn btn-primary w-full" data-map-load>{m.show}</button>
+  <p class="text-body-sm text-on-surface-variant" data-map-hint>{m.hint}</p>
+  <noscript>
+    <a class="underline underline-offset-4" href={links[2].href} rel="noopener" target="_blank">{m.noscript}</a>
+  </noscript>
+
+  <div>
+    <h4 class="mb-2 text-label-md font-semibold uppercase tracking-wider">{m.directions}</h4>
+    <ul class="flex flex-wrap gap-2">
+      {
+        links.map((l) => (
+          <li>
+            <a class="btn btn-secondary" href={l.href} rel="noopener" target="_blank">{l.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<script>
+  // Mapa ładuje się dopiero po kliknięciu (bez zewnętrznych zasobów przy wejściu na stronę; RODO i wydajność).
+  document.querySelectorAll<HTMLElement>("[data-map]").forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>("[data-map-load]");
+    const slot = box.querySelector<HTMLElement>("[data-map-slot]");
+    if (!btn || !slot) return;
+    btn.addEventListener("click", () => {
+      const frame = document.createElement("iframe");
+      frame.src = box.dataset.src ?? "";
+      frame.title = box.dataset.title ?? "Map";
+      frame.loading = "lazy";
+      frame.referrerPolicy = "no-referrer";
+      frame.className = "absolute inset-0 h-full w-full border-0";
+      slot.replaceChildren(frame);
+      box.querySelector("[data-map-hint]")?.replaceWith(
+        Object.assign(document.createElement("p"), {
+          className: "text-body-sm text-on-surface-variant",
+          textContent: box.dataset.attribution ?? "",
+        }),
+      );
+      btn.remove();
+      frame.focus();
+    });
+  });
+</script>

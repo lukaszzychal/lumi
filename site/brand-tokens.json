@@ -1,0 +1,26 @@
+{
+  "brand": "Studio Lumi",
+  "direction": "Wariant 3 ze Stitcha „witty editorial”, A1 v2 (surface #FFF8F6, terakota #9E4F2A)",
+  "color": {
+    "surface": "#FFF8F6",
+    "surface-container": "#FFEAE1",
+    "blush": "#EFC5B8",
+    "terra": "#9E4F2A",
+    "brown": "#3B2A22",
+    "on-surface": "#271811"
+  },
+  "contrast": {
+    "brown_on_cream": ">= 9:1",
+    "terra_on_cream": "~4.7:1 (AA dla tekstu)",
+    "cream_on_terra": "~4.7:1"
+  },
+  "font": {
+    "display": "EB Garamond 400",
+    "text": "DM Sans (variable)"
+  },
+  "radius": "2/4/8/12 px, bez pill",
+  "motion": {
+    "curve": "cubic-bezier(0.22, 0.7, 0.2, 1)",
+    "rule": "jeden efekt-bohater; prefers-reduced-motion wyłącza ruch"
+  }
+}

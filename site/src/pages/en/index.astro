@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import Home from "../../components/Home.astro";
+import { en } from "../../i18n/en";
+---
+
+<Base lang="en" page="home" title={en.meta.title} description={en.meta.description}>
+  <Home lang="en" />
+</Base>

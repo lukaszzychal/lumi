@@ -1,0 +1,16 @@
+---
+import { paths, type Lang } from "../config";
+import { pl } from "../i18n/pl";
+import { en } from "../i18n/en";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (lang === "pl" ? pl : en).privacy;
+---
+
+<main id="tresc" class="px-5 py-12 md:px-8 lg:px-16">
+  <div class="mx-auto max-w-3xl space-y-4">
+    <h1 class="font-serif text-h-lg-m md:text-h-lg">{t.title}</h1>
+    {t.paras.map((p) => <p class="text-body-md">{p}</p>)}
+    <p><a class="underline underline-offset-4" href={paths.home[lang]}>{t.back}</a></p>
+  </div>
+</main>

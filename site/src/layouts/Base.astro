@@ -1,0 +1,156 @@
+---
+import "@fontsource/eb-garamond/400.css";
+import "@fontsource-variable/dm-sans";
+import "../styles/global.css";
+import dmLatin from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
+import dmExt from "@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url";
+import ebLatin from "@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url";
+import ebExt from "@fontsource/eb-garamond/files/eb-garamond-latin-ext-400-normal.woff2?url";
+import { allowIndexing, langs, paths, salon, salonJsonLd, siteUrl, type Lang, type PageKey } from "../config";
+import { pl } from "../i18n/pl";
+import { en } from "../i18n/en";
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  title: string;
+  description: string;
+}
+const { lang, page, title, description } = Astro.props;
+const t = lang === "pl" ? pl : en;
+const abs = (l: Lang) => new URL(paths[page][l], siteUrl).toString();
+const canonical = abs(lang);
+const home = paths.home[lang];
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fff8f6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {[dmLatin, dmExt, ebLatin, ebExt].map((href) => <link rel="preload" as="font" type="font/woff2" crossorigin href={href} />)}
+    {
+      allowIndexing ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          {langs.map((l) => (
+            <link rel="alternate" hreflang={l} href={abs(l)} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={abs("pl")} />
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={lang === "pl" ? "pl_PL" : "en_US"} />
+          <script type="application/ld+json" set:html={JSON.stringify(salonJsonLd(lang))} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex, nofollow" />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#tresc">{t.a11y.skip}</a>
+    <div class="bg-inverse-surface px-5 py-1.5 text-center text-label-sm uppercase text-inverse-on-surface">{t.demoBanner}</div>
+
+    <header class="sticky top-0 z-50 bg-surface shadow-[0_1px_8px_rgba(59,42,34,0.06)]">
+      <div class="hidden items-center justify-between bg-surface-low px-8 py-1 text-label-sm uppercase text-on-surface-variant md:flex lg:px-16">
+        <span>{t.top.address} <span class="mx-2 opacity-40">/</span> {t.top.hours}</span>
+        <span>
+          <a class="inline-block py-1 hover:text-primary" href={salon.phoneHref}>{salon.phone}</a>
+          <span class="mx-2 opacity-40">/</span>
+          <a class="inline-block py-1 hover:text-primary" href={salon.whatsappHref} rel="noopener" target="_blank">{t.top.whatsapp}</a>
+        </span>
+      </div>
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:h-20 md:px-8 lg:px-16">
+        <a class="group flex flex-col" href={home}>
+          <span class="whitespace-nowrap font-serif text-h-md leading-none text-on-surface group-hover:text-primary">{salon.name}</span>
+          <span class="mt-1 hidden text-label-sm uppercase tracking-[0.2em] text-on-surface-variant md:block">{t.brandSub}</span>
+        </a>
+
+        <nav class="hidden items-center gap-1 text-label-md uppercase lg:flex" aria-label={t.a11y.mainNav}>
+          {t.nav.map((n) => (
+            <a class="rounded-md px-3 py-2 text-on-surface-variant hover:bg-surface-mid hover:text-on-surface" href={page === "home" ? n.href : home + n.href}>{n.label}</a>
+          ))}
+        </nav>
+
+        <div class="flex items-center gap-2 md:gap-3">
+          <div class="flex items-center text-label-md font-semibold uppercase" role="group" aria-label={t.a11y.langSwitch}>
+            {langs.map((l, i) => (
+              <>
+                {i > 0 && <span class="opacity-40" aria-hidden="true">/</span>}
+                <a
+                  class:list={["flex min-h-11 min-w-9 items-center justify-center px-1", l === lang ? "text-primary underline underline-offset-4" : "text-on-surface-variant hover:text-on-surface"]}
+                  href={paths[page][l]}
+                  hreflang={l}
+                  lang={l}
+                  aria-label={`${l.toUpperCase()}, ${t.langNames[l]}`}
+                  aria-current={l === lang ? "page" : undefined}>{l}</a>
+              </>
+            ))}
+          </div>
+          <a class="btn btn-primary hidden sm:inline-flex" href={salon.phoneHref}>{t.cta}</a>
+          <details class="relative lg:hidden" data-menu>
+            <summary class="flex min-h-11 cursor-pointer list-none items-center px-2 text-label-lg font-semibold [&::-webkit-details-marker]:hidden">{t.a11y.menu}</summary>
+            <nav class="absolute right-0 top-full grid min-w-52 gap-1 rounded-lg bg-surface-high p-4 shadow-md" aria-label={t.a11y.mainNav}>
+              {t.nav.map((n) => (
+                <a class="flex min-h-11 items-center text-label-lg uppercase" href={page === "home" ? n.href : home + n.href}>{n.label}</a>
+              ))}
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="bg-surface-low px-5 py-12 md:px-8 lg:px-16">
+      <div class="mx-auto grid max-w-7xl gap-10 md:grid-cols-12">
+        <div class="md:col-span-5">
+          <div class="font-serif text-h-lg-m md:text-h-lg">{salon.name}</div>
+          <p class="mt-3 max-w-md text-body-md text-on-surface-variant">{t.footer.about}</p>
+          <p class="mt-4 text-label-sm uppercase text-on-surface-variant">{t.footer.rights}</p>
+        </div>
+        <div class="md:col-span-4">
+          <div class="text-label-md font-semibold uppercase">{t.footer.hoursTitle}</div>
+          <p class="mt-3 text-body-sm">{t.contact.place.text}</p>
+          {t.contact.hours.lines.map((l) => <p class="text-body-sm">{l}</p>)}
+          <p class="text-body-sm">{t.contact.hours.closed}</p>
+        </div>
+        <div class="md:col-span-3">
+          <div class="text-label-md font-semibold uppercase">{t.footer.contactTitle}</div>
+          <p class="mt-3"><a class="inline-block py-1 font-serif text-h-sm" href={salon.phoneHref}>{salon.phone}</a></p>
+          <p class="text-body-sm"><a class="inline-block py-1.5 underline underline-offset-4" href={salon.whatsappHref} rel="noopener" target="_blank">{t.footer.wa}</a></p>
+          <p class="text-body-sm">{salon.email}</p>
+        </div>
+      </div>
+      <p class="mx-auto mt-10 max-w-7xl border-t border-outline-variant pt-6 text-body-sm text-on-surface-variant">
+        {t.footer.demo} <a class="underline underline-offset-4" href={paths.privacy[lang]}>{t.footer.privacy}</a>
+      </p>
+    </footer>
+
+    <nav class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 bg-inverse-surface md:hidden" aria-label={t.a11y.quick}>
+      <a class="flex min-h-14 items-center justify-center text-label-lg font-semibold text-inverse-on-surface" href={salon.phoneHref}>{t.bar.call}</a>
+      <a class="flex min-h-14 items-center justify-center border-l border-white/20 text-label-lg font-semibold text-inverse-on-surface" href={salon.whatsappHref} rel="noopener" target="_blank">{t.bar.wa}</a>
+      <a class="flex min-h-14 items-center justify-center border-l border-white/20 text-label-lg font-semibold text-inverse-on-surface" href={page === "home" ? "#cennik" : home + "#cennik"}>{t.bar.prices}</a>
+    </nav>
+    <script>
+      // Menu mobilne: zamknij po wyborze linku i klawiszem Escape (reszta strony działa bez JS).
+      document.querySelectorAll<HTMLDetailsElement>("details[data-menu]").forEach((d) => {
+        d.addEventListener("click", (e) => {
+          if ((e.target as HTMLElement).closest("a")) d.open = false;
+        });
+        d.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && d.open) {
+            d.open = false;
+            d.querySelector("summary")?.focus();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
