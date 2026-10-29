@@ -40,7 +40,7 @@ const spans = ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4", "lg:col-span-4
         </h1>
         <p class="fade-up max-w-2xl pt-1 font-serif text-h-sm leading-relaxed text-on-surface-variant md:text-h-md">{t.hero.lead}</p>
 
-        <div class="fade-up mt-6 flex flex-col items-start justify-between gap-4 rounded-lg bg-secondary-container p-4 text-on-secondary-container sm:flex-row sm:items-center">
+        <div data-hero-cta class="fade-up mt-6 flex flex-col items-start justify-between gap-4 rounded-lg bg-secondary-container p-4 text-on-secondary-container sm:flex-row sm:items-center">
           <div>
             <div class="text-label-lg font-bold text-on-surface">{t.hero.rule.title}</div>
             <div class="text-body-sm">{t.hero.rule.text}</div>
@@ -70,7 +70,7 @@ const spans = ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4", "lg:col-span-4
   </section>
 
   <section class="my-7 px-5 md:px-8 lg:px-16" aria-labelledby="h-window">
-    <div class="relative mx-auto max-w-7xl overflow-hidden rounded-xl bg-surface-highest">
+    <div class="relative mx-auto max-w-7xl overflow-hidden rounded-xl bg-inverse-surface">
       <Picture
         src={hero}
         formats={["avif", "webp"]}
@@ -81,7 +81,7 @@ const spans = ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4", "lg:col-span-4
         decoding="async"
         class="h-[380px] w-full object-cover object-center md:h-[500px]"
       />
-      <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-inverse-surface/85 via-inverse-surface/25 to-transparent p-5 md:p-12">
+      <div class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/75 to-inverse-surface/20 p-5 md:p-12">
         <div class="max-w-xl space-y-2 text-inverse-on-surface">
           <span class="text-label-sm uppercase tracking-widest">{t.window.kicker}</span>
           <h2 id="h-window" class="font-serif text-h-lg-m md:text-h-lg">{t.window.title}</h2>
@@ -130,7 +130,7 @@ const spans = ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4", "lg:col-span-4
 
       <div class="flex flex-col items-start justify-between gap-3 rounded-lg bg-surface-mid p-5 text-body-sm md:flex-row md:items-center">
         <span>{t.prices.note}</span>
-        <a class="text-label-md font-semibold text-primary underline underline-offset-4" href={salon.whatsappHref} rel="noopener" target="_blank">{t.prices.ask}</a>
+        <a class="inline-flex min-h-11 items-center text-label-md font-semibold text-primary underline underline-offset-4" href={salon.whatsappHref} rel="noopener" target="_blank">{t.prices.ask}</a>
       </div>
     </div>
   </section>
@@ -156,7 +156,7 @@ const spans = ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4", "lg:col-span-4
                   sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
                   alt={it.alt}
                   loading="lazy"
-                  class="aspect-[4/3] w-full object-cover"
+                  class="aspect-[4/3] w-full object-cover lg:aspect-auto lg:h-72 xl:h-80"
                 />
                 <span class="absolute left-3 top-3 rounded-sm bg-surface px-2 text-label-sm uppercase">{it.n}</span>
               </div>
@@ -176,7 +176,7 @@ const spans = ["lg:col-span-5", "lg:col-span-3", "lg:col-span-4", "lg:col-span-4
       <span class="text-label-sm font-bold uppercase text-primary">{t.reviews.kicker}</span>
       <h2 id="h-reviews" class="mt-1 font-serif text-h-lg-m md:text-h-lg">{t.reviews.title}</h2>
       <p class="mt-2 text-body-sm text-on-surface-variant">{t.reviews.text}</p>
-      <ul class="mt-8 grid gap-4 md:grid-cols-3">
+      <ul class="mt-8 grid gap-4 lg:grid-cols-3">
         {
           t.reviews.items.map((r) => (
             <li class="flex flex-col justify-between gap-5 rounded-lg bg-surface p-6">
