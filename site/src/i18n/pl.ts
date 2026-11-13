@@ -132,6 +132,7 @@ export const pl = {
     rights: "© 2026 Studio Lumi (demo).",
     demo: "Strona demonstracyjna wykonana jako część portfolio. Salon, adres, opinie i zdjęcia są fikcyjne lub wygenerowane. Bez cookies i analityki; mapa ładuje się dopiero po kliknięciu.",
     privacy: "Polityka prywatności (przykładowa)",
+    hub: "Wszystkie etapy projektu Lumi",
   },
   bar: { call: "Zadzwoń", wa: "WhatsApp", prices: "Cennik" },
   privacy: {

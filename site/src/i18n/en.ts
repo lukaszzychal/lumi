@@ -134,6 +134,7 @@ export const en: Dict = {
     rights: "© 2026 Studio Lumi (demo).",
     demo: "A demo website made as part of a portfolio. The salon, address, reviews and photos are fictional or AI-generated. No cookies or analytics; the map loads only after you click.",
     privacy: "Privacy policy (sample)",
+    hub: "All stages of the Lumi project",
   },
   bar: { call: "Call", wa: "WhatsApp", prices: "Prices" },
   privacy: {

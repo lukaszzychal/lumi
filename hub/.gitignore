@@ -1,0 +1,5 @@
+dist-indexable/
+dist/
+node_modules/
+.env
+.wrangler/
