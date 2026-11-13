@@ -1,0 +1,8 @@
+{
+  "name": "lumi-gallery",
+  "private": true,
+  "type": "module",
+  "description": "Zrzuty ekranu wszystkich scenariuszy aplikacji (klient i administrator) do galerii portfolio. Używa zainstalowanego Chrome.",
+  "scripts": { "gallery": "node gallery.mjs" },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}

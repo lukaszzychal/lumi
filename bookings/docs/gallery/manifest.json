@@ -1,0 +1,254 @@
+[
+  {
+    "device": "desktop",
+    "file": "desktop/01-strona-glowna.png",
+    "title": "Strona główna Studio Lumi",
+    "scenario": "Klient: pierwsze wrażenie"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/02-strona-glowna-cennik.png",
+    "title": "Cała strona z cennikiem",
+    "scenario": "Klient: cennik"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/03-rezerwacja-krok1-usluga.png",
+    "title": "Krok 1: wybór usługi",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/04-rezerwacja-krok2-osoba.png",
+    "title": "Krok 2: wybór osoby",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/05-rezerwacja-krok3-termin.png",
+    "title": "Krok 3: dzień i godzina (łuk światła)",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/06-rezerwacja-krok3-wybrany-termin.png",
+    "title": "Wybrany termin i pasek „Dalej”",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/07-rezerwacja-krok4-dane.png",
+    "title": "Krok 4: dane klientki",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/08-rezerwacja-krok4-walidacja.png",
+    "title": "Walidacja formularza z czytelnymi komunikatami",
+    "scenario": "Klient: błędy formularza"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/09-rezerwacja-krok4-wypelnione.png",
+    "title": "Wypełniony formularz ze zgodą",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/10-rezerwacja-krok5-potwierdzenie.png",
+    "title": "Potwierdzenie rezerwacji",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/11-kolizja-termin-zajety.png",
+    "title": "Termin zajęty przez kogoś innego: komunikat zamiast podwójnej rezerwacji",
+    "scenario": "Klient: kolizja terminów"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/12-mail-potwierdzenie.png",
+    "title": "Mail z potwierdzeniem i linkiem do odwołania",
+    "scenario": "Klient: mail"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/13-odwolanie-szczegoly.png",
+    "title": "Odwołanie wizyty: szczegóły z linku",
+    "scenario": "Klient: odwołanie"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/14-odwolanie-gotowe.png",
+    "title": "Wizyta odwołana, termin znów wolny",
+    "scenario": "Klient: odwołanie"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/20-panel-dzis.png",
+    "title": "Panel: wizyty na dziś",
+    "scenario": "Administrator: panel wizyt"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/21-panel-dzien-wg-osob.png",
+    "title": "Panel: dzień wg osób",
+    "scenario": "Administrator: panel wizyt"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/22-panel-tydzien.png",
+    "title": "Panel: tydzień z obłożeniem",
+    "scenario": "Administrator: panel wizyt"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/23-panel-odwolanie-potwierdzenie.png",
+    "title": "Panel: potwierdzenie odwołania wizyty",
+    "scenario": "Administrator: odwołanie z panelu"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/24-panel-wizyta-odwolana.png",
+    "title": "Panel: wizyta odwołana, klientka dostaje wiadomość",
+    "scenario": "Administrator: odwołanie z panelu"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/26-admin-uslugi.png",
+    "title": "Administrator: lista usług salonu",
+    "scenario": "Administrator: cennik"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/27-admin-usluga-edycja.png",
+    "title": "Administrator: edycja usługi (czas, przerwa, cena)",
+    "scenario": "Administrator: cennik"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/28-admin-zespol.png",
+    "title": "Administrator: zespół salonu",
+    "scenario": "Administrator: zespół"
+  },
+  {
+    "device": "desktop",
+    "file": "desktop/29-admin-osoba-grafik.png",
+    "title": "Administrator: grafik pracy i urlopy osoby",
+    "scenario": "Administrator: zespół"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/01-strona-glowna.png",
+    "title": "Strona główna Studio Lumi",
+    "scenario": "Klient: pierwsze wrażenie"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/02-strona-glowna-cennik.png",
+    "title": "Cała strona z cennikiem",
+    "scenario": "Klient: cennik"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/03-rezerwacja-krok1-usluga.png",
+    "title": "Krok 1: wybór usługi",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/04-rezerwacja-krok2-osoba.png",
+    "title": "Krok 2: wybór osoby",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/05-rezerwacja-krok3-termin.png",
+    "title": "Krok 3: dzień i godzina (łuk światła)",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/06-rezerwacja-krok3-wybrany-termin.png",
+    "title": "Wybrany termin i pasek „Dalej”",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/07-rezerwacja-krok4-dane.png",
+    "title": "Krok 4: dane klientki",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/08-rezerwacja-krok4-walidacja.png",
+    "title": "Walidacja formularza z czytelnymi komunikatami",
+    "scenario": "Klient: błędy formularza"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/09-rezerwacja-krok4-wypelnione.png",
+    "title": "Wypełniony formularz ze zgodą",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/10-rezerwacja-krok5-potwierdzenie.png",
+    "title": "Potwierdzenie rezerwacji",
+    "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/11-kolizja-termin-zajety.png",
+    "title": "Termin zajęty przez kogoś innego: komunikat zamiast podwójnej rezerwacji",
+    "scenario": "Klient: kolizja terminów"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/12-mail-potwierdzenie.png",
+    "title": "Mail z potwierdzeniem i linkiem do odwołania",
+    "scenario": "Klient: mail"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/13-odwolanie-szczegoly.png",
+    "title": "Odwołanie wizyty: szczegóły z linku",
+    "scenario": "Klient: odwołanie"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/14-odwolanie-gotowe.png",
+    "title": "Wizyta odwołana, termin znów wolny",
+    "scenario": "Klient: odwołanie"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/20-panel-dzis.png",
+    "title": "Panel: wizyty na dziś",
+    "scenario": "Administrator: panel wizyt"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/21-panel-dzien-wg-osob.png",
+    "title": "Panel: dzień wg osób",
+    "scenario": "Administrator: panel wizyt"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/22-panel-tydzien.png",
+    "title": "Panel: tydzień z obłożeniem",
+    "scenario": "Administrator: panel wizyt"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/23-panel-odwolanie-potwierdzenie.png",
+    "title": "Panel: potwierdzenie odwołania wizyty",
+    "scenario": "Administrator: odwołanie z panelu"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/24-panel-wizyta-odwolana.png",
+    "title": "Panel: wizyta odwołana, klientka dostaje wiadomość",
+    "scenario": "Administrator: odwołanie z panelu"
+  }
+]

@@ -1,0 +1,76 @@
+# Lokalne środowisko A2 (Studio Lumi: Rezerwacje). Tylko do rozwoju; hasła poniżej to wartości testowe.
+# Użycie: make up, make wp-install, potem http://localhost:8080 (panel: /wp-admin). Maile: http://localhost:8025 (Mailpit).
+name: lumi-rezerwacje
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${DB_NAME:-lumi}
+  WORDPRESS_DB_USER: ${DB_USER:-lumi}
+  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-lumi_local_only}
+
+x-wp-volumes: &wp-volumes
+  - wp:/var/www/html
+  - ./plugins/lumi-booking:/var/www/html/wp-content/plugins/lumi-booking
+  - ./theme/lumi:/var/www/html/wp-content/themes/lumi
+  - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
+  - ./docker/php/security.ini:/usr/local/etc/php/conf.d/zz-security.ini:ro
+  - ./docker/apache/security.conf:/etc/apache2/conf-enabled/zz-security.conf:ro
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-lumi}
+      MARIADB_USER: ${DB_USER:-lumi}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-lumi_local_only}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-lumi_root_local_only}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_520_ci"]
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.4-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WP_PORT:-8080}:80"
+    environment:
+      <<: *wp-env
+      WORDPRESS_DEBUG: "1"
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_DEBUG_DISPLAY', false);
+        define('WP_DEBUG_LOG', true);
+    volumes: *wp-volumes
+
+  wpcli:
+    image: wordpress:cli-php8.4
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *wp-env
+    volumes: *wp-volumes
+    entrypoint: ["wp"]
+
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
+
+volumes:
+  db:
+  wp:

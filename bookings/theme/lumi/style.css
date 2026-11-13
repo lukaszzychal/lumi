@@ -1,0 +1,26 @@
+/*
+Theme Name: Studio Lumi (demo)
+Theme URI: https://lumi.lukaszzychal.dev/
+Author: Łukasz Zychal
+Description: Motyw blokowy (FSE) fikcyjnego salonu Studio Lumi, etap 2 ścieżki "od wizytówki do SaaS". Tokeny wyglądu z wizytówki A1 w theme.json. Demo, dane fikcyjne.
+Version: 0.1.0
+Requires at least: 6.5
+Requires PHP: 8.4
+License: Proprietary
+Text Domain: lumi
+*/
+
+/* Style poza theme.json: tylko to, czego theme.json nie wyrazi. */
+.lumi-demo-banner { text-transform: uppercase; letter-spacing: 0.08em; }
+.lumi-header { border-bottom: 1px solid var(--wp--preset--color--line); }
+.lumi-footer a { color: inherit; }
+.lumi-hero { border-radius: 8px; overflow: hidden; }
+.lumi-hero p { max-width: 40rem; }
+/* Tekst na zdjęciu: przyciemnienie mocniejsze po stronie tekstu (kontrast AA), zdjęcie po prawej zostaje jasne. Kolor z palety (inverse). */
+.lumi-hero .wp-block-cover__background { background: linear-gradient(90deg, rgb(61 44 37 / .9) 0%, rgb(61 44 37 / .8) 45%, rgb(61 44 37 / .2) 100%) !important; opacity: 1 !important; }
+@media (max-width: 781px) {
+	.lumi-hero .wp-block-cover__background { background: linear-gradient(0deg, rgb(61 44 37 / .9) 0%, rgb(61 44 37 / .78) 55%, rgb(61 44 37 / .3) 100%) !important; }
+}
+.lumi-hero h1 { max-width: 22ch; }
+.wp-block-navigation a { text-decoration: none; }
+.wp-block-navigation a:hover { text-decoration: underline; text-underline-offset: 4px; }

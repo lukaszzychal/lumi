@@ -1,0 +1,78 @@
+/* Panel Studio Lumi: tokeny jak w motywie (DESIGN.md). Style tylko wewnątrz .lp, żeby nie ruszać wp-admin. */
+.lp {
+  --lp-surface: #fff8f6; --lp-low: #fff0ec; --lp-ink: #2a1712; --lp-muted: #54433e; --lp-line: #d8c2bb;
+  --lp-primary: #9e4f2a; --lp-primary-soft: #fde0d6; --lp-focus: #1a4fd6;
+  max-width: 1100px; margin: 1rem 0; padding: 1rem 1.25rem 2rem; background: var(--lp-surface); color: var(--lp-ink);
+  font-family: "DM Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.5; box-sizing: border-box;
+}
+.lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
+.lp-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; align-items: baseline; margin-bottom: 1rem; }
+.lp-brand { margin: 0; font-family: "EB Garamond", Georgia, serif; font-size: 1.6rem; }
+.lp-demo { margin: 0; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--lp-muted); }
+.lp-bar-nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; margin-bottom: 1.25rem; }
+.lp-tabs, .lp-move { display: flex; gap: .5rem; flex-wrap: wrap; }
+.lp-tab, .lp-btn { min-height: 44px; padding: 0 1rem; border: 1px solid var(--lp-line); border-radius: 4px; background: #fff; color: var(--lp-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.lp-tab[aria-pressed="true"] { background: var(--lp-primary); border-color: var(--lp-primary); color: #fff; }
+.lp-btn:hover, .lp-tab:hover { border-color: var(--lp-primary); }
+.lp button:focus-visible, .lp a:focus-visible, .lp-scroll:focus-visible { outline: 3px solid var(--lp-focus); outline-offset: 2px; }
+.lp-h { margin: 0; font-family: "EB Garamond", Georgia, serif; font-size: 2rem; font-weight: 400; }
+.lp-sub { margin: .25rem 0 1.25rem; color: var(--lp-muted); }
+.lp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lp-error { padding: .75rem 1rem; border-left: 4px solid #b3261e; background: #fdecea; }
+.lp-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lp-line); }
+.lp-item { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--lp-line); }
+.lp-time strong { display: block; font-family: "EB Garamond", Georgia, serif; font-size: 1.5rem; font-weight: 400; line-height: 1.1; }
+.lp-time span { font-size: .85rem; color: var(--lp-muted); }
+.lp-who { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; font-weight: 600; }
+.lp-chip { padding: .1rem .5rem; border-radius: 3px; background: var(--lp-primary); color: #fff; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.lp-what { margin: .15rem 0 0; color: var(--lp-muted); font-size: .9rem; }
+.lp-phone { display: inline-flex; align-items: center; min-height: 44px; color: var(--lp-primary); font-size: .9rem; }
+.lp-scroll { overflow-x: auto; border: 1px solid var(--lp-line); }
+.lp-table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: center; }
+.lp-table th, .lp-table td { padding: .6rem .5rem; border: 1px solid var(--lp-line); }
+.lp-table thead th, .lp-table tbody th { background: var(--lp-low); font-weight: 600; }
+.lp-table tbody th { text-align: center; width: 8rem; }
+.lp-num { display: block; font-family: "EB Garamond", Georgia, serif; font-size: 1.6rem; line-height: 1.1; }
+.lp-unit { display: block; font-size: .8rem; color: var(--lp-muted); margin-bottom: .4rem; }
+.lp-bar { display: block; height: 6px; border-radius: 3px; background: var(--lp-primary-soft); overflow: hidden; }
+.lp-bar i { display: block; height: 100%; background: var(--lp-primary); }
+.lp-off { background: repeating-linear-gradient(135deg, #fff8f6, #fff8f6 6px, #fdece6 6px, #fdece6 12px); }
+.lp-offtext { color: var(--lp-muted); font-size: .85rem; }
+.lp-note { margin: .75rem 0 0; color: var(--lp-muted); font-size: .9rem; }
+@media (max-width: 520px) {
+  .lp { padding: .75rem .75rem 1.5rem; }
+  .lp-item { grid-template-columns: 4.5rem 1fr; gap: .75rem; }
+  .lp-h { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .lp-bar i { transition: width .3s ease; } }
+
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: .25rem; }
+.lp-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 600; }
+.lp-danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+.lp-btn[disabled] { opacity: .5; cursor: progress; }
+.lp-notice { padding: .75rem 1rem; border-left: 4px solid var(--lp-primary); background: var(--lp-low); }
+.lp-tl { min-width: 560px; }
+.lp-tl-head, .lp-tl-body { display: grid; grid-template-columns: 4rem repeat(var(--cols), 1fr); }
+.lp-tl-head span { padding: .5rem; text-align: center; font-family: "EB Garamond", Georgia, serif; font-size: 1.25rem; border-bottom: 1px solid var(--lp-line); }
+.lp-tl-body { position: relative; }
+.lp-tl-axis { list-style: none; margin: 0; padding: 0; }
+.lp-tl-axis li { border-top: 1px solid var(--lp-line); padding: 0 .4rem; font-family: "EB Garamond", Georgia, serif; font-size: .95rem; color: var(--lp-muted); }
+.lp-tl-col { position: relative; border-left: 1px solid var(--lp-line); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(54px - 1px), var(--lp-line) calc(54px - 1px), var(--lp-line) 54px); }
+.lp-tl-item { position: absolute; left: 4px; right: 4px; overflow: hidden; padding: .2rem .4rem; border-left: 3px solid var(--lp-primary); border-radius: 3px; background: var(--lp-primary-soft); font-size: .8rem; line-height: 1.3; }
+.lp-tl-item strong { display: block; }
+.lp-tl-item span { display: block; color: var(--lp-muted); }
+
+/* Telefon: oś dnia (wg osób) i tabela tygodnia mieszczą się w szerokości ekranu bez przewijania poziomego. */
+@media (max-width: 520px) {
+  .lp-tl { min-width: 0; }
+  .lp-tl-head, .lp-tl-body { grid-template-columns: 2.6rem repeat(var(--cols), 1fr); }
+  .lp-tl-head span { padding: .4rem .1rem; font-size: 1.05rem; }
+  .lp-tl-axis li { padding: 0 .2rem; font-size: .75rem; }
+  .lp-tl-item { left: 2px; right: 2px; padding: .15rem .25rem; font-size: .68rem; line-height: 1.25; }
+  .lp-table { min-width: 0; table-layout: fixed; }
+  .lp-table th, .lp-table td { padding: .45rem .1rem; font-size: .75rem; }
+  .lp-table tbody th { width: 3.3rem; }
+  .lp-num { font-size: 1.15rem; }
+  .lp-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lp-bar { margin: .25rem .15rem 0; }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "lumi/booking",
+  "title": "Rezerwacja wizyty (Lumi)",
+  "category": "widgets",
+  "icon": "calendar-alt",
+  "description": "Wieloetapowa rezerwacja: usługa, osoba, termin (wariant „łuk światła”), dane, potwierdzenie.",
+  "textdomain": "lumi-booking",
+  "supports": { "html": false, "interactivity": true, "align": ["wide"] },
+  "render": "file:./render.php",
+  "style": "file:./style.css",
+  "viewScriptModule": "file:./view.js"
+}

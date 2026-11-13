@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "lumi/price-list",
+  "title": "Cennik Lumi",
+  "category": "widgets",
+  "icon": "money-alt",
+  "description": "Lista usług z cenami i czasem, pobierana z panelu „Usługi salonu”.",
+  "textdomain": "lumi-booking",
+  "supports": { "html": false, "align": ["wide"] },
+  "render": "file:./render.php",
+  "style": "file:./style.css"
+}
