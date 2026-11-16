@@ -67,10 +67,10 @@ onBeforeUnmount(() => controller?.abort());
 
 <template>
   <div class="lp">
-    <header class="lp-top">
+    <div class="lp-top">
       <p class="lp-brand">Studio Lumi · panel</p>
       <p class="lp-demo">Demo: fikcyjny salon, dane przykładowe</p>
-    </header>
+    </div>
 
     <div class="lp-bar-nav">
       <div class="lp-tabs" role="group" aria-label="Widok">
@@ -79,9 +79,9 @@ onBeforeUnmount(() => controller?.abort());
         <button type="button" class="lp-tab" :aria-pressed="view === 'week'" @click="view = 'week'">Tydzień</button>
       </div>
       <div class="lp-move">
-        <button type="button" class="lp-btn" :aria-label="`Poprzedni ${label}`" @click="move(-1)">‹ Wstecz</button>
+        <button type="button" class="lp-btn" :aria-label="`Wstecz: poprzedni ${label}`" @click="move(-1)">‹ Wstecz</button>
         <button type="button" class="lp-btn" @click="anchor = today">Dziś</button>
-        <button type="button" class="lp-btn" :aria-label="`Następny ${label}`" @click="move(1)">Dalej ›</button>
+        <button type="button" class="lp-btn" :aria-label="`Dalej: następny ${label}`" @click="move(1)">Dalej ›</button>
       </div>
     </div>
 

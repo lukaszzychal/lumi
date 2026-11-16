@@ -100,3 +100,15 @@ gallery:
 	cd tests/gallery && node gallery.mjs
 	docker compose run --rm -T -v "$(CURDIR)/scripts/gallery-cleanup.php":/tmp/c.php wpcli eval-file /tmp/c.php
 	$(MAKE) demo-bookings
+
+# Dostępność: axe-core (WCAG 2.0/2.1/2.2 A i AA + dobre praktyki) na każdym stanie aplikacji, klient i administrator, desktop i telefon.
+# Wymaga make up. Zwraca błąd przy naruszeniach serious/critical. Raport: docs/audit/axe/axe-<data>.json
+a11y:
+	cd tests/a11y && npm install --no-audit --no-fund --silent
+	docker compose run --rm -T wpcli transient delete --all >/dev/null 2>&1 || true
+	$(MAKE) demo-bookings
+	-cd tests/a11y && node axe.mjs desktop
+	docker compose run --rm -T wpcli transient delete --all >/dev/null 2>&1 || true
+	cd tests/a11y && node axe.mjs mobile
+	docker compose run --rm -T -v "$(CURDIR)/scripts/gallery-cleanup.php":/tmp/c.php wpcli eval-file /tmp/c.php
+	$(MAKE) demo-bookings

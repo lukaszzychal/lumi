@@ -13,6 +13,7 @@ Text Domain: lumi
 /* Style poza theme.json: tylko to, czego theme.json nie wyrazi. */
 .lumi-demo-banner { text-transform: uppercase; letter-spacing: 0.08em; }
 .lumi-header { border-bottom: 1px solid var(--wp--preset--color--line); }
+.lumi-header > * { margin-block: 0; } /* baner demo i pasek nawigacji w jednym <header> bez dodatkowego odstępu */
 .lumi-footer a { color: inherit; }
 .lumi-hero { border-radius: 8px; overflow: hidden; }
 .lumi-hero p { max-width: 40rem; }

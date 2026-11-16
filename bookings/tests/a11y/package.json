@@ -1,0 +1,8 @@
+{
+  "name": "lumi-a11y",
+  "private": true,
+  "type": "module",
+  "description": "Test dostępności (axe-core) wszystkich stanów aplikacji: klient i administrator, desktop i telefon. Używa zainstalowanego Chrome.",
+  "scripts": { "axe": "node axe.mjs" },
+  "devDependencies": { "@axe-core/playwright": "^4.10.0", "playwright-core": "^1.50.0" }
+}
