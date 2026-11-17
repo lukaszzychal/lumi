@@ -36,7 +36,7 @@ $arc = static function (int $pos): string {
 	<p class="lumi-note lumi-note--alert" role="alert" data-wp-bind--hidden="!state.message" data-wp-text="state.message" hidden></p>
 
 	<!-- Krok 1: usługa -->
-	<section class="lumi-step" data-lumi-step="1" data-wp-bind--hidden="!state.isStep1" aria-labelledby="lumi-h1">
+	<section class="lumi-step" data-lumi-step="1" data-wp-bind--hidden="!state.isStep1">
 		<h2 id="lumi-h1" tabindex="-1">Na co się umawiasz?</h2>
 		<p class="lumi-lead">Wybierz usługę. Po wyborze od razu przejdziesz do wyboru osoby.</p>
 		<template data-wp-each--group="state.serviceGroups">
@@ -54,7 +54,7 @@ $arc = static function (int $pos): string {
 	</section>
 
 	<!-- Krok 2: osoba -->
-	<section class="lumi-step" data-lumi-step="2" data-wp-bind--hidden="!state.isStep2" aria-labelledby="lumi-h2" hidden>
+	<section class="lumi-step" data-lumi-step="2" data-wp-bind--hidden="!state.isStep2" hidden>
 		<h2 id="lumi-h2" tabindex="-1">U kogo?</h2>
 		<p class="lumi-lead" data-wp-text="state.staffLead"></p>
 		<template data-wp-each--person="state.staffOptions">
@@ -68,14 +68,15 @@ $arc = static function (int $pos): string {
 	</section>
 
 	<!-- Krok 3: termin (wariant B: łuk światła) -->
-	<section class="lumi-step" data-lumi-step="3" data-wp-bind--hidden="!state.isStep3" aria-labelledby="lumi-h3" hidden>
+	<section class="lumi-step" data-lumi-step="3" data-wp-bind--hidden="!state.isStep3" hidden>
 		<h2 id="lumi-h3" tabindex="-1">Wybierz termin</h2>
 		<p class="lumi-lead" data-wp-text="state.termLead"></p>
 		<div class="lumi-weeknav">
 			<button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.prevWeek" data-wp-bind--disabled="state.noPrevWeek">‹ Poprzedni tydzień</button>
 			<button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.nextWeek" data-wp-bind--disabled="state.noNextWeek">Następny tydzień ›</button>
 		</div>
-		<ul class="lumi-week" aria-label="Dzień wizyty">
+		<p class="lumi-weeklabel" id="lumi-week-label" data-wp-text="state.weekLabel"></p>
+		<ul class="lumi-week" aria-labelledby="lumi-week-label">
 			<template data-wp-each--day="state.days">
 				<li><button type="button" class="lumi-day" data-wp-bind--disabled="context.day.disabled" data-wp-bind--aria-pressed="state.isDaySelected" data-wp-on--click="actions.pickDay"><small data-wp-text="context.day.dow"></small><b data-wp-text="context.day.num"></b><em data-wp-text="context.day.text"></em></button></li>
 			</template>
@@ -96,30 +97,30 @@ $arc = static function (int $pos): string {
 	</section>
 
 	<!-- Krok 4: dane -->
-	<section class="lumi-step" data-lumi-step="4" data-wp-bind--hidden="!state.isStep4" aria-labelledby="lumi-h4" hidden>
+	<section class="lumi-step" data-lumi-step="4" data-wp-bind--hidden="!state.isStep4" hidden>
 		<h2 id="lumi-h4" tabindex="-1">Twoje dane</h2>
 		<p class="lumi-lead">Tylko to, co potrzebne do potwierdzenia wizyty.</p>
 		<form class="lumi-form" novalidate data-wp-on--submit="actions.submit">
 			<p class="lumi-note">Termin <strong data-wp-text="state.summaryTerm"></strong> trzymamy dla Ciebie, dopóki nie zakończysz rezerwacji.</p>
-			<label>Imię
-				<input type="text" name="name" aria-describedby="lumi-e-name" autocomplete="given-name" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidName">
+			<label><span id="lumi-l-name" aria-hidden="true">Imię</span>
+				<input type="text" name="name" aria-labelledby="lumi-l-name" aria-describedby="lumi-e-name" autocomplete="given-name" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidName">
 				<span class="lumi-err" id="lumi-e-name" role="alert" data-wp-text="state.fieldErrors.name"></span>
 			</label>
-			<label>Telefon <span class="lumi-hint">Na wypadek zmiany terminu</span>
-				<input type="tel" name="phone" aria-describedby="lumi-e-phone" autocomplete="tel" placeholder="+48 000 000 000" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidPhone">
+			<label><span id="lumi-l-phone" aria-hidden="true">Telefon</span> <span class="lumi-hint" id="lumi-hint-phone" aria-hidden="true">Na wypadek zmiany terminu</span>
+				<input type="tel" name="phone" aria-labelledby="lumi-l-phone" aria-describedby="lumi-hint-phone lumi-e-phone" autocomplete="tel" placeholder="+48 000 000 000" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidPhone">
 				<span class="lumi-err" id="lumi-e-phone" role="alert" data-wp-text="state.fieldErrors.phone"></span>
 			</label>
-			<label>E-mail <span class="lumi-hint">Wyślemy potwierdzenie z linkiem do odwołania</span>
-				<input type="email" name="email" aria-describedby="lumi-e-email" autocomplete="email" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidEmail">
+			<label><span id="lumi-l-email" aria-hidden="true">E-mail</span> <span class="lumi-hint" id="lumi-hint-email" aria-hidden="true">Wyślemy potwierdzenie z linkiem do odwołania</span>
+				<input type="email" name="email" aria-labelledby="lumi-l-email" aria-describedby="lumi-hint-email lumi-e-email" autocomplete="email" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidEmail">
 				<span class="lumi-err" id="lumi-e-email" role="alert" data-wp-text="state.fieldErrors.email"></span>
 			</label>
-			<label>Uwagi <span class="lumi-hint">(opcjonalnie)</span>
-				<textarea name="notes" rows="3" maxlength="500" data-wp-on--input="actions.setField"></textarea>
+			<label><span id="lumi-l-notes" aria-hidden="true">Uwagi</span> <span class="lumi-hint" id="lumi-hint-notes" aria-hidden="true">(opcjonalnie)</span>
+				<textarea name="notes" aria-labelledby="lumi-l-notes" aria-describedby="lumi-hint-notes" rows="3" maxlength="500" data-wp-on--input="actions.setField"></textarea>
 			</label>
-			<label class="lumi-hp" inert>Nie wypełniaj <input type="text" name="website" tabindex="-1" autocomplete="off" data-wp-on--input="actions.setField"></label>
+			<label class="lumi-hp" inert aria-hidden="true">Nie wypełniaj <input type="text" name="website" tabindex="-1" autocomplete="off" data-wp-on--input="actions.setField"></label>
 			<label class="lumi-check">
-				<input type="checkbox" name="consent" aria-describedby="lumi-e-consent" data-wp-on--change="actions.setField" data-wp-bind--aria-invalid="state.invalidConsent">
-				<span>Zgadzam się na przetwarzanie danych w celu umówienia wizyty. Demo: dane nie są nigdzie zapisywane poza lokalną bazą. <span class="lumi-err" id="lumi-e-consent" role="alert" data-wp-text="state.fieldErrors.consent"></span></span>
+				<input type="checkbox" name="consent" aria-labelledby="lumi-l-consent" aria-describedby="lumi-e-consent" data-wp-on--change="actions.setField" data-wp-bind--aria-invalid="state.invalidConsent">
+				<span><span id="lumi-l-consent" aria-hidden="true">Zgadzam się na przetwarzanie danych w celu umówienia wizyty. Demo: dane nie są nigdzie zapisywane poza lokalną bazą.</span> <span class="lumi-err" id="lumi-e-consent" role="alert" data-wp-text="state.fieldErrors.consent"></span></span>
 			</label>
 			<p class="lumi-actions">
 				<button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.back">Wstecz</button>
@@ -129,7 +130,7 @@ $arc = static function (int $pos): string {
 	</section>
 
 	<!-- Krok 5: potwierdzenie -->
-	<section class="lumi-step" data-lumi-step="5" data-wp-bind--hidden="!state.isStep5" aria-labelledby="lumi-h5" hidden>
+	<section class="lumi-step" data-lumi-step="5" data-wp-bind--hidden="!state.isStep5" hidden>
 		<h2 id="lumi-h5" tabindex="-1">Do zobaczenia</h2>
 		<p class="lumi-note lumi-note--ok" role="status"><strong>Wizyta umówiona.</strong> Potwierdzenie z linkiem do odwołania wysłaliśmy na podany adres e-mail (w demie trafia do lokalnej skrzynki Mailpit).</p>
 		<p class="lumi-big" data-wp-text="state.summaryTerm"></p>

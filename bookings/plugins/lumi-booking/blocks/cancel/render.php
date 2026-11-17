@@ -22,7 +22,7 @@ wp_interactivity_state('lumi/cancel', [
 	<p class="lumi-note" data-wp-bind--hidden="!state.loading">Sprawdzamy wizytę…</p>
 	<p class="lumi-note lumi-note--alert" role="alert" data-wp-bind--hidden="!state.error" data-wp-text="state.error" hidden></p>
 
-	<section data-wp-bind--hidden="!state.showDetails" hidden aria-labelledby="lumi-c-h">
+	<section data-wp-bind--hidden="!state.showDetails" hidden>
 		<h2 id="lumi-c-h" tabindex="-1" data-wp-text="state.heading"></h2>
 		<dl class="lumi-kv">
 			<div><dt>Usługa</dt><dd data-wp-text="state.booking.service"></dd></div>

@@ -32,7 +32,7 @@ foreach ($views as $v) {
 ?>
 <div <?php echo get_block_wrapper_attributes(['class' => 'lumi-price-list']); ?>>
 <?php foreach ($groups as $group => $items) : ?>
-	<section class="lumi-price-group" aria-labelledby="lumi-g-<?php echo esc_attr(sanitize_title($group)); ?>">
+	<div class="lumi-price-group">
 		<h3 id="lumi-g-<?php echo esc_attr(sanitize_title($group)); ?>" class="lumi-price-group__title"><?php echo esc_html($group); ?></h3>
 		<ul class="lumi-price-group__list">
 		<?php foreach ($items as $s) : ?>
@@ -43,6 +43,6 @@ foreach ($views as $v) {
 			</li>
 		<?php endforeach; ?>
 		</ul>
-	</section>
+	</div>
 <?php endforeach; ?>
 </div>

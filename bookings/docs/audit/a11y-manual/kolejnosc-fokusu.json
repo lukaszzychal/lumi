@@ -38,12 +38,6 @@
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "WT 17 4 wolne",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
   "name": "ŚR 18 14 wolnych",
   "indicator": true
  },
@@ -63,6 +57,66 @@
   "tag": "BUTTON",
   "type": "button",
   "name": "PON 23 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "11:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "12:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "12:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "13:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "13:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "14:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "14:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "15:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "15:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "16:00",
   "indicator": true
  },
  {

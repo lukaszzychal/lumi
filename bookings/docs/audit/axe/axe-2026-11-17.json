@@ -77,14 +77,14 @@
     {
       "device": "mobile",
       "state": "10 odwołanie (szczegóły)",
-      "passes": 41,
+      "passes": 40,
       "incomplete": [],
       "violations": []
     },
     {
       "device": "mobile",
       "state": "11 odwołanie (wizyta odwołana)",
-      "passes": 41,
+      "passes": 40,
       "incomplete": [],
       "violations": []
     },

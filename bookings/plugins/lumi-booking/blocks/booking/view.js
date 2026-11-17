@@ -1,5 +1,13 @@
 import { store, getContext, getElement } from '@wordpress/interactivity';
 
+const MONTH_NAMES = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+/** „24–30 listopada” albo „28 listopada – 4 grudnia” z dat pierwszego i ostatniego dnia tygodnia (RRRR-MM-DD). */
+function weekRangeLabel(first, last) {
+	const [, m1, d1] = first.split('-').map(Number);
+	const [, m2, d2] = last.split('-').map(Number);
+	return m1 === m2 ? `${d1}–${d2} ${MONTH_NAMES[m2 - 1]}` : `${d1} ${MONTH_NAMES[m1 - 1]} – ${d2} ${MONTH_NAMES[m2 - 1]}`;
+}
+
 const ZONE = 'Europe/Warsaw';
 const STEP_LABELS = ['usługa', 'osoba', 'termin', 'dane', 'gotowe'];
 const MAX_WEEKS = 8;
@@ -74,6 +82,7 @@ const { state, actions } = store('lumi/booking', {
 		get isPersonChecked() { return state.staffChoice !== null && String(getContext().person.id) === String(state.staffChoice); },
 		get isDaySelected() { return getContext().day.date === state.date; },
 		get isSlotSelected() { return !!state.selected && getContext().slot.start === state.selected.start; },
+		get weekLabel() { return state.days.length ? weekRangeLabel(state.days[0].date, state.days[state.days.length - 1].date) : ''; },
 		get staffLead() { return state.service ? `${state.service.name}: wybierz osobę. Po wyborze od razu przejdziesz do wyboru terminu.` : ''; },
 		get termLead() {
 			const who = state.staffChoice === 'any' ? 'Pokazujemy wolne godziny wszystkich osób.' : `Pokazujemy tylko wolne godziny: ${state.staffName}.`;

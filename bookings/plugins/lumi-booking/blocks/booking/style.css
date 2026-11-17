@@ -51,6 +51,7 @@
 .lumi-row--person { grid-template-columns: 48px 1fr; }
 .lumi-avatar { width: 48px; height: 48px; border-radius: 4px; background: var(--lumi-high); display: grid; place-items: center; font-family: var(--wp--preset--font-family--serif, Georgia, serif); font-size: 1.6rem; color: var(--lumi-accent-dark); }
 
+.lumi-weeklabel { margin: 0 0 .4rem; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--lumi-muted); }
 .lumi-weeknav { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
 .lumi-week { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .375rem; }
 .lumi-week li { min-width: 0; }

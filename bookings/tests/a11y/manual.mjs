@@ -226,10 +226,26 @@ async function ariaTree(browser) {
   const radios = [...step1.matchAll(/radio "([^"]+)"/g)].map((m) => m[1]);
   log(radios.length > 0 && radios.every((r) => /,/.test(r) && r.length < 80), "czytnik: zwięzła nazwa usługi", `${radios.length} pozycji, np. „${radios[0] || ""}” (nazwa, cena, czas)`);
   log(!/progressbar/.test(step1), "czytnik: pasek postępu nie dubluje „Krok X z 5”", "pasek ukryty przed czytnikiem");
+  const regions = (step1.match(/region "/g) || []).length;
+  log(regions === 0, "czytnik: bez nazwanych regionów", `${regions} nazwanych regionów w kroku 1 (nagłówek kroku wystarcza; VoiceOver mówił „region” przy każdym wejściu)`);
   await page.locator("label.lumi-row").first().click(); await page.waitForSelector("label.lumi-row--person"); await wait(700);
   const step2 = await page.locator('[data-lumi-step="2"]').ariaSnapshot();
   const people = [...step2.matchAll(/radio "([^"]+)"/g)].map((m) => m[1]);
   log(people.length > 0 && people.every((p) => p.length < 30), "czytnik: osoby jako samo imię", `pozycje: ${people.join(" | ")}`);
+  await page.locator("label.lumi-row--person").nth(1).click(); await page.waitForSelector(".lumi-day"); await wait(1200);
+  const step3 = await page.locator('[data-lumi-step="3"]').ariaSnapshot();
+  const days = [...step3.matchAll(/button "((?:pon|wt|śr|czw|pt|sob|niedz) \d+[^"]*)"/g)].map((m) => m[1]);
+  const weekList = step3.match(/list "([^"]+)"/)?.[1] || "";
+  log(days.length === 7 && /\d+.*(stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)/.test(weekList), "czytnik: dni czytane widocznym tekstem, miesiąc w nazwie listy", `dzień: „${days[0] || "brak"}”, lista: „${weekList}”`);
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
+  await page.locator(".lumi-day:not([disabled])").first().click(); await page.waitForSelector(".lumi-slot"); await wait(300);
+  await page.locator(".lumi-slot").nth(2).click(); await page.locator(".lumi-bar .lumi-btn").click(); await page.waitForSelector(".lumi-form", { state: "visible" }); await wait(500);
+  const step4 = await page.locator('[data-lumi-step="4"]').ariaSnapshot();
+  log(!/Nie wypełniaj/.test(step4), "czytnik: pole-pułapka na boty ukryte", "pole „Nie wypełniaj” nie występuje w drzewie dostępności");
+  const boxes = [...step4.matchAll(/(?:textbox|checkbox) "([^"]+)"/g)].map((m) => m[1]);
+  log(boxes.slice(0, 4).every((b) => b.length < 20) && (step4.match(/Zgadzam się/g) || []).length === 1, "czytnik: pola z krótką nazwą, zgoda raz", `pola: ${boxes.slice(0, 4).join(" | ")}`);
+  const home = await (async () => { await page.goto(`${BASE}/`); await page.waitForLoadState("networkidle"); return page.locator("main").ariaSnapshot(); })();
+  log(!/img "/.test(home), "czytnik: zdjęcie-ozdoba bez opisu", "zdjęcie na stronie głównej jest pominięte przez czytnik (nagłówek niesie treść)");
   await ctx.close();
 }
 
