@@ -1,0 +1,134 @@
+[
+ {
+  "tag": "A",
+  "type": "",
+  "name": "Przejdź do treści",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "Studio Lumi",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "CENNIK",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "UMÓW WIZYTĘ",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "radio",
+  "name": "Strzyżenie damskie z modelowaniem 60 min",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "radio",
+  "name": "D Dowolna osoba Pierwszy wolny termin, b",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "WT 17 4 wolne",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "ŚR 18 14 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "CZW 19 9 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "PT 20 5 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "PON 23 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "16:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "17:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "17:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "18:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "WSTECZ",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "DALEJ",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "text",
+  "name": "Imię",
+  "indicator": true
+ },
+ {
+  "tag": "TEXTAREA",
+  "type": "textarea",
+  "name": "Uwagi (opcjonalnie)",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "checkbox",
+  "name": "Zgadzam się na przetwarzanie danych w ce",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "WSTECZ",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "submit",
+  "name": "UMAWIAM WIZYTĘ",
+  "indicator": true
+ }
+]

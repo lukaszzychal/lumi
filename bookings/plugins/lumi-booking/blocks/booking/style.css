@@ -52,7 +52,11 @@
 .lumi-avatar { width: 48px; height: 48px; border-radius: 4px; background: var(--lumi-high); display: grid; place-items: center; font-family: var(--wp--preset--font-family--serif, Georgia, serif); font-size: 1.6rem; color: var(--lumi-accent-dark); }
 
 .lumi-weeknav { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
-.lumi-week { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: .375rem; }
+.lumi-week { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .375rem; }
+.lumi-week li { min-width: 0; }
+.lumi-day { min-width: 0; }
+/* 320 px (WCAG 1.4.10 reflow): węższe odstępy i drobniejszy podpis, żeby 7 dni mieściło się bez poziomego przewijania. */
+@media (max-width: 359px) { .lumi-week { gap: .2rem; } .lumi-day small { font-size: .62rem; overflow-wrap: anywhere; } }
 .lumi-day { width: 100%; min-height: 64px; padding: .375rem .125rem; border: 1px solid var(--lumi-line); background: var(--lumi-surface); border-radius: 4px; display: grid; place-items: center; line-height: 1.15; cursor: pointer; color: var(--lumi-ink); }
 .lumi-day small { font-size: .625rem; letter-spacing: .04em; text-transform: uppercase; color: var(--lumi-muted); }
 .lumi-day b { font-family: var(--wp--preset--font-family--serif, Georgia, serif); font-weight: 400; font-size: 1.375rem; line-height: 1; }

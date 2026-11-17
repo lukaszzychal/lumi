@@ -1,0 +1,53 @@
+- link "Przejdź do treści":
+  - /url: "#wp--skip-link--target"
+- banner:
+  - paragraph: "Demo: fikcyjny salon, dane przykładowe, strona nieindeksowana"
+  - paragraph:
+    - link "Studio Lumi":
+      - /url: http://localhost:8080
+  - navigation:
+    - list:
+      - listitem:
+        - link "Cennik":
+          - /url: /#cennik
+  - link "Umów wizytę":
+    - /url: /rezerwacja/
+- main:
+  - 'img "Wnętrze salonu fryzjerskiego: wysokie łukowe okna, firany i fotele w porannym świetle"'
+  - heading "Dobre włosy nie potrzebują dramatu" [level=1]
+  - paragraph: Salon na cztery fotele w Warszawie. Bez głośnej muzyki, bez dwudziestominutowych cięć na czas i bez tajemniczych cen.
+  - link "Umów wizytę online":
+    - /url: /rezerwacja/
+  - heading "Cennik" [level=2]
+  - paragraph: Każda cena zawiera mycie, kawę lub herbatę i naszą pełną uwagę, bez zerkania na zegarek. Cena zależy od długości włosów, podamy ją przed rozpoczęciem pracy.
+  - region "Fryzjerstwo":
+    - heading "Fryzjerstwo" [level=3]
+    - list:
+      - listitem: Strzyżenie damskie z modelowaniem 60 min od 120 zł
+      - listitem: Strzyżenie męskie i stylizacja 40 min od 80 zł
+      - listitem: Głęboka odbudowa włosa 45 min od 140 zł
+      - listitem: Stylizacja okolicznościowa i upięcia 90 min od 180 zł
+  - region "Kolor":
+    - heading "Kolor" [level=3]
+    - list:
+      - listitem: Koloryzacja jednolita i tonowanie 2,5 godz. od 260 zł
+      - listitem: Balayage i airtouch 3,5 godz. od 420 zł
+  - region "Beauty corner":
+    - heading "Beauty corner" [level=3]
+    - list:
+      - listitem: Laminacja i henna brwi i rzęs 40 min 70 zł
+      - listitem: Manicure hybrydowy 75 min 110 zł
+- contentinfo:
+  - paragraph:
+    - link "Studio Lumi":
+      - /url: http://localhost:8080
+  - paragraph: Kameralny salon fryzjerski na cztery fotele w Warszawie. Naturalne światło, szacunek dla struktury włosa i uważna praca bez pośpiechu.
+  - paragraph: Adres i godziny
+  - paragraph: ul. Przykładowa 12, Warszawa pn–pt 9:00–19:00 sob 9:00–15:00
+  - paragraph: Kontakt
+  - paragraph: +48 000 000 000 kontakt@studiolumi.example
+  - separator
+  - paragraph:
+    - text: Strona demonstracyjna wykonana jako część portfolio. Salon, adres, opinie i zdjęcia są fikcyjne lub wygenerowane. Bez cookies i analityki.
+    - link "Wszystkie etapy projektu Lumi":
+      - /url: https://lumi.lukaszzychal.dev/

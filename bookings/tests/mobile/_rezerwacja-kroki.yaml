@@ -1,0 +1,47 @@
+# Wspólne kroki rezerwacji w przeglądarce telefonu (iOS Safari i Android Chrome): kroki 1-5 dotykiem.
+# Parametry: gallery-maestro@example.com. Strona musi być już otwarta na /rezerwacja/.
+appId: any
+---
+- assertVisible: "Rezerwacja wizyty"
+- takeScreenshot: 01-krok1-usluga
+- tapOn: ".*Strzyżenie damskie.*"
+- assertVisible: ".*U kogo.*"
+- takeScreenshot: 02-krok2-osoba
+- tapOn: ".*Jakub.*"
+- assertVisible: ".*Wybierz termin.*"
+- tapOn: ".*Następny tydzień.*"
+- tapOn:
+    text: ".*19 wolnych.*"
+    index: 0
+- takeScreenshot: 03-krok3-termin
+- tapOn: "12:00"
+- tapOn: "(?i).*dalej.*"
+- assertVisible: ".*Twoje dane.*"
+- takeScreenshot: 04-krok4-dane
+- tapOn: "Imię.*"
+- inputText: "Test Maestro"
+- tapOn: "Telefon.*"
+- inputText: "600100500"
+- tapOn: "E-mail.*"
+- inputText: gallery-maestro@example.com
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "93%,63%" # przycisk „OK” na pasku nad klawiaturą Safari (po tekście go nie widać; hideKeyboard tu nie działa)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- scrollUntilVisible:
+    element: ".*Zgadzam się.*"
+    visibilityPercentage: 60
+- tapOn: ".*Zgadzam się.*"
+- scrollUntilVisible:
+    element: "(?i).*umawiam wizytę.*"
+- takeScreenshot: 05-krok4-wypelnione
+- tapOn: "(?i).*umawiam wizytę.*"
+- assertVisible: ".*Do zobaczenia.*"
+- takeScreenshot: 06-krok5-potwierdzenie

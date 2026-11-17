@@ -112,3 +112,19 @@ a11y:
 	cd tests/a11y && node axe.mjs mobile
 	docker compose run --rm -T -v "$(CURDIR)/scripts/gallery-cleanup.php":/tmp/c.php wpcli eval-file /tmp/c.php
 	$(MAKE) demo-bookings
+
+# Dostępność, warstwa ręczna w wersji zautomatyzowanej: klawiatura, fokus, reflow 320 px i 200%, ruch, drzewo dostępności (nie zastępuje VoiceOver).
+a11y-manual:
+	cd tests/a11y && npm install --no-audit --no-fund --silent
+	docker compose run --rm -T wpcli transient delete --all >/dev/null 2>&1 || true
+	cd tests/a11y && node manual.mjs
+	docker compose run --rm -T -v "$(CURDIR)/scripts/gallery-cleanup.php":/tmp/c.php wpcli eval-file /tmp/c.php
+
+# Maestro: pełna rezerwacja dotykiem w przeglądarce telefonu. Wymaga make up oraz uruchomionego symulatora lub emulatora.
+# iOS: xcrun simctl boot <id iPhone'a>. Android: emulator -avd Medium_Phone_API_35, potem adb reverse tcp:8080 tcp:8080 (robi to ten cel).
+maestro-ios:
+	cd tests/mobile && maestro test rezerwacja-ios.yaml
+
+maestro-android:
+	adb reverse tcp:8080 tcp:8080
+	cd tests/mobile && maestro test rezerwacja-android.yaml

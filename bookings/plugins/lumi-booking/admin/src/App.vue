@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { cancelBooking, fetchOverview } from "./api";
 import DayByPerson from "./components/DayByPerson.vue";
 import TodayList from "./components/TodayList.vue";
@@ -25,6 +25,7 @@ const label = computed(() => (view.value === "week" ? "tydzień" : "dzień"));
 const status = computed(() => (loading.value ? "Ładuję dane…" : view.value === "week" ? "Widok tygodnia" : dayLong(anchor.value)));
 const busyId = ref<number | null>(null);
 const notice = ref("");
+const noticeEl = ref<HTMLElement | null>(null);
 
 async function load(): Promise<void> {
   controller?.abort();
@@ -49,6 +50,8 @@ async function onCancel(id: number): Promise<void> {
     const mailed = await cancelBooking(props.config, id);
     notice.value = "Wizyta odwołana. Termin znów jest wolny. " + (mailed ? "Klientka dostała wiadomość (demo: atrapa w Mailpit)." : "Wiadomość do klientki nie została wysłana.");
     await load();
+    await nextTick();
+    noticeEl.value?.focus(); // przycisk zniknął z listy: fokus na komunikacie o wyniku
   } catch (e) {
     error.value = (e as Error).message || "Nie udało się odwołać wizyty.";
   } finally {
@@ -86,7 +89,7 @@ onBeforeUnmount(() => controller?.abort());
     </div>
 
     <p class="lp-sr" role="status" aria-live="polite">{{ status }}</p>
-    <p v-if="notice" class="lp-notice" role="status">{{ notice }} <button type="button" class="lp-btn" @click="notice = ''">Zamknij</button></p>
+    <p v-if="notice" ref="noticeEl" tabindex="-1" class="lp-notice" role="status">{{ notice }} <button type="button" class="lp-btn" @click="notice = ''">Zamknij</button></p>
     <p v-if="error" class="lp-error" role="alert">{{ error }} <button type="button" class="lp-btn" @click="load">Spróbuj ponownie</button></p>
     <p v-else-if="loading && !data" class="lp-sub">Ładuję dane…</p>
     <template v-else-if="data">

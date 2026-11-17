@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import type { Overview } from "../types";
 import { bookingsOn, dayLong, pluralVisits, summarize } from "../lib/views";
 
 const props = defineProps<{ overview: Overview; date: string; isToday: boolean; busyId?: number | null }>();
 const emit = defineEmits<{ cancelBooking: [id: number] }>();
 const asking = ref<number | null>(null);
+/** Po otwarciu pytania fokus idzie na bezpieczną odpowiedź „Nie”, żeby klawiatura nie ginęła po zniknięciu przycisku. */
+function openAsk(id: number): void {
+  asking.value = id;
+  void nextTick(() => document.querySelector<HTMLButtonElement>(`[data-ask="${id}"] .lp-no`)?.focus());
+}
+function closeAsk(id: number): void {
+  asking.value = null;
+  void nextTick(() => document.querySelector<HTMLButtonElement>(`[data-open-ask="${id}"]`)?.focus());
+}
 function confirmCancel(id: number): void {
   asking.value = null;
   emit("cancelBooking", id);
@@ -39,13 +48,13 @@ const title = computed(() => (props.isToday ? "Wizyty na dziś" : `Wizyty: ${day
           <div class="lp-actions">
             <a v-if="b.phone" class="lp-phone" :href="`tel:${b.phone.replace(/\s+/g, '')}`">{{ b.phone }}</a>
             <template v-if="asking === b.id">
-              <span class="lp-ask" role="group" :aria-label="`Odwołać wizytę ${b.customer} o ${b.start}?`">
+              <span class="lp-ask" :data-ask="b.id" role="group" :aria-label="`Odwołać wizytę ${b.customer} o ${b.start}?`">
                 Odwołać tę wizytę?
                 <button type="button" class="lp-btn lp-danger" @click="confirmCancel(b.id)">Tak, odwołaj</button>
-                <button type="button" class="lp-btn" @click="asking = null">Nie</button>
+                <button type="button" class="lp-btn lp-no" @click="closeAsk(b.id)">Nie</button>
               </span>
             </template>
-            <button v-else type="button" class="lp-btn" :disabled="busyId === b.id" :aria-label="`Odwołaj wizytę ${b.customer} o ${b.start}`" @click="asking = b.id">Odwołaj</button>
+            <button v-else type="button" class="lp-btn" :data-open-ask="b.id" :disabled="busyId === b.id" :aria-label="`Odwołaj wizytę ${b.customer} o ${b.start}`" @click="openAsk(b.id)">Odwołaj</button>
           </div>
         </div>
       </li>
