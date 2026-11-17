@@ -19,7 +19,7 @@
   - status: "Krok 1 z 5: usługa"
   - region "Na co się umawiasz?":
     - heading "Na co się umawiasz?" [level=2]
-    - paragraph: Wybierz usługę. W następnym kroku wybierzesz osobę.
+    - paragraph: Wybierz usługę. Po wyborze od razu przejdziesz do wyboru osoby.
     - text: Fryzjerstwo
     - radio "Strzyżenie damskie z modelowaniem 60 min od 120 zł"
     - text: Strzyżenie damskie z modelowaniem 60 min od 120 zł

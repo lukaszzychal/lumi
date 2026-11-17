@@ -74,7 +74,7 @@ const { state, actions } = store('lumi/booking', {
 		get isPersonChecked() { return state.staffChoice !== null && String(getContext().person.id) === String(state.staffChoice); },
 		get isDaySelected() { return getContext().day.date === state.date; },
 		get isSlotSelected() { return !!state.selected && getContext().slot.start === state.selected.start; },
-		get staffLead() { return state.service ? `${state.service.name}: wybierz osobę.` : ''; },
+		get staffLead() { return state.service ? `${state.service.name}: wybierz osobę. Po wyborze od razu przejdziesz do wyboru terminu.` : ''; },
 		get termLead() {
 			const who = state.staffChoice === 'any' ? 'Pokazujemy wolne godziny wszystkich osób.' : `Pokazujemy tylko wolne godziny: ${state.staffName}.`;
 			return `${who} Wizyta trwa ${state.service ? duration(state.service.duration) : ''}.`;

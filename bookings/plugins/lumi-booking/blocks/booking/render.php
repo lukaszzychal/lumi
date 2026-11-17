@@ -38,7 +38,7 @@ $arc = static function (int $pos): string {
 	<!-- Krok 1: usługa -->
 	<section class="lumi-step" data-lumi-step="1" data-wp-bind--hidden="!state.isStep1" aria-labelledby="lumi-h1">
 		<h2 id="lumi-h1" tabindex="-1">Na co się umawiasz?</h2>
-		<p class="lumi-lead">Wybierz usługę. W następnym kroku wybierzesz osobę.</p>
+		<p class="lumi-lead">Wybierz usługę. Po wyborze od razu przejdziesz do wyboru osoby.</p>
 		<template data-wp-each--group="state.serviceGroups">
 			<div class="lumi-group">
 				<div class="lumi-group__title" data-wp-text="context.group.name"></div>
