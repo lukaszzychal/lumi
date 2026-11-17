@@ -44,7 +44,7 @@
 .lumi-row { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; align-items: center; min-height: 56px; padding: .65rem .9rem; margin-bottom: .5rem; border: 1px solid var(--lumi-line); border-radius: 4px; background: var(--lumi-surface); cursor: pointer; }
 .lumi-row:has(input:checked) { border-color: var(--lumi-accent); box-shadow: inset 0 0 0 1px var(--lumi-accent); background: var(--lumi-low); }
 .lumi-row:focus-within { outline: 2px solid var(--lumi-accent); outline-offset: 3px; }
-.lumi-row input { position: absolute; opacity: 0; pointer-events: none; }
+.lumi-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } /* pole radio pokrywa cały wiersz: jedno zatrzymanie czytnika i jeden obszar dotyku */
 .lumi-row b { font-weight: 500; display: block; }
 .lumi-row small { display: block; color: var(--lumi-muted); font-size: .8125rem; line-height: 1.3; }
 .lumi-row__price { font-family: var(--wp--preset--font-family--serif, Georgia, serif); font-size: 1.25rem; white-space: nowrap; }

@@ -218,6 +218,18 @@ async function ariaTree(browser) {
     const heads = [...snap.matchAll(/heading "([^"]+)" \[level=(\d)\]/g)].map((m) => `h${m[2]}`);
     log(heads[0] === "h1", `drzewo: ${n}`, `pierwszy nagłówek: ${heads[0] || "brak"}; nagłówki: ${heads.join(" ")}; landmarki: ${["banner", "main", "contentinfo", "navigation"].filter((l) => snap.includes(l)).join(", ")}`);
   }
+  // Jedno zatrzymanie czytnika na pozycję listy (bez powtórzeń): VoiceOver czytał usługę raz jako radio i drugi raz jako tekst w środku.
+  await page.goto(`${BASE}/rezerwacja/`); await page.waitForSelector(".lumi-booking.is-ready"); await wait(500);
+  const step1 = await page.locator(".lumi-booking").ariaSnapshot();
+  const dup = (step1.match(/Głęboka odbudowa włosa/g) || []).length;
+  log(dup === 1, "czytnik: lista usług bez powtórzeń", `nazwa usługi występuje w drzewie ${dup} raz(y) (powinien być 1)`);
+  const radios = [...step1.matchAll(/radio "([^"]+)"/g)].map((m) => m[1]);
+  log(radios.length > 0 && radios.every((r) => /,/.test(r) && r.length < 80), "czytnik: zwięzła nazwa usługi", `${radios.length} pozycji, np. „${radios[0] || ""}” (nazwa, cena, czas)`);
+  log(!/progressbar/.test(step1), "czytnik: pasek postępu nie dubluje „Krok X z 5”", "pasek ukryty przed czytnikiem");
+  await page.locator("label.lumi-row").first().click(); await page.waitForSelector("label.lumi-row--person"); await wait(700);
+  const step2 = await page.locator('[data-lumi-step="2"]').ariaSnapshot();
+  const people = [...step2.matchAll(/radio "([^"]+)"/g)].map((m) => m[1]);
+  log(people.length > 0 && people.every((p) => p.length < 30), "czytnik: osoby jako samo imię", `pozycje: ${people.join(" | ")}`);
   await ctx.close();
 }
 

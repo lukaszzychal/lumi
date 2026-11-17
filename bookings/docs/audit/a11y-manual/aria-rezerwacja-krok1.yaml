@@ -14,29 +14,21 @@
     - /url: /rezerwacja/
 - main:
   - heading "Rezerwacja wizyty" [level=1]
-  - progressbar "Postęp rezerwacji"
-  - paragraph: "Krok 1 z 5: usługa"
   - status: "Krok 1 z 5: usługa"
   - region "Na co się umawiasz?":
     - heading "Na co się umawiasz?" [level=2]
     - paragraph: Wybierz usługę. Po wyborze od razu przejdziesz do wyboru osoby.
     - text: Fryzjerstwo
-    - radio "Strzyżenie damskie z modelowaniem 60 min od 120 zł"
-    - text: Strzyżenie damskie z modelowaniem 60 min od 120 zł
-    - radio "Strzyżenie męskie i stylizacja 40 min od 80 zł"
-    - text: Strzyżenie męskie i stylizacja 40 min od 80 zł
-    - radio "Głęboka odbudowa włosa 45 min od 140 zł"
-    - text: Głęboka odbudowa włosa 45 min od 140 zł
-    - radio "Stylizacja okolicznościowa i upięcia 90 min od 180 zł"
-    - text: Stylizacja okolicznościowa i upięcia 90 min od 180 zł Kolor
-    - radio "Koloryzacja jednolita i tonowanie 2,5 godz. od 260 zł"
-    - text: Koloryzacja jednolita i tonowanie 2,5 godz. od 260 zł
-    - radio "Balayage i airtouch 3,5 godz. od 420 zł"
-    - text: Balayage i airtouch 3,5 godz. od 420 zł Beauty corner
-    - radio "Laminacja i henna brwi i rzęs 40 min 70 zł"
-    - text: Laminacja i henna brwi i rzęs 40 min 70 zł
-    - radio "Manicure hybrydowy 75 min 110 zł"
-    - text: Manicure hybrydowy 75 min 110 zł
+    - radio "Strzyżenie damskie z modelowaniem, od 120 zł, 60 min"
+    - radio "Strzyżenie męskie i stylizacja, od 80 zł, 40 min"
+    - radio "Głęboka odbudowa włosa, od 140 zł, 45 min"
+    - radio "Stylizacja okolicznościowa i upięcia, od 180 zł, 90 min"
+    - text: Kolor
+    - radio "Koloryzacja jednolita i tonowanie, od 260 zł, 2,5 godz."
+    - radio "Balayage i airtouch, od 420 zł, 3,5 godz."
+    - text: Beauty corner
+    - radio "Laminacja i henna brwi i rzęs, 70 zł, 40 min"
+    - radio "Manicure hybrydowy, 110 zł, 75 min"
 - contentinfo:
   - paragraph:
     - link "Studio Lumi":

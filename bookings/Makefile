@@ -122,9 +122,12 @@ a11y-manual:
 
 # Maestro: pełna rezerwacja dotykiem w przeglądarce telefonu. Wymaga make up oraz uruchomionego symulatora lub emulatora.
 # iOS: xcrun simctl boot <id iPhone'a>. Android: emulator -avd Medium_Phone_API_35, potem adb reverse tcp:8080 tcp:8080 (robi to ten cel).
+# Urządzenie wskazujemy wprost: gdy działają jednocześnie symulator iOS i emulator Androida, Maestro sam wybiera pierwsze
+# i uruchamia przepływ na złym. Dla iOS podaj UDID: make maestro-ios IOS_DEVICE=<udid z: xcrun simctl list devices booted>.
+IOS_DEVICE ?=
 maestro-ios:
-	cd tests/mobile && maestro test rezerwacja-ios.yaml
+	cd tests/mobile && maestro $(if $(IOS_DEVICE),--device $(IOS_DEVICE)) test rezerwacja-ios.yaml
 
 maestro-android:
 	adb reverse tcp:8080 tcp:8080
-	cd tests/mobile && maestro test rezerwacja-android.yaml
+	cd tests/mobile && maestro --device emulator-5554 test rezerwacja-android.yaml

@@ -26,13 +26,13 @@
  {
   "tag": "INPUT",
   "type": "radio",
-  "name": "Strzyżenie damskie z modelowaniem 60 min",
+  "name": "Strzyżenie damskie z modelowaniem, od 12",
   "indicator": true
  },
  {
   "tag": "INPUT",
   "type": "radio",
-  "name": "D Dowolna osoba Pierwszy wolny termin, b",
+  "name": "Dowolna osoba",
   "indicator": true
  },
  {

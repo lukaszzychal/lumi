@@ -30,8 +30,8 @@ $arc = static function (int $pos): string {
 	<noscript><p class="lumi-note">Rezerwacja online wymaga włączonego JavaScriptu. Zadzwoń do salonu: +48 000 000 000.</p></noscript>
 	<p class="lumi-note lumi-fallback">Rezerwacja online nie uruchomiła się. Odśwież stronę albo zadzwoń do salonu: +48 000 000 000.</p>
 
-	<div class="lumi-progress" role="progressbar" aria-valuemin="1" aria-valuemax="5" data-wp-bind--aria-valuenow="state.step" aria-label="Postęp rezerwacji"><i data-wp-style--width="state.progressWidth" style="width:20%"></i></div>
-	<p class="lumi-stepname" data-wp-text="state.stepLabel">Krok 1 z 5: usługa</p>
+	<div class="lumi-progress" aria-hidden="true" role="progressbar" aria-valuemin="1" aria-valuemax="5" data-wp-bind--aria-valuenow="state.step" aria-label="Postęp rezerwacji"><i data-wp-style--width="state.progressWidth" style="width:20%"></i></div>
+	<p class="lumi-stepname" aria-hidden="true" data-wp-text="state.stepLabel">Krok 1 z 5: usługa</p>
 	<p class="lumi-sr" role="status" aria-live="polite" data-wp-text="state.status"></p>
 	<p class="lumi-note lumi-note--alert" role="alert" data-wp-bind--hidden="!state.message" data-wp-text="state.message" hidden></p>
 
@@ -44,9 +44,9 @@ $arc = static function (int $pos): string {
 				<div class="lumi-group__title" data-wp-text="context.group.name"></div>
 				<template data-wp-each--svc="context.group.items">
 					<label class="lumi-row">
-						<input type="radio" name="lumi-service" data-wp-bind--value="context.svc.id" data-wp-bind--checked="state.isSvcChecked" data-wp-on--change="actions.pickService">
-						<span><b data-wp-text="context.svc.name"></b><small data-wp-text="context.svc.time"></small></span>
-						<span class="lumi-row__price" data-wp-text="context.svc.price"></span>
+						<input type="radio" name="lumi-service" data-wp-bind--value="context.svc.id" data-wp-bind--aria-label="context.svc.ariaLabel" data-wp-bind--checked="state.isSvcChecked" data-wp-on--change="actions.pickService">
+						<span aria-hidden="true"><b data-wp-text="context.svc.name"></b><small data-wp-text="context.svc.time"></small></span>
+						<span class="lumi-row__price" aria-hidden="true" data-wp-text="context.svc.price"></span>
 					</label>
 				</template>
 			</div>
@@ -59,9 +59,9 @@ $arc = static function (int $pos): string {
 		<p class="lumi-lead" data-wp-text="state.staffLead"></p>
 		<template data-wp-each--person="state.staffOptions">
 			<label class="lumi-row lumi-row--person">
-				<input type="radio" name="lumi-staff" data-wp-bind--value="context.person.id" data-wp-bind--checked="state.isPersonChecked" data-wp-on--change="actions.pickStaff">
+				<input type="radio" name="lumi-staff" data-wp-bind--value="context.person.id" data-wp-bind--aria-label="context.person.ariaLabel" data-wp-bind--checked="state.isPersonChecked" data-wp-on--change="actions.pickStaff">
 				<span class="lumi-avatar" aria-hidden="true" data-wp-text="context.person.initial"></span>
-				<span><b data-wp-text="context.person.name"></b><small data-wp-text="context.person.role"></small></span>
+				<span aria-hidden="true"><b data-wp-text="context.person.name"></b><small data-wp-text="context.person.role"></small></span>
 			</label>
 		</template>
 		<p class="lumi-actions"><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.back">Wstecz</button></p>

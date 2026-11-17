@@ -56,7 +56,7 @@ const { state, actions } = store('lumi/booking', {
 			for (const s of state.services) {
 				const g = s.group || 'Inne';
 				if (!map.has(g)) map.set(g, []);
-				map.get(g).push({ id: s.id, name: s.name, time: duration(s.duration), price: s.price });
+				map.get(g).push({ id: s.id, name: s.name, time: duration(s.duration), price: s.price, ariaLabel: `${s.name}, ${s.price}, ${duration(s.duration)}` });
 			}
 			return [...map].map(([name, items]) => ({ name, items }));
 		},
@@ -117,8 +117,8 @@ const { state, actions } = store('lumi/booking', {
 		async loadStaff() {
 			try {
 				const data = await api(`/services/${state.serviceId}/staff`);
-				const people = data.staff.map((p) => ({ id: p.id, name: p.name, role: p.role || '', initial: p.name.slice(0, 1) }));
-				state.staffOptions = people.length > 1 ? [{ id: 'any', name: 'Dowolna osoba', role: 'Pierwszy wolny termin, bez wyboru', initial: 'D' }, ...people] : people;
+				const people = data.staff.map((p) => ({ id: p.id, name: p.name, role: p.role || '', initial: p.name.slice(0, 1), ariaLabel: p.name }));
+				state.staffOptions = people.length > 1 ? [{ id: 'any', name: 'Dowolna osoba', role: 'Pierwszy wolny termin, bez wyboru', initial: 'D', ariaLabel: 'Dowolna osoba' }, ...people] : people;
 				if (people.length === 1) {
 					state.staffChoice = people[0].id;
 					actions.goTo(3);
