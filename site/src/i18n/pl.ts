@@ -79,7 +79,7 @@ export const pl = {
     title: "Sześć kadrów z codziennej pracy",
     text: "Zdjęcia poglądowe wygenerowane przez AI na potrzeby demo; docelowo zastąpią je fotografie z salonu.",
     items: [
-      { n: "01", title: "Miodowy blond z balayage", meta: "Fotel 01 / Alicja", alt: "Kobieta od tyłu z długimi falowanymi włosami w odcieniu miodowego blondu, w tle salon" },
+      { n: "01", title: "Miodowy blond z balayage", meta: "Fotel 01 / Marta", alt: "Kobieta od tyłu z długimi falowanymi włosami w odcieniu miodowego blondu, w tle salon" },
       { n: "02", title: "Nożyczki na dębowym blacie", meta: "Warsztat", alt: "Nożyczki fryzjerskie, grzebień i lniana ściereczka na dębowym blacie, obok butelka z atomizerem" },
       { n: "03", title: "Francuski bob z miękką grzywką", meta: "Fotel 02 / Jakub", alt: "Uśmiechnięta kobieta w profilu z krótkim bobem i grzywką w salonie z łukowym oknem" },
       { n: "04", title: "Cztery fotele i dużo światła", meta: "Przestrzeń", alt: "Wnętrze z czterema fotelami, okrągłymi lustrami i dużym łukowym oknem" },
