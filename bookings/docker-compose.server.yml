@@ -1,0 +1,33 @@
+# Demo server overlay (COMPOSE_FILE=docker-compose.yml:docker-compose.server.yml in the server's .env).
+# WordPress joins the shared "proxy" network, where Caddy (the only public entry) reaches it as lumi-rezerwacje-wordpress-1:80.
+# Mailpit stays on 127.0.0.1 (view it through an SSH tunnel), because it holds cancellation links.
+x-server-env: &server-env
+  WORDPRESS_DEBUG: ""
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', 'production');
+    define('WP_HOME', '${SITE_URL:?set SITE_URL in .env}');
+    define('WP_SITEURL', '${SITE_URL}');
+    define('FORCE_SSL_ADMIN', true);
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_DEBUG_DISPLAY', false);
+
+x-server-volumes: &server-volumes
+  # production build from `make release`: no tests, no dev dependencies
+  - ./build/lumi-booking:/var/www/html/wp-content/plugins/lumi-booking
+
+services:
+  wordpress:
+    ports: !reset []
+    networks: [default, proxy]
+    environment: *server-env
+    volumes: *server-volumes
+  wpcli:
+    environment: *server-env
+    volumes: *server-volumes
+  mailpit:
+    environment:
+      MP_MAX_MESSAGES: "200"
+
+networks:
+  proxy:
+    external: true

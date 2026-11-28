@@ -14,6 +14,9 @@ Budujemy i testujemy **lokalnie w Docker Compose** (WordPress + MariaDB + WP-CLI
 - Tracimy: do etapu 8 brak publicznego dema (`lumi-rezerwacje.lukaszzychal.dev` nie istnieje); hub i karta na stronie autora mają etap 2 jako „W planie”.
 - Do zrobienia: przed etapem 8 wybór VPS, utwardzenie serwera (plan D5), kopie zapasowe, `noindex`; link do huba w stopce motywu.
 
+## Aktualizacja 2026-11-28
+Serwer demo jest wybrany i działa (Contabo VPS 6, alias `portfolio-demo`, Portfolio360 `docs/SERVER-DEMO.md`). Pliki wdrożenia: `docs/DEPLOY.md`.
+
 ## Rozważane alternatywy
 1. Tylko lokalnie + nagranie wideo: 0 zł, ale to nie jest „live demo” wymagane przez standard projektów.
 2. Mikrus 3.5: najtańszy, polski; ryzyka: LXC, 7 portów, Docker niepotwierdzony.

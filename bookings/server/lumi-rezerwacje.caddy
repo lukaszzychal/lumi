@@ -1,0 +1,13 @@
+# A2 "Lumi Rezerwacje" (Portfolio360). Goes to /srv/proxy/sites/lumi-rezerwacje.caddy.
+lumi-rezerwacje.lukaszzychal.dev {
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy lumi-rezerwacje-wordpress-1:80
+}

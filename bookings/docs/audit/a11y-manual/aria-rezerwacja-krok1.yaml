@@ -10,6 +10,9 @@
       - listitem:
         - link "Cennik":
           - /url: /#cennik
+      - listitem:
+        - link "Galeria":
+          - /url: /#galeria
   - link "Umów wizytę":
     - /url: /rezerwacja/
 - main:
@@ -42,3 +45,6 @@
     - text: Strona demonstracyjna wykonana jako część portfolio. Salon, adres, opinie i zdjęcia są fikcyjne lub wygenerowane. Bez cookies i analityki.
     - link "Wszystkie etapy projektu Lumi":
       - /url: https://lumi.lukaszzychal.dev/
+    - text: ·
+    - link "Polityka prywatności (przykładowa)":
+      - /url: /polityka-prywatnosci/

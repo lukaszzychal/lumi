@@ -20,6 +20,12 @@
  {
   "tag": "A",
   "type": "",
+  "name": "GALERIA",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
   "name": "UMÓW WIZYTĘ",
   "indicator": true
  },
@@ -207,6 +213,12 @@
   "tag": "INPUT",
   "type": "checkbox",
   "name": "Zgadzam się na przetwarzanie danych w ce",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "Polityka prywatności (przykładowa)",
   "indicator": true
  },
  {
