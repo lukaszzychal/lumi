@@ -38,25 +38,61 @@
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "ŚR 18 14 wolnych",
+  "name": "PON 30 19 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "CZW 19 9 wolnych",
+  "name": "WT 1 19 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "PT 20 5 wolnych",
+  "name": "ŚR 2 19 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "PON 23 19 wolnych",
+  "name": "CZW 3 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "PT 4 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "09:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "09:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "10:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "10:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "11:00",
   "indicator": true
  },
  {
