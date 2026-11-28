@@ -35,7 +35,7 @@ const stages = (l: Lang): Stage[] =>
 const pl = {
   htmlLang: "pl",
   title: "Studio Lumi: od wizytówki do SaaS (demo)",
-  description: "Jedna fikcyjna firma, pięć etapów: od wizytówki po system SaaS. Demonstracje technologii Łukasza Zychala, nie realizacje dla klientów.",
+  description: "Jedna fikcyjna firma, pięć etapów: od wizytówki po system SaaS. Projekt demonstracyjny Łukasza Zychala, dane są przykładowe.",
   banner: "Demo: fikcyjna firma, nie realizacja dla klienta",
   skip: "Przejdź do treści",
   eyebrow: "Studio Lumi",
@@ -49,7 +49,7 @@ const pl = {
   stages: stages("pl"),
   aboutTitle: "Co to jest",
   about: [
-    "To demonstracje moich umiejętności na wymyślonej firmie. Nie są to realizacje dla klientów, a dane (adres, telefon, ceny) są przykładowe.",
+    "Studio Lumi to wymyślona firma, a te strony to projekty demonstracyjne. Adres, telefon i ceny są przykładowe.",
     "Prawdziwe zrealizowane prace znajdziesz na stronie autora, w sekcji „Projekty”.",
   ],
   authorLink: "Strona autora: lukaszzychal.dev",
@@ -62,7 +62,7 @@ const pl = {
 const en: typeof pl = {
   htmlLang: "en",
   title: "Studio Lumi: from a brochure site to SaaS (demo)",
-  description: "One fictional company, five stages: from a brochure site to a SaaS system. Technology demos by Łukasz Zychal, not client work.",
+  description: "One fictional company, five stages: from a brochure site to a SaaS system. A demo project by Łukasz Zychal; the data is sample data.",
   banner: "Demo: fictional company, not client work",
   skip: "Skip to content",
   eyebrow: "Studio Lumi",
@@ -76,7 +76,7 @@ const en: typeof pl = {
   stages: stages("en"),
   aboutTitle: "What this is",
   about: [
-    "These are demos of my skills on an invented company. They are not client projects, and the data (address, phone, prices) is sample data.",
+    "Studio Lumi is an invented company and these sites are demo projects. The address, phone and prices are sample data.",
     "My real, delivered work is on the author's site, in the “Projects” section.",
   ],
   authorLink: "Author's site: lukaszzychal.dev",
