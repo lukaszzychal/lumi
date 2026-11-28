@@ -13,7 +13,7 @@ final class AdminPage
     public static function register(): void
     {
         add_action('admin_menu', static function (): void {
-            $hook = add_menu_page('Wizyty Lumi', 'Wizyty Lumi', 'manage_options', self::SLUG, [self::class, 'render'], 'dashicons-calendar-alt', 26);
+            $hook = add_menu_page('Wizyty Lumi', 'Wizyty Lumi', Access::MANAGE, self::SLUG, [self::class, 'render'], 'dashicons-calendar-alt', 26);
             add_action("admin_print_scripts-{$hook}", [self::class, 'enqueue']);
         });
     }

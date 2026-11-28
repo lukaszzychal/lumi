@@ -120,8 +120,9 @@ $arc = static function (int $pos): string {
 			<label class="lumi-hp" inert aria-hidden="true">Nie wypełniaj <input type="text" name="website" tabindex="-1" autocomplete="off" data-wp-on--input="actions.setField"></label>
 			<label class="lumi-check">
 				<input type="checkbox" name="consent" aria-labelledby="lumi-l-consent" aria-describedby="lumi-e-consent" data-wp-on--change="actions.setField" data-wp-bind--aria-invalid="state.invalidConsent">
-				<span><span id="lumi-l-consent" aria-hidden="true">Zgadzam się na przetwarzanie danych w celu umówienia wizyty. Demo: dane nie są nigdzie zapisywane poza lokalną bazą.</span> <span class="lumi-err" id="lumi-e-consent" role="alert" data-wp-text="state.fieldErrors.consent"></span></span>
+				<span><span id="lumi-l-consent" aria-hidden="true">Zgadzam się na przetwarzanie danych w celu umówienia wizyty. Demo: wpisz zmyślone dane, znikają codziennie o 3:00.</span> <span class="lumi-err" id="lumi-e-consent" role="alert" data-wp-text="state.fieldErrors.consent"></span></span>
 			</label>
+			<p class="lumi-privacy"><a href="<?php echo esc_url(home_url('/polityka-prywatnosci/')); ?>">Polityka prywatności (przykładowa)</a></p>
 			<p class="lumi-actions">
 				<button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.back">Wstecz</button>
 				<button type="submit" class="lumi-btn" data-wp-bind--disabled="state.busy">Umawiam wizytę</button>
@@ -132,7 +133,7 @@ $arc = static function (int $pos): string {
 	<!-- Krok 5: potwierdzenie -->
 	<section class="lumi-step" data-lumi-step="5" data-wp-bind--hidden="!state.isStep5" hidden>
 		<h2 id="lumi-h5" tabindex="-1">Do zobaczenia</h2>
-		<p class="lumi-note lumi-note--ok" role="status"><strong>Wizyta umówiona.</strong> Potwierdzenie z linkiem do odwołania wysłaliśmy na podany adres e-mail (w demie trafia do lokalnej skrzynki Mailpit).</p>
+		<p class="lumi-note lumi-note--ok" role="status"><strong>Wizyta umówiona.</strong> Potwierdzenie z linkiem do odwołania wysłaliśmy na podany adres e-mail (w demie zatrzymuje się w skrzynce testowej i nie wychodzi na zewnątrz).</p>
 		<p class="lumi-big" data-wp-text="state.summaryTerm"></p>
 		<p data-wp-text="state.confirmLine"></p>
 		<dl class="lumi-kv">

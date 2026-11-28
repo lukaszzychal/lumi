@@ -30,6 +30,9 @@ race:
 e2e:
 	python3 plugins/lumi-booking/tests/integration/e2e_rest.py
 
+reminders: ## integration check of visit reminders (needs make up)
+	docker compose run --rm -T -v "$(CURDIR)/scripts/check-reminders.php":/tmp/c.php wpcli eval-file /tmp/c.php
+
 mail:
 	@echo "Mailpit: http://localhost:$${MAIL_UI_PORT:-8025}"
 
@@ -90,6 +93,10 @@ zip: panel-build
 	tar -C plugins/lumi-booking --exclude=./tests --exclude=./vendor --exclude='./phpunit.xml*' --exclude=./.phpunit.cache --exclude=./admin/node_modules --exclude=./admin/src --exclude=./admin/.gitignore -cf - . | tar -C build/lumi-booking -xf -
 	cd build/lumi-booking && composer install --no-dev --optimize-autoloader --no-interaction --quiet
 	cd build && zip -qr lumi-booking.zip lumi-booking && ls -la lumi-booking.zip
+
+# Files for the demo server (docs/DEPLOY.md): production plugin build without tests and dev dependencies.
+release: zip
+	@test -f build/lumi-booking/vendor/autoload.php && test ! -d build/lumi-booking/vendor/phpunit && echo "release OK"
 
 # Galeria zrzutów do portfolio: wszystkie scenariusze klienta i administratora, desktop 1440 px i telefon 390 px, bez paska adresu.
 # Wymaga make up, zainstalowanego Chrome i Node. Dane testowe galerii są usuwane na końcu, a dane demo odtwarzane.

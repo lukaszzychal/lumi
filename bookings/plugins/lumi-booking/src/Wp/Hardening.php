@@ -22,6 +22,14 @@ final class Hardening
             }
             return $endpoints;
         });
+        // No author pages: the salon has no blog authors and these URLs reveal login names.
+        add_action('parse_query', static function (\WP_Query $query): void {
+            if ($query->is_main_query() && $query->is_author() && !is_admin()) {
+                $query->set_404();
+                status_header(404);
+            }
+        });
+        add_filter('wp_sitemaps_add_provider', static fn ($provider, string $name) => $name === 'users' ? false : $provider, 10, 2);
         remove_action('wp_head', 'wp_generator');
         // Skrypt wykrywania emoji tworzy worker z blob: (łamie CSP) i kosztuje ładowanie; projekt nie używa emoji.
         remove_action('wp_head', 'print_emoji_detection_script', 7);

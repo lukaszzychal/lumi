@@ -58,6 +58,7 @@ final class Seeder
     {
         $pages = [
             ['rezerwacja', 'Rezerwacja wizyty', '<!-- wp:lumi/booking {"align":"wide"} /-->'],
+            ['polityka-prywatnosci', 'Polityka prywatności (przykładowa)', self::privacyContent()],
             ['odwolanie', 'Odwołanie wizyty', '<!-- wp:lumi/cancel /-->'],
         ];
         foreach ($pages as [$slug, $title, $content]) {
@@ -70,6 +71,18 @@ final class Seeder
                 wp_insert_post($args);
             }
         }
+    }
+
+    private static function privacyContent(): string
+    {
+        $paragraphs = [
+            'Ta strona jest demonstracją. Salon Studio Lumi jest fikcyjny, więc nie podawaj prawdziwych danych.',
+            'Rezerwacja zapisuje imię, telefon, adres e-mail, uwagi, usługę, osobę i termin. Dane widać w panelu demo: imię z pierwszą literą nazwiska oraz końcówkę numeru telefonu. Na publicznym demo wszystko znika codziennie o 3:00.',
+            'Wiadomości (potwierdzenie, przypomnienie, odwołanie) zatrzymują się w skrzynce testowej na serwerze i nie wychodzą na zewnątrz.',
+            'Strona nie używa analityki ani cookies dla odwiedzających. Ciasteczko logowania powstaje tylko po wejściu do panelu. Adres IP służy przez maksymalnie godzinę do limitu prób, w postaci skrótu.',
+            'W prawdziwym wdrożeniu w tym miejscu znalazłyby się: administrator danych, cele i podstawy przetwarzania, okres przechowywania, odbiorcy danych i prawa osoby, której dane dotyczą.',
+        ];
+        return implode("\n\n", array_map(static fn (string $p): string => "<!-- wp:paragraph -->\n<p>{$p}</p>\n<!-- /wp:paragraph -->", $paragraphs));
     }
 
     private static function upsert(string $type, string $title, int $order): int

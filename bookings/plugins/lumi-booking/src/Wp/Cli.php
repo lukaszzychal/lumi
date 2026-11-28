@@ -21,6 +21,27 @@ final class Cli
     }
 
     /**
+     * Sends due visit reminders now (the same job runs hourly from WP-Cron).
+     *
+     * @subcommand send-reminders
+     */
+    public function send_reminders(): void
+    {
+        \WP_CLI::success('Reminders sent: ' . (new ReminderJob())->run());
+    }
+
+    /**
+     * Creates or refreshes the public demo account (panel only).
+     *
+     * @subcommand demo-user
+     */
+    public function demo_user(): void
+    {
+        Access::ensureDemoUser(getenv('DEMO_PUBLIC_PASSWORD') ?: 'lumi-demo');
+        \WP_CLI::success('Demo account ready: ' . Access::DEMO_LOGIN);
+    }
+
+    /**
      * @subcommand demo-bookings
      *
      * Wstawia przykładowe wizyty na bieżący tydzień (do panelu). Dane fikcyjne, numery 500 000 0xx. Wielokrotne uruchomienie odtwarza je od nowa.

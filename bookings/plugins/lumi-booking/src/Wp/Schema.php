@@ -7,7 +7,7 @@ namespace Lumi\Booking\Wp;
 /** Własne tabele (ADR 0002): rezerwacje oraz zajętość slotów z kluczem głównym (staff_id, slot_start). */
 final class Schema
 {
-    public const VERSION = '1';
+    public const VERSION = '2';
     private const OPTION = 'lumi_booking_db_version';
 
     public static function bookingsTable(): string
@@ -44,6 +44,7 @@ final class Schema
   notes text NULL,
   status varchar(20) NOT NULL DEFAULT 'confirmed',
   created_utc datetime NOT NULL,
+  reminder_utc datetime NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY token (token),
   KEY staff_start (staff_id,start_utc),

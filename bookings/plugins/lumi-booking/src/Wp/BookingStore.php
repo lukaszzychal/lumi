@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lumi\Booking\Wp;
 
+use Lumi\Booking\Domain\TimeRange;
+
 /** Zapis i odczyt rezerwacji z własnej tabeli (dane klientki). Czas w UTC. */
 final class BookingStore
 {
@@ -62,6 +64,38 @@ final class BookingStore
     {
         global $wpdb;
         $wpdb->update(Schema::bookingsTable(), ['status' => self::CANCELLED], ['id' => $id], ['%s'], ['%d']);
+    }
+
+    /** @return list<array<string,mixed>> confirmed visits in the window that have not been reminded yet */
+    public function awaitingReminder(TimeRange $window): array
+    {
+        global $wpdb;
+        $table = Schema::bookingsTable();
+        return $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM {$table} WHERE status = %s AND reminder_utc IS NULL AND start_utc > %s AND start_utc <= %s ORDER BY start_utc ASC, id ASC",
+            self::CONFIRMED,
+            self::fmt($window->start),
+            self::fmt($window->end),
+        ), ARRAY_A) ?: [];
+    }
+
+    /** Atomically marks the reminder as taken; false when another run was first or the visit was cancelled meanwhile. */
+    public function claimReminder(int $id, \DateTimeImmutable $now): bool
+    {
+        global $wpdb;
+        $table = Schema::bookingsTable();
+        return $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET reminder_utc = %s WHERE id = %d AND reminder_utc IS NULL AND status = %s",
+            self::fmt($now),
+            $id,
+            self::CONFIRMED,
+        )) === 1;
+    }
+
+    public function releaseReminder(int $id): void
+    {
+        global $wpdb;
+        $wpdb->update(Schema::bookingsTable(), ['reminder_utc' => null], ['id' => $id], ['%s'], ['%d']);
     }
 
     /** Sprzątanie po nieudanym zapisie (zwalniamy rezerwację bez śladu). */

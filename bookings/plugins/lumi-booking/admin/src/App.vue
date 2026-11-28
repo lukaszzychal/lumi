@@ -48,7 +48,7 @@ async function onCancel(id: number): Promise<void> {
   error.value = "";
   try {
     const mailed = await cancelBooking(props.config, id);
-    notice.value = "Wizyta odwołana. Termin znów jest wolny. " + (mailed ? "Klientka dostała wiadomość (demo: atrapa w Mailpit)." : "Wiadomość do klientki nie została wysłana.");
+    notice.value = "Wizyta odwołana. Termin znów jest wolny. " + (mailed ? "Klientka dostała wiadomość (demo: skrzynka testowa, nic nie wychodzi na zewnątrz)." : "Wiadomość do klientki nie została wysłana.");
     await load();
     await nextTick();
     noticeEl.value?.focus(); // przycisk zniknął z listy: fokus na komunikacie o wyniku
@@ -72,7 +72,7 @@ onBeforeUnmount(() => controller?.abort());
   <div class="lp">
     <div class="lp-top">
       <p class="lp-brand">Studio Lumi · panel</p>
-      <p class="lp-demo">Demo: fikcyjny salon, dane przykładowe</p>
+      <p class="lp-demo">Demo: fikcyjny salon, zmiany znikają codziennie o 3:00</p>
     </div>
 
     <div class="lp-bar-nav">

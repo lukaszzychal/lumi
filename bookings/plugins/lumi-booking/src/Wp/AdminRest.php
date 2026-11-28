@@ -18,7 +18,7 @@ final class AdminRest
             register_rest_route('lumi/v1', '/admin/overview', [
                 'methods' => 'GET',
                 'callback' => [new self(), 'overview'],
-                'permission_callback' => static fn (): bool => current_user_can('manage_options'),
+                'permission_callback' => [Access::class, 'canManage'],
                 'args' => [
                     'from' => ['type' => 'string', 'validate_callback' => static fn ($v): bool => self::isValidDate((string) $v)],
                     'days' => ['type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => self::MAX_DAYS],
@@ -27,7 +27,7 @@ final class AdminRest
             register_rest_route('lumi/v1', '/admin/bookings/(?P<id>\\d+)/cancel', [
                 'methods' => 'POST',
                 'callback' => [new self(), 'cancel'],
-                'permission_callback' => static fn (): bool => current_user_can('manage_options'),
+                'permission_callback' => [Access::class, 'canManage'],
             ]);
         });
     }
@@ -103,7 +103,7 @@ final class AdminRest
                 'staff' => $names[(int) $r['staff_id']] ?? '',
                 'service' => get_the_title((int) $r['service_id']),
                 'customer' => self::shortName((string) $r['customer_name']),
-                'phone' => (string) $r['customer_phone'],
+                'phone' => Access::canSeeFullPhone() ? (string) $r['customer_phone'] : self::maskPhone((string) $r['customer_phone']),
                 'date' => $s->setTimezone($zone)->format('Y-m-d'),
                 'start' => $s->setTimezone($zone)->format('H:i'),
                 'end' => $e->setTimezone($zone)->format('H:i'),
@@ -120,6 +120,13 @@ final class AdminRest
     {
         $dt = \DateTimeImmutable::createFromFormat('!Y-m-d', $d);
         return $dt !== false && $dt->format('Y-m-d') === $d;
+    }
+
+    /** „+48 600 100 203” -> „••• 203” (public demo account). */
+    public static function maskPhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        return trim('••• ' . substr($digits, -3));
     }
 
     /** „Anna Kowalska” -> „Anna K.” (panel na wspólnym ekranie salonu nie pokazuje pełnych nazwisk). */

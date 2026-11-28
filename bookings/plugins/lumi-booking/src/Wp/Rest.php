@@ -8,6 +8,7 @@ use Lumi\Booking\Domain\AvailabilityCalculator;
 use Lumi\Booking\Domain\BookingRejected;
 use Lumi\Booking\Domain\BookingRequest;
 use Lumi\Booking\Domain\BookingService;
+use Lumi\Booking\Domain\CancellationPolicy;
 use Lumi\Booking\Domain\RejectionReason;
 use Lumi\Booking\Domain\SlotTaken;
 use Lumi\Booking\Domain\TimeRange;
@@ -19,7 +20,6 @@ use Lumi\Booking\Domain\TimeRange;
 final class Rest
 {
     private const NS = 'lumi/v1';
-    private const CANCEL_MIN_HOURS = 12;
     private const RATE_LIMIT = 10;      // prób rezerwacji na godzinę z jednego adresu
     private const TOKEN_LIMIT = 60; // odczyty i odwołania po tokenie na godzinę z jednego adresu
     private const MIN_NOTICE_MINUTES = 60;
@@ -169,7 +169,7 @@ final class Rest
             'service' => $service?->name,
             'staff' => $staff?->name,
             'start' => $start->format('Y-m-d\TH:i:s\Z'),
-            'can_cancel' => $row['status'] === BookingStore::CONFIRMED && $this->hoursUntil($start) >= self::CANCEL_MIN_HOURS,
+            'can_cancel' => $row['status'] === BookingStore::CONFIRMED && $this->hoursUntil($start) >= CancellationPolicy::MIN_HOURS,
         ]);
     }
 
@@ -187,8 +187,8 @@ final class Rest
             return new \WP_Error('lumi_already_cancelled', 'Ta wizyta jest już odwołana.', ['status' => 409]);
         }
         $start = new \DateTimeImmutable((string) $row['start_utc'], new \DateTimeZone('UTC'));
-        if ($this->hoursUntil($start) < self::CANCEL_MIN_HOURS) {
-            return new \WP_Error('lumi_too_late', 'Wizytę można odwołać najpóźniej ' . self::CANCEL_MIN_HOURS . ' godzin przed terminem. Zadzwoń do salonu.', ['status' => 409]);
+        if ($this->hoursUntil($start) < CancellationPolicy::MIN_HOURS) {
+            return new \WP_Error('lumi_too_late', 'Wizytę można odwołać najpóźniej ' . CancellationPolicy::MIN_HOURS . ' godzin przed terminem. Zadzwoń do salonu.', ['status' => 409]);
         }
         (new WpdbSlotRepository())->releaseByBooking((int) $row['id']);
         $store->markCancelled((int) $row['id']);
