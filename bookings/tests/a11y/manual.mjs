@@ -244,7 +244,7 @@ async function ariaTree(browser) {
   log(!/Nie wypełniaj/.test(step4), "czytnik: pole-pułapka na boty ukryte", "pole „Nie wypełniaj” nie występuje w drzewie dostępności");
   const boxes = [...step4.matchAll(/(?:textbox|checkbox) "([^"]+)"/g)].map((m) => m[1]);
   log(boxes.slice(0, 4).every((b) => b.length < 20) && (step4.match(/Zgadzam się/g) || []).length === 1, "czytnik: pola z krótką nazwą, zgoda raz", `pola: ${boxes.slice(0, 4).join(" | ")}`);
-  const home = await (async () => { await page.goto(`${BASE}/`); await page.waitForLoadState("networkidle"); return page.locator("main").ariaSnapshot(); })();
+  const home = await (async () => { await page.goto(`${BASE}/`); await page.waitForLoadState("networkidle"); return page.locator(".lumi-hero").ariaSnapshot(); })();
   log(!/img "/.test(home), "czytnik: zdjęcie-ozdoba bez opisu", "zdjęcie na stronie głównej jest pominięte przez czytnik (nagłówek niesie treść)");
   await ctx.close();
 }

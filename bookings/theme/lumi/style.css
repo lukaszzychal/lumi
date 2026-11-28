@@ -3,7 +3,7 @@ Theme Name: Studio Lumi (demo)
 Theme URI: https://lumi.lukaszzychal.dev/
 Author: Łukasz Zychal
 Description: Motyw blokowy (FSE) fikcyjnego salonu Studio Lumi, etap 2 ścieżki "od wizytówki do SaaS". Tokeny wyglądu z wizytówki A1 w theme.json. Demo, dane fikcyjne.
-Version: 0.1.0
+Version: 0.2.0
 Requires at least: 6.5
 Requires PHP: 8.4
 License: Proprietary
@@ -25,3 +25,19 @@ Text Domain: lumi
 .lumi-hero h1 { max-width: 22ch; }
 .wp-block-navigation a { text-decoration: none; }
 .wp-block-navigation a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Gallery: one column on phones, two on tablets, the uneven 12-column rhythm of the A1 site on desktop. */
+.lumi-gallery__grid { display: grid; gap: 1rem; margin-top: 2rem; }
+.lumi-gallery__grid > * { margin: 0; }
+.lumi-gallery__grid figure { display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; background: var(--wp--preset--color--surface-low); }
+.lumi-gallery__grid img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+.lumi-gallery__grid figcaption { margin: 0; padding: 1rem; text-align: left; color: inherit; font-family: var(--wp--preset--font-family--serif); font-size: var(--wp--preset--font-size--title); line-height: 1.3; }
+.lumi-gallery__grid figcaption em { font-family: var(--wp--preset--font-family--sans); font-size: var(--wp--preset--font-size--label); font-style: normal; color: var(--wp--preset--color--ink-muted); }
+@media (min-width: 640px) { .lumi-gallery__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) {
+	.lumi-gallery__grid { grid-template-columns: repeat(12, 1fr); }
+	.lumi-gallery__grid figure:nth-child(6n + 1), .lumi-gallery__grid figure:nth-child(6n + 5) { grid-column: span 5; }
+	.lumi-gallery__grid figure:nth-child(6n + 2), .lumi-gallery__grid figure:nth-child(6n) { grid-column: span 3; }
+	.lumi-gallery__grid figure:nth-child(6n + 3), .lumi-gallery__grid figure:nth-child(6n + 4) { grid-column: span 4; }
+	.lumi-gallery__grid img { aspect-ratio: auto; height: 18rem; }
+}
