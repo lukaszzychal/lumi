@@ -20,6 +20,27 @@
     },
     {
       "device": "mobile",
+      "state": "01b porady (lista)",
+      "passes": 35,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "01c artykuł",
+      "passes": 35,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "01d polityka prywatności",
+      "passes": 33,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
       "state": "02 rezerwacja krok 1 (usługa)",
       "passes": 42,
       "incomplete": [],

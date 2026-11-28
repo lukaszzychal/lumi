@@ -3,7 +3,7 @@ Theme Name: Studio Lumi (demo)
 Theme URI: https://lumi.lukaszzychal.dev/
 Author: Łukasz Zychal
 Description: Motyw blokowy (FSE) fikcyjnego salonu Studio Lumi, etap 2 ścieżki "od wizytówki do SaaS". Tokeny wyglądu z wizytówki A1 w theme.json. Demo, dane fikcyjne.
-Version: 0.2.0
+Version: 0.3.0
 Requires at least: 6.5
 Requires PHP: 8.4
 License: Proprietary
@@ -41,3 +41,14 @@ Text Domain: lumi
 	.lumi-gallery__grid figure:nth-child(6n + 3), .lumi-gallery__grid figure:nth-child(6n + 4) { grid-column: span 4; }
 	.lumi-gallery__grid img { aspect-ratio: auto; height: 18rem; }
 }
+
+.lumi-privacy { margin-block: .25rem 0; font-size: var(--wp--preset--font-size--small); }
+
+/* Articles: the same quiet rows as the price list. */
+.lumi-articles ul { margin: 0; padding: 0; list-style: none; }
+.lumi-articles li { padding-block: 1.5rem; border-bottom: 1px solid var(--wp--preset--color--line); }
+.lumi-articles li > * { margin-block: 0 .375rem; }
+.lumi-articles h2 a { text-decoration: none; }
+.lumi-articles h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lumi-article .wp-block-image img { width: 100%; height: auto; border-radius: 8px; }
+.lumi-article h2 { font-size: var(--wp--preset--font-size--heading-md); margin-top: 2rem; }

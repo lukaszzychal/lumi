@@ -101,7 +101,7 @@ $arc = static function (int $pos): string {
 		<h2 id="lumi-h4" tabindex="-1">Twoje dane</h2>
 		<p class="lumi-lead">Tylko to, co potrzebne do potwierdzenia wizyty.</p>
 		<form class="lumi-form" novalidate data-wp-on--submit="actions.submit">
-			<p class="lumi-note">Termin <strong data-wp-text="state.summaryTerm"></strong> trzymamy dla Ciebie, dopóki nie zakończysz rezerwacji.</p>
+			<p class="lumi-note">Termin: <strong data-wp-text="state.summaryTerm"></strong>. Zajmiemy go dla Ciebie, gdy klikniesz „Umawiam wizytę”.</p>
 			<label><span id="lumi-l-name" aria-hidden="true">Imię</span>
 				<input type="text" name="name" aria-labelledby="lumi-l-name" aria-describedby="lumi-e-name" autocomplete="given-name" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidName">
 				<span class="lumi-err" id="lumi-e-name" role="alert" data-wp-text="state.fieldErrors.name"></span>
@@ -140,7 +140,7 @@ $arc = static function (int $pos): string {
 			<div><dt>Gdzie</dt><dd>ul. Przykładowa 12, Warszawa</dd></div>
 			<div><dt>Odwołanie</dt><dd>do 12 godzin przed wizytą, z linku w mailu</dd></div>
 		</dl>
-		<p class="lumi-actions"><a class="lumi-btn lumi-btn--ghost" data-wp-bind--href="state.cancelUrl" href="#">Odwołaj wizytę</a><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.restart">Umów kolejną</button></p>
+		<p class="lumi-actions"><a class="lumi-btn" data-wp-bind--href="state.calendarUrl" href="#" download>Dodaj do kalendarza</a><a class="lumi-btn lumi-btn--ghost" data-wp-bind--href="state.cancelUrl" href="#">Odwołaj wizytę</a><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.restart">Umów kolejną</button></p>
 	</section>
 
 	<!-- Pasek podsumowania (mobile: przyklejony do dołu) -->

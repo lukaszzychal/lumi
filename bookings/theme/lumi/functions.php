@@ -23,6 +23,11 @@ add_action('wp_head', static function (): void {
 		'odwolanie'  => 'Odwołaj wizytę w Studio Lumi (fikcyjny salon, wersja demonstracyjna) z linku z wiadomości e-mail.',
 	];
 	$slug = is_page() ? (string) get_post_field('post_name', get_queried_object_id()) : '';
+	if (is_singular('post')) {
+		$descriptions[$slug] = get_the_excerpt(get_queried_object_id());
+	} elseif (is_home()) {
+		$descriptions[$slug] = 'Porady Studio Lumi (fikcyjny salon, wersja demonstracyjna): włosy, kolor i paznokcie między wizytami.';
+	}
 	$text = $descriptions[$slug]
 		?? 'Studio Lumi: fikcyjny salon fryzjerski, projekt demonstracyjny systemu rezerwacji wizyt na WordPressie.';
 	echo '<meta name="description" content="' . esc_attr($text) . '">' . "\n";

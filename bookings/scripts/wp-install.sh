@@ -23,7 +23,7 @@ fi
 wp language core install pl_PL --activate || echo "UWAGA: nie udało się pobrać tłumaczenia pl_PL (zostaje angielski)."
 wp option update timezone_string "Europe/Warsaw"
 wp option update blog_public 0                       # demo: noindex
-wp rewrite structure '/%postname%/' --hard
+wp rewrite structure '/porady/%postname%/' --hard
 wp post delete 1 2 3 --force 2>/dev/null || true
 wp plugin delete hello akismet 2>/dev/null || true
 wp option update blogdescription "Salon fryzjerski w Warszawie (demo)"

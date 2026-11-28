@@ -14,7 +14,7 @@ function lumi_hero_srcset(): string {
 // The cover block cannot store srcset itself; adding it here keeps the block valid in the editor.
 add_filter('render_block_core/cover', static function (string $html): string {
 	$tags = new WP_HTML_Tag_Processor($html);
-	if (!$tags->next_tag(['class_name' => 'lumi-hero']) || !$tags->next_tag('img') || !str_contains((string) $tags->get_attribute('src'), '/hero-interior.webp')) {
+	if (!$tags->next_tag(['class_name' => 'lumi-hero']) || !is_front_page() || !$tags->next_tag('img') || !str_contains((string) $tags->get_attribute('src'), '/hero-interior.webp')) {
 		return $html; // another photo chosen by the owner: leave it alone
 	}
 	$tags->set_attribute('srcset', lumi_hero_srcset());

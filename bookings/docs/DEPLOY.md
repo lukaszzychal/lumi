@@ -30,5 +30,5 @@ Stan: **niewdrożone**. Każdy krok na serwerze, w DNS i przy push wymaga osobne
 ## Wycofanie
 Usunąć plik Caddy i przeładować Caddy (strona znika, inne dema działają), potem `docker compose stop` w katalogu projektu.
 
-## Próba generalna (2026-11-28, lokalnie)
+## Próba generalna (2026-11-28, lokalnie, powtórzona po dodaniu bloga)
 Osobny projekt Compose, świeża baza: instalacja przeszła; strony 200; brak adresów `http://`; limit rezerwacji liczy prawdziwy adres odwiedzającego z `X-Forwarded-For`; po resecie 48 wizyt demo, rezerwacja gościa i maile zniknęły; `.env` i złoty stan mają 600; Caddyfile poprawny. Prawdziwego serwera nie dotknięto.

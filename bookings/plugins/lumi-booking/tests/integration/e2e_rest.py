@@ -87,11 +87,18 @@ check("start poza siatka 30 min => 422", st == 422 and e.get("code") == "lumi_no
 st, e = call("POST", "/bookings", good(f"{MON}T19:00:00Z"))
 check("poza godzinami pracy (20:00) => 409", st == 409, f"{st}")
 
+# calendar file: no token inside, right type, gone after cancelling (checked below)
+with urllib.request.urlopen(b1["calendar_url"], timeout=30) as r:
+    ics, ctype = r.read().decode(), r.headers["Content-Type"]
+check("kalendarz .ics: typ, termin, bez tokenu", ctype.startswith("text/calendar") and f"DTSTART:{MON.replace('-', '')}T093000Z\r\n" in ics and ics.startswith("BEGIN:VCALENDAR") and token not in ics, ctype)
+
 # g) odczyt i odwolanie
 st, s = call("GET", f"/bookings/{token}", nonce=False)
 check("GET rezerwacji po tokenie", st == 200 and s.get("status") == "confirmed" and s.get("can_cancel") is True and s.get("staff") == "Jakub", f"{st} {s}")
 st, c = call("POST", f"/bookings/{token}/cancel")
 check("odwolanie => 200 cancelled", st == 200 and c.get("status") == "cancelled", f"{st}")
+st, _ = call("GET", f"/bookings/{token}/calendar", nonce=False)
+check("kalendarz odwolanej wizyty => 404", st == 404, f"{st}")
 st, c2 = call("POST", f"/bookings/{token}/cancel")
 check("drugie odwolanie => 409", st == 409, f"{st}")
 st, d = call("GET", f"/availability?service={haircut}&staff={jakub}&date={MON}", nonce=False)

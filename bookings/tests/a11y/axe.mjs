@@ -77,6 +77,9 @@ async function client(browser, device) {
   console.log(`\n[${device}] klient`);
   await page.goto(`${BASE}/`); await page.waitForLoadState("networkidle");
   await check(page, device, "01 strona główna");
+  for (const [url, name] of [["porady/", "01b porady (lista)"], ["porady/balayage-pierwsze-dwa-tygodnie/", "01c artykuł"], ["polityka-prywatnosci/", "01d polityka prywatności"]]) {
+    await page.goto(`${BASE}/${url}`); await page.waitForLoadState("networkidle"); await check(page, device, name);
+  }
   await page.goto(`${BASE}/rezerwacja/`); await ready(page);
   await check(page, device, "02 rezerwacja krok 1 (usługa)");
   await page.locator("label.lumi-row", { hasText: "Strzyżenie damskie" }).first().click(); await page.waitForSelector("label.lumi-row--person");

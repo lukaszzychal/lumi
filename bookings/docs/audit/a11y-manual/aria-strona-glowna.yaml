@@ -13,6 +13,9 @@
       - listitem:
         - link "Galeria":
           - /url: /#galeria
+      - listitem:
+        - link "Porady":
+          - /url: /porady/
   - link "Umów wizytę":
     - /url: /rezerwacja/
 - main:

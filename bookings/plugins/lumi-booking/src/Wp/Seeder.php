@@ -50,6 +50,7 @@ final class Seeder
             update_post_meta($id, Catalog::META_DAYS_OFF, $daysOff);
         }
         self::pages();
+        self::articles();
         return ['services' => count(self::SERVICES), 'staff' => count(self::STAFF)];
     }
 
@@ -59,6 +60,8 @@ final class Seeder
         $pages = [
             ['rezerwacja', 'Rezerwacja wizyty', '<!-- wp:lumi/booking {"align":"wide"} /-->'],
             ['polityka-prywatnosci', 'Polityka prywatności (przykładowa)', self::privacyContent()],
+            ['start', 'Studio Lumi', ''],
+            ['porady', 'Porady', ''],
             ['odwolanie', 'Odwołanie wizyty', '<!-- wp:lumi/cancel /-->'],
         ];
         foreach ($pages as [$slug, $title, $content]) {
@@ -70,6 +73,26 @@ final class Seeder
             } else {
                 wp_insert_post($args);
             }
+        }
+    }
+
+    /** Blog: posts page under /porady/ (the front page keeps its own template), no comments, no visible author. */
+    private static function articles(): void
+    {
+        update_option('show_on_front', 'page');
+        update_option('page_on_front', get_page_by_path('start', OBJECT, 'page')->ID);
+        update_option('page_for_posts', get_page_by_path('porady', OBJECT, 'page')->ID);
+        update_option('date_format', 'j F Y');
+        update_option('default_comment_status', 'closed');
+        update_option('default_ping_status', 'closed');
+        foreach (DemoArticles::all() as $article) {
+            $existing = get_page_by_path($article['slug'], OBJECT, 'post');
+            $args = [
+                'post_type' => 'post', 'post_status' => 'publish', 'post_author' => 0, 'comment_status' => 'closed', 'ping_status' => 'closed',
+                'post_name' => $article['slug'], 'post_title' => $article['title'], 'post_excerpt' => $article['excerpt'],
+                'post_content' => $article['content'], 'post_date' => $article['date'], 'post_date_gmt' => get_gmt_from_date($article['date']),
+            ];
+            $existing ? wp_update_post(['ID' => $existing->ID] + $args) : wp_insert_post($args);
         }
     }
 

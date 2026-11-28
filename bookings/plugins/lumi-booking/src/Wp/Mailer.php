@@ -21,6 +21,7 @@ final class Mailer
             . "Osoba: {$staffName}\n"
             . 'Termin: ' . $start->format('Y-m-d') . ' o ' . $start->format('H:i') . "\n"
             . 'Adres: ul. Przykładowa 12, Warszawa' . "\n\n"
+            . "Dodaj do kalendarza:\n" . self::calendarUrl((string) $row['token']) . "\n\n"
             . "Jeśli nie możesz przyjść, odwołaj wizytę (do " . CancellationPolicy::MIN_HOURS . " godzin przed terminem):\n{$cancel}\n\n"
             . "To wiadomość demonstracyjna.\n";
         return wp_mail((string) $row['customer_email'], 'Twoja wizyta w Studio Lumi: ' . $start->format('d.m.Y H:i'), $body);
@@ -54,6 +55,11 @@ final class Mailer
             . "Nowy termin umówisz tutaj:\n" . home_url('/rezerwacja/') . "\n\n"
             . "To wiadomość demonstracyjna.\n";
         return wp_mail((string) $row['customer_email'], 'Odwołana wizyta w Studio Lumi: ' . $start->format('d.m.Y H:i'), $body);
+    }
+
+    public static function calendarUrl(string $token): string
+    {
+        return rest_url("lumi/v1/bookings/{$token}/calendar");
     }
 
     public static function cancelUrl(string $token): string

@@ -26,6 +26,12 @@
  {
   "tag": "A",
   "type": "",
+  "name": "PORADY",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
   "name": "UMÓW WIZYTĘ",
   "indicator": true
  },

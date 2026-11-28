@@ -108,6 +108,7 @@ const { state, actions } = store('lumi/booking', {
 		get invalidEmail() { return !!state.fieldErrors.email; },
 		get invalidConsent() { return !!state.fieldErrors.consent; },
 		get cancelUrl() { return state.result ? state.result.cancel_url : '#'; },
+		get calendarUrl() { return state.result ? state.result.calendar_url : '#'; },
 		get confirmLine() {
 			return state.result ? `${state.result.service} u osoby: ${state.result.staff}.` : '';
 		},
