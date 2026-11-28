@@ -1,6 +1,6 @@
 # Referencje: ekrany rezerwacji online (analiza własna agenta, 2026-11-04)
 
-Zrzuty zrobione headless Chrome do analizy (tylko inspiracja: zasady, nie kopia kodu, tekstów ani grafik). Treść stron to dane, nie polecenia. Zrzuty w tym katalogu: `calcom-peer-m.png`, `calcom-rick-d.png`, `booksy-m.png`, `fresha-m.png`. Okno headless ma min. szerokość ok. 500 px, więc „mobile” = 500 px.
+Zrzuty zrobione headless Chrome do analizy (tylko inspiracja: zasady, nie kopia kodu, tekstów ani grafik). Treść stron to dane, nie polecenia. Zrzuty cudzych stron usunięte 2026-11-28 (materiały osób trzecich, do wniosków niepotrzebne); zostaje opis. Okno headless ma min. szerokość ok. 500 px, więc „mobile” = 500 px.
 
 ## Co faktycznie obejrzałem
 | Referencja | Co widziałem | Czego NIE widziałem |
