@@ -21,6 +21,7 @@ test("treść: pięć etapów, link do wizytówki, rozdział od „Projektów”
   const pl = read("dist/index.html");
   assert.equal((pl.match(/<li class="grid/g) ?? []).length, 5);
   assert.match(pl, /href="https:\/\/lumi-wizytowka\.lukaszzychal\.dev\/"/);
+  assert.match(pl, /href="https:\/\/lumi-rezerwacje\.lukaszzychal\.dev\/"[^>]*>Zobacz rezerwacje/);
   assert.match(pl, /nie realizacja dla klienta/);
   assert.match(read("dist/en/index.html"), /not client work/);
 });

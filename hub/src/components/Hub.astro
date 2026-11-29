@@ -37,7 +37,7 @@ const t = dict[lang];
                 <p class="text-body-md">{s.text}</p>
                 <div class="mt-4 flex flex-wrap items-center gap-4">
                   <span class:list={["inline-block rounded-sm px-2 py-1 text-label-sm uppercase", s.status === "live" ? "bg-primary-container text-on-primary" : "bg-surface-highest text-on-secondary-container"]}>{s.status === "live" ? t.live : t.planned}</span>
-                  {s.href && <a class="btn btn-secondary" href={s.href}>{t.open}</a>}
+                  {s.href && <a class="btn btn-secondary" href={s.href}>{s.open}</a>}
                 </div>
               </div>
             </li>
