@@ -1,6 +1,6 @@
 # DESIGN: Studio Lumi: Rezerwacje (A2)
 
-Etap 2 (system designu) gotowy 2026-11-04. Bramka 1 (kierunek): **wariant B „łuk światła”** wybrany przez autora (2026-11-04). Podstawa: design z A1 (wariant 3 ze Stitcha); nowego designu nie generujemy.
+Etap 2 (system designu) gotowy 2026-11-04. Wybrany kierunek: **wariant B „łuk światła”** (2026-11-04). Podstawa: design z A1 (wariant 3 ze Stitcha); nowego designu nie generujemy.
 
 ## Kierunek
 - Metafora (decyzja): „Kalendarz jak światło w oknie salonu: dzień ma swoją oś, a wolne terminy to plamy światła.”

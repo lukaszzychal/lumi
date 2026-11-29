@@ -1,6 +1,4 @@
-.PHONY: up down lint test audit perf perf-ci check-template shots deploy
-
-REQUIRED := README.md CLAUDE.md STATUS.md BRIEF.md DESIGN.md STYLE.md CHECKLIST.md .editorconfig .gitignore .env.example docs/adr/0000-template.md docs/references docs/audit
+.PHONY: up down lint test audit perf perf-ci shots deploy
 
 up:
 	docker compose up -d --build
@@ -43,6 +41,3 @@ deploy:
 shots:
 	@echo "configure screenshots (Playwright) at 390px and 1440px into docs/audit/shots/"
 
-check-template:
-	@missing=0; for f in $(REQUIRED); do [ -e "$$f" ] || { echo "missing: $$f"; missing=1; }; done; \
-	[ $$missing -eq 0 ] && echo "template OK" || exit 1

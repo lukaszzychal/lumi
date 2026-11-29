@@ -1,6 +1,6 @@
 # Wdrożenie: Studio Lumi A1 v2 na Cloudflare Pages
 
-Stan (2026-10-29): **wdrożone** na lumi-wizytowka.lukaszzychal.dev (projekt Pages, domena, CNAME). Bramka 2 (ADR) i zdjęcia zaakceptowane przez autora. Hosting: Cloudflare Pages (konto `<cloudflare-account>`, strefa `lukaszzychal.dev`). Główna strona autora zostaje na swoim hostingu; zmieniamy tylko subdomenę `lumi-wizytowka` (`lumi.lukaszzychal.dev` zostaje wolne na hub projektu Lumi).
+Stan (2026-10-29): **wdrożone** na lumi-wizytowka.lukaszzychal.dev (projekt Pages, domena, CNAME). Hosting: Cloudflare Pages (konto `<cloudflare-account>`, strefa `lukaszzychal.dev`). Główna strona autora zostaje na swoim hostingu; zmieniamy tylko subdomenę `lumi-wizytowka` (`lumi.lukaszzychal.dev` zostaje wolne na hub projektu Lumi).
 
 ## Docelowa konfiguracja
 | Element | Wartość |
@@ -11,7 +11,7 @@ Stan (2026-10-29): **wdrożone** na lumi-wizytowka.lukaszzychal.dev (projekt Pag
 | Indeksowanie | **wyłączone** (meta `noindex`, `robots.txt` Disallow, nagłówek `X-Robots-Tag` w `public/_headers`) |
 | Nagłówki | `public/_headers` trafia do `dist/_headers` (CSP z `frame-src` dla OpenStreetMap, HSTS itd.) |
 
-## Kroki (zmiany na koncie wymagają zgody autora; kod pokazany do przeglądu)
+## Kroki
 1. **Utworzenie projektu Pages** (API przez MCP albo `wrangler`):
    `POST /accounts/<account-id>/pages/projects` z `{ "name": "lumi-wizytowka", "production_branch": "main" }`.
 2. **Wgranie plików** (robi autor, bo wymaga logowania): `npx wrangler login`, potem `make deploy`

@@ -1,6 +1,4 @@
-.PHONY: up down wp-install wp logs ps reset mail race e2e lint test audit perf perf-ci check-template shots
-
-REQUIRED := README.md CLAUDE.md STATUS.md BRIEF.md DESIGN.md STYLE.md CHECKLIST.md .editorconfig .gitignore .env.example docs/adr/0000-template.md docs/references docs/audit
+.PHONY: up down wp-install wp logs ps reset mail race e2e lint test audit perf perf-ci shots
 
 # Środowisko lokalne (Docker): WordPress + MariaDB + Mailpit. Pierwszy raz: make up && make wp-install
 up:
@@ -70,10 +68,6 @@ perf-ci:
 
 shots:
 	@echo "configure screenshots (Playwright) at 390px and 1440px into docs/audit/shots/"
-
-check-template:
-	@missing=0; for f in $(REQUIRED); do [ -e "$$f" ] || { echo "missing: $$f"; missing=1; }; done; \
-	[ $$missing -eq 0 ] && echo "template OK" || exit 1
 
 panel-install: ## zależności panelu Vue (admin/)
 	cd plugins/lumi-booking/admin && npm install --no-audit --no-fund

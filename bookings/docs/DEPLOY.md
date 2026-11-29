@@ -1,6 +1,6 @@
 # Wdrożenie A2 na serwer demo (runbook)
 
-Stan: **wdrożone 2026-11-29**. Każdy krok na serwerze, w DNS i przy push wymaga osobnej zgody autora. Serwer: Portfolio360 `docs/SERVER-DEMO.md` (alias `portfolio-demo`).
+Stan: **wdrożone 2026-11-29**. Serwer: wspólny serwer demo (alias `portfolio-demo`).
 
 ## Co gdzie działa
 | Element | Rozwiązanie |
@@ -22,7 +22,7 @@ Stan: **wdrożone 2026-11-29**. Każdy krok na serwerze, w DNS i przy push wymag
 6. Plik Caddy do `/srv/proxy/sites/`, sprawdzenie konfiguracji i przeładowanie Caddy.
 7. Wpis w `/etc/demo-reset/projects.conf` (wzór: `ops/demo-reset/projects.conf.example`), próbny reset.
 8. Weryfikacja na żywo: 200, certyfikat, `noindex`, nagłówki, rezerwacja i odwołanie, konto demo, Lighthouse.
-9. Potem: adres w `.github/workflows/demo-uptime.yml`, hub (etap 2 „Gotowe”), karta na stronie autora.
+9. Potem: adres w monitoringu, hub (etap 2 „Gotowe”), karta na stronie autora.
 
 ## Aktualizacja
 `server/demo-reset.sh` (czysty stan), skopiowanie plików, `docker compose up -d --wait`, `server/snapshot.sh`, sprawdzenie strony.

@@ -30,7 +30,7 @@ Bez Tailwind CDN i Google Fonts/Material Symbols (build + fonty lokalne + brak i
 - Kolejność treści zgodna z mobilną: najważniejsze (co, gdzie, kiedy, jak się umówić) w pierwszym ekranie.
 - Cele dotykowe ≥ 44 px (WCAG min. 24 px), stały pasek akcji (zadzwoń / napisz / umów) w zasięgu kciuka.
 - Obrazy responsywne (`srcset`, `sizes`), mniejsze zasoby na mobile; Lighthouse i Core Web Vitals mierzone w trybie mobilnym.
-- Test na prawdziwym telefonie (lub emulacji z throttlingiem) przed bramką 3.
+- Test na prawdziwym telefonie (lub emulacji z throttlingiem).
 
 ## Dostępność (ma pierwszeństwo przed efektownością)
 WCAG 2.1/2.2 AA: kontrast, fokus, klawiatura, alt, etykiety, `prefers-reduced-motion`.

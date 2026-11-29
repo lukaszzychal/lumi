@@ -1,6 +1,6 @@
 # Brief: Studio Lumi: Rezerwacje (WordPress) (A2)
 
-> Etap 1 gotowy 2026-11-04 (autor wybrał: metafora „Dzień w oknie salonu”, pełny zakres z planu, design z A1, tylko PL). Stan bramek: `STATUS.md`.
+> Etap 1 gotowy 2026-11-04 (metafora „Dzień w oknie salonu”, pełny zakres z planu, design z A1, tylko PL).
 
 ## Cel i odbiorca
 - **Cel biznesowy:** koniec telefonów w trakcie zabiegu i mniej nieodwołanych wizyt (argument z planu dla etapu A2). Klientka sama wybiera usługę, osobę i wolny termin o dowolnej porze.
