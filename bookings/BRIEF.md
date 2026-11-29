@@ -34,7 +34,7 @@ Realizujemy w pionowych plasterkach; każdy kończy się działającym dowodem i
 | Marka, adres, godziny (pn–pt 9–19, sob 9–15), telefon | zastępnik demo, z A1 (`site/src/config.ts`), fikcyjne |
 | Usługi: 8 pozycji z czasem i ceną (np. strzyżenie damskie 60 min od 120 zł, męskie 40 min od 80 zł, balayage 3,5 godz. od 420 zł, manicure hybrydowy 75 min 110 zł) | zastępnik demo, z A1 (`pl.ts`, sekcja `prices`) |
 | Zespół: 3 osoby (A1 wspomina fotel „Jakub”) | **do uzupełnienia:** 3 fikcyjne osoby z rolami i usługami, które wykonują (propozycja w ADR/designie) |
-| Zdjęcia | z A1 (Stitch, ryzyko licencji zaakceptowane przez autora); ewentualne nowe wg `docs/CREDITS.md` |
+| Zdjęcia | z A1, wygenerowane przez AI (Google Stitch); źródła i warunki: `docs/CREDITS.md` |
 | Teksty ekranu rezerwacji i maili | do napisania: **3 opcje nagłówków z rekomendacją** w etapie designu (autor wybiera) |
 | Polityka prywatności | przykładowa (fikcyjna firma), z zapisem, jakie dane zbiera formularz |
 

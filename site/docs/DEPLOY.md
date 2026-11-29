@@ -31,5 +31,5 @@ Stan (2026-10-29): **wdrożone** na lumi-wizytowka.lukaszzychal.dev (projekt Pag
 Usunięcie rekordu CNAME `lumi-wizytowka` i projektu Pages; główna domena i poczta nie są dotknięte.
 
 ## Ryzyka
-- Licencja obrazów ze Stitcha nie została zweryfikowana (autor zaakceptował zdjęcia; ryzyko prawne po stronie autora, dlatego `noindex` i baner „demo”).
+- Zdjęcia są wygenerowane przez AI (Google Stitch); warunki użycia: `../../bookings/docs/CREDITS.md`. Baner „demo” i dopisek przy galerii o tym mówią.
 - Nazwa projektu `lumi-wizytowka` może być zajęta globalnie jako `*.pages.dev` (wtedy API zwróci błąd; wybierzemy inną).
