@@ -18,7 +18,7 @@ use Lumi\Booking\Tests\Support\RacyRepository;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/** Testy rdzenia 2 (czerwone, dopóki autor nie zaimplementuje BookingService::book). */
+/** Booking rules: BookingService::book. */
 final class BookingServiceTest extends TestCase
 {
     private function svc(SlotRepository $repo): BookingService

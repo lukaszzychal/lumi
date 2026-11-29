@@ -4,7 +4,7 @@ Etap 2 (system designu) gotowy 2026-11-04. Bramka 1 (kierunek): **wariant B „�
 
 ## Kierunek
 - Metafora (decyzja): „Kalendarz jak światło w oknie salonu: dzień ma swoją oś, a wolne terminy to plamy światła.”
-- Źródła: design A1 (`../wizytowka-v2/DESIGN.md`, `src/styles/global.css`), referencje ekranów rezerwacji: `docs/references/booking-references.md`, warianty: `docs/variants/` (wybrany: `b-luk-swiatla.html`).
+- Źródła: design A1 (`../site/DESIGN.md`, `src/styles/global.css`), referencje ekranów rezerwacji: `docs/references/booking-references.md`, warianty: `docs/variants/` (wybrany: `b-luk-swiatla.html`).
 - Jeden „odważny” element: **łuk słońca** przy nagłówkach części dnia (Rano, Południe, Wieczór) i duże numery dni w serifie; reszta ekranu spokojna.
 
 ## Tokeny (z A1, bez zmian)

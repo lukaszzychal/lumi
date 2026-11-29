@@ -191,6 +191,8 @@ async function adminScenario(browser, device) {
   await page.goto(`${BASE}/wp-admin/admin.php?page=lumi-panel`);
   await page.waitForSelector(".lp-list, .lp-sub");
   await wait(600);
+  // The salon is closed on Sundays: step back to Saturday, so the panel has visits to show.
+  if (!(await page.locator(".lp-item").count())) { await page.getByRole("button", { name: /^Wstecz/ }).click(); await page.waitForSelector(".lp-item"); await wait(400); }
   await shot(page, device, "20-panel-dzis", "Panel: wizyty na dziś", "Administrator: panel wizyt");
   await page.getByRole("button", { name: "Wg osób" }).click();
   await page.waitForSelector(".lp-tl-item");

@@ -31,7 +31,7 @@ Realizujemy w pionowych plasterkach; każdy kończy się działającym dowodem i
 ## Treści (inwentarz)
 | Element | Status |
 |---|---|
-| Marka, adres, godziny (pn–pt 9–19, sob 9–15), telefon | zastępnik demo, z A1 (`wizytowka-v2/src/config.ts`), fikcyjne |
+| Marka, adres, godziny (pn–pt 9–19, sob 9–15), telefon | zastępnik demo, z A1 (`site/src/config.ts`), fikcyjne |
 | Usługi: 8 pozycji z czasem i ceną (np. strzyżenie damskie 60 min od 120 zł, męskie 40 min od 80 zł, balayage 3,5 godz. od 420 zł, manicure hybrydowy 75 min 110 zł) | zastępnik demo, z A1 (`pl.ts`, sekcja `prices`) |
 | Zespół: 3 osoby (A1 wspomina fotel „Jakub”) | **do uzupełnienia:** 3 fikcyjne osoby z rolami i usługami, które wykonują (propozycja w ADR/designie) |
 | Zdjęcia | z A1 (Stitch, ryzyko licencji zaakceptowane przez autora); ewentualne nowe wg `docs/CREDITS.md` |

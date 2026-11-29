@@ -1,6 +1,6 @@
 
-@font-face{font-family:"EB Garamond";src:url(../../../wizytowka-v2/node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"DM Sans";src:url(../../../wizytowka-v2/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../../../site/node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../../../site/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 :root{--surface:#fff8f6;--low:#fff1eb;--mid:#ffeae1;--high:#ffe2d6;--highest:#faddd0;--ink:#271811;--ink2:#54433c;--outline:#87736b;--line:#dac1b8;--primary:#803815;--pc:#9e4f2a;--sec:#ffd3c6;--inv:#3e2d24;--inv-on:#ffede6;--ease:cubic-bezier(.22,.7,.2,1)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--surface);color:var(--ink);font:400 15px/24px "DM Sans",system-ui,sans-serif;padding-bottom:88px}

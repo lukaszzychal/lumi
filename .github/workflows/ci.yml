@@ -1,0 +1,51 @@
+# Lumi CI: A1 site, A2 booking plugin and panel, hub. No deployment here: the author deploys after approval.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            site/package-lock.json
+            hub/package-lock.json
+            bookings/plugins/lumi-booking/admin/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer
+
+      - name: A1 site (types, build, tests)
+        working-directory: site
+        run: npm ci && npx astro check && npm run build && npm test
+
+      - name: A2 booking plugin (tests, dependency audit)
+        working-directory: bookings/plugins/lumi-booking
+        run: composer install --no-interaction --no-progress && composer test && composer audit
+
+      - name: A2 panel (tests, types, build, dependency audit)
+        working-directory: bookings/plugins/lumi-booking/admin
+        run: npm ci && npm test && npm run typecheck && npm run build && npm audit --omit=dev --audit-level=high
+
+      - name: Hub (build, tests)
+        working-directory: hub
+        run: npm ci && make test
+
+      - name: Secrets scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

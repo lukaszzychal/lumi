@@ -2,7 +2,7 @@
   "name": "lumi/booking",
   "description": "Studio Lumi (demo): plugin rezerwacji. Moduł domenowy w src/Domain jest czystym PHP, bez funkcji WordPressa.",
   "type": "wordpress-plugin",
-  "license": "proprietary",
+  "license": "MIT",
   "require": { "php": ">=8.4" },
   "require-dev": { "phpunit/phpunit": "^12.0" },
   "autoload": { "psr-4": { "Lumi\\Booking\\": "src/" } },

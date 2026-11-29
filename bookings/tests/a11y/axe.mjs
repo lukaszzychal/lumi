@@ -116,6 +116,8 @@ async function admin(browser, device) {
   await page.goto(`${BASE}/wp-login.php`); await page.fill("#user_login", env("WP_ADMIN_USER") || "lumi_admin"); await page.fill("#user_pass", env("WP_ADMIN_PASSWORD"));
   await Promise.all([page.waitForURL(/wp-admin/), page.click("#wp-submit")]);
   await page.goto(`${BASE}/wp-admin/admin.php?page=lumi-panel`); await page.waitForSelector(".lp-list, .lp-sub"); await wait(600);
+  // The salon is closed on Sundays: step back to Saturday, so the panel has visits to show.
+  if (!(await page.locator(".lp-item").count())) { await page.getByRole("button", { name: /^Wstecz/ }).click(); await page.waitForSelector(".lp-item"); await wait(400); }
   await check(page, device, "20 panel: dziś", "#lumi-panel");
   await page.locator(".lp-item .lp-btn", { hasText: "Odwołaj" }).first().click();
   await check(page, device, "21 panel: potwierdzenie odwołania", "#lumi-panel");

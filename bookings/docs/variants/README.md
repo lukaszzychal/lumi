@@ -1,6 +1,6 @@
 # Warianty układu wyboru terminu (etap 3, 2026-11-04)
 
-Statyczne prototypy z tokenami z A1 (`shared.css`; fonty z `wizytowka-v2/node_modules`), dane fikcyjne. Zrzuty: `*-mobile.png` (okno 500 px, bo headless Chrome nie schodzi niżej) i `*-desktop.png` (1280 px). Oglądać przez serwer HTTP z katalogu `projects/lumi` (fonty ładują się względną ścieżką).
+Statyczne prototypy z tokenami z A1 (`shared.css`; fonty z `site/node_modules`), dane fikcyjne. Zrzuty: `*-mobile.png` (okno 500 px, bo headless Chrome nie schodzi niżej) i `*-desktop.png` (1280 px). Oglądać przez serwer HTTP z katalogu `projects/lumi` (fonty ładują się względną ścieżką).
 
 | Kryterium (pomiar na zrzutach 500 px) | A: oś dnia | B: łuk światła | C: najbliższe wolne |
 |---|---|---|---|
