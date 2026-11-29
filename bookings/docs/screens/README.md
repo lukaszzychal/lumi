@@ -1,6 +1,6 @@
 # Makiety pozostałych ekranów Rezerwacji (etap 4, 2026-11-04)
 
-Kierunek: wariant B z `docs/variants/` (łuk światła), tokeny z A1 (`../variants/shared.css`, `screens.css`). Statyczne HTML, dane fikcyjne; zrzuty `*-mobile.png` (okno 500 px) i `*-desktop.png` (1280 px). Oglądać przez serwer HTTP z katalogu `projects/lumi` (fonty ładują się względną ścieżką).
+Kierunek: wariant B z `docs/variants/` (łuk światła), tokeny z A1 (`../variants/shared.css`, `screens.css`). Statyczne HTML, dane fikcyjne; zrzuty `*-mobile.png` (okno 500 px) i `*-desktop.png` (1280 px). Oglądać przez serwer HTTP z katalogu głównego repozytorium (fonty ładują się względną ścieżką).
 
 ## Ścieżka klientki
 | Ekran | Plik | Uwagi |
