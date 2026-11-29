@@ -8,7 +8,9 @@ use Lumi\Booking\Domain\AvailabilityCalculator;
 use Lumi\Booking\Domain\BookingRejected;
 use Lumi\Booking\Domain\BookingRequest;
 use Lumi\Booking\Domain\BookingService;
+use Lumi\Booking\Domain\CalendarEvent;
 use Lumi\Booking\Domain\CalendarFile;
+use Lumi\Booking\Domain\CalendarLinks;
 use Lumi\Booking\Domain\CancellationPolicy;
 use Lumi\Booking\Domain\RejectionReason;
 use Lumi\Booking\Domain\SlotTaken;
@@ -144,12 +146,14 @@ final class Rest
         $row = $store->findByToken($saved['token']) ?? [];
         (new Mailer())->confirmation($row, $service->name, $staff->name);
 
+        $calendar = new CalendarLinks(self::calendarEvent($row));
         return new \WP_REST_Response([
             'token' => $saved['token'],
             'start' => $booking->visit->start->format('Y-m-d\TH:i:s\Z'),
             'end' => $booking->visit->end->format('Y-m-d\TH:i:s\Z'),
             'service' => $service->name,
             'staff' => $staff->name,
+            'calendar_links' => ['google' => $calendar->google(), 'outlook' => $calendar->outlook(), 'office365' => $calendar->office365()],
             'calendar_url' => Mailer::calendarUrl($saved['token']),
             'cancel_url' => Mailer::cancelUrl($saved['token']),
         ], 201);
@@ -177,6 +181,20 @@ final class Rest
         ]);
     }
 
+    /** @param array<string,mixed> $row booking table row */
+    private static function calendarEvent(array $row): CalendarEvent
+    {
+        $utc = new \DateTimeZone('UTC');
+        return new CalendarEvent(
+            'visit-' . $row['id'] . '@' . wp_parse_url(home_url(), PHP_URL_HOST), // never the token: calendars get shared
+            new TimeRange(new \DateTimeImmutable((string) $row['start_utc'], $utc), new \DateTimeImmutable((string) $row['end_utc'], $utc)),
+            new \DateTimeImmutable((string) $row['created_utc'], $utc),
+            'Studio Lumi (demo): ' . (string) get_post_field('post_title', (int) $row['service_id'], 'raw'),
+            'ul. Przykładowa 12, Warszawa',
+            'Osoba: ' . (string) get_post_field('post_title', (int) $row['staff_id'], 'raw') . "\nOdwołanie: link w wiadomości z potwierdzeniem.",
+        );
+    }
+
     /** The visit as a file for the client's calendar (.ics). */
     public function calendar(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
@@ -187,15 +205,7 @@ final class Rest
         if (!$row || $row['status'] !== BookingStore::CONFIRMED) {
             return new \WP_Error('lumi_not_found', 'Nie znaleziono wizyty.', ['status' => 404]);
         }
-        $utc = new \DateTimeZone('UTC');
-        $ics = (new CalendarFile(
-            'visit-' . $row['id'] . '@' . wp_parse_url(home_url(), PHP_URL_HOST), // never the token: calendars get shared
-            new TimeRange(new \DateTimeImmutable((string) $row['start_utc'], $utc), new \DateTimeImmutable((string) $row['end_utc'], $utc)),
-            new \DateTimeImmutable((string) $row['created_utc'], $utc),
-            'Studio Lumi (demo): ' . (string) get_post_field('post_title', (int) $row['service_id'], 'raw'),
-            'ul. Przykładowa 12, Warszawa',
-            'Osoba: ' . (string) get_post_field('post_title', (int) $row['staff_id'], 'raw') . "\nOdwołanie: link w wiadomości z potwierdzeniem.",
-        ))->toString();
+        $ics = (new CalendarFile(self::calendarEvent($row)))->toString();
 
         // REST answers are JSON; this one route sends the file itself.
         add_filter('rest_pre_serve_request', static function (bool $served, \WP_HTTP_Response $result) use ($ics): bool {
@@ -207,7 +217,7 @@ final class Rest
         }, 10, 2);
         return new \WP_REST_Response($ics, 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="wizyta-studio-lumi.ics"',
+            'Content-Disposition' => 'inline; filename="wizyta-studio-lumi.ics"',
             'Cache-Control' => 'no-store, max-age=0',
         ]);
     }

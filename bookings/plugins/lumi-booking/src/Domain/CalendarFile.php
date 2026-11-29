@@ -9,14 +9,8 @@ final readonly class CalendarFile
 {
     private const MAX_LINE_BYTES = 75;
 
-    public function __construct(
-        private string $uid,
-        private TimeRange $visit,
-        private \DateTimeImmutable $createdAt,
-        private string $summary,
-        private string $location,
-        private string $description,
-    ) {
+    public function __construct(private CalendarEvent $event)
+    {
     }
 
     public function toString(): string
@@ -28,13 +22,13 @@ final readonly class CalendarFile
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',
-            'UID:' . self::escape($this->uid),
-            'DTSTAMP:' . self::utc($this->createdAt),
-            'DTSTART:' . self::utc($this->visit->start),
-            'DTEND:' . self::utc($this->visit->end),
-            'SUMMARY:' . self::escape($this->summary),
-            'LOCATION:' . self::escape($this->location),
-            'DESCRIPTION:' . self::escape($this->description),
+            'UID:' . self::escape($this->event->uid),
+            'DTSTAMP:' . self::utc($this->event->createdAt),
+            'DTSTART:' . self::utc($this->event->visit->start),
+            'DTEND:' . self::utc($this->event->visit->end),
+            'SUMMARY:' . self::escape($this->event->summary),
+            'LOCATION:' . self::escape($this->event->location),
+            'DESCRIPTION:' . self::escape($this->event->description),
             'END:VEVENT',
             'END:VCALENDAR',
         ];

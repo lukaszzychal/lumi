@@ -140,7 +140,17 @@ $arc = static function (int $pos): string {
 			<div><dt>Gdzie</dt><dd>ul. Przykładowa 12, Warszawa</dd></div>
 			<div><dt>Odwołanie</dt><dd>do 12 godzin przed wizytą, z linku w mailu</dd></div>
 		</dl>
-		<p class="lumi-actions"><a class="lumi-btn" data-wp-bind--href="state.calendarUrl" href="#" download>Dodaj do kalendarza</a><a class="lumi-btn lumi-btn--ghost" data-wp-bind--href="state.cancelUrl" href="#">Odwołaj wizytę</a><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.restart">Umów kolejną</button></p>
+		<details class="lumi-cal">
+			<summary class="lumi-btn">Dodaj do kalendarza</summary>
+			<ul>
+				<li><a data-wp-bind--href="state.googleUrl" href="#" target="_blank" rel="noopener noreferrer">Google</a></li>
+				<li><a data-wp-bind--href="state.outlookUrl" href="#" target="_blank" rel="noopener noreferrer">Outlook.com</a></li>
+				<li><a data-wp-bind--href="state.office365Url" href="#" target="_blank" rel="noopener noreferrer">Microsoft 365 (firmowy)</a></li>
+				<li><a data-wp-bind--href="state.calendarUrl" href="#">Apple lub inny (plik .ics)</a></li>
+			</ul>
+			<p class="lumi-hint">Google i Microsoft otworzą się w nowej karcie z wypełnionym wydarzeniem. Wystarczy je zapisać.</p>
+		</details>
+		<p class="lumi-actions"><a class="lumi-btn lumi-btn--ghost" data-wp-bind--href="state.cancelUrl" href="#">Odwołaj wizytę</a><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.restart">Umów kolejną</button></p>
 	</section>
 
 	<!-- Pasek podsumowania (mobile: przyklejony do dołu) -->
