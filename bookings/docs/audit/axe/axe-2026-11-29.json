@@ -84,7 +84,14 @@
     {
       "device": "mobile",
       "state": "08 rezerwacja krok 5 (potwierdzenie)",
-      "passes": 41,
+      "passes": 42,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "08b lista kalendarzy",
+      "passes": 44,
       "incomplete": [],
       "violations": []
     },
@@ -112,29 +119,38 @@
     {
       "device": "mobile",
       "state": "20 panel: dziś",
-      "passes": 21,
+      "passes": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "20b panel: okno szczegółów",
+      "passes": 16,
       "incomplete": [],
       "violations": []
     },
     {
       "device": "mobile",
       "state": "21 panel: potwierdzenie odwołania",
-      "passes": 21,
+      "passes": 20,
       "incomplete": [],
       "violations": []
     },
     {
       "device": "mobile",
       "state": "22 panel: wizyta odwołana (komunikat)",
-      "passes": 22,
+      "passes": 21,
       "incomplete": [],
       "violations": []
     },
     {
       "device": "mobile",
       "state": "23 panel: dzień wg osób",
-      "passes": 22,
-      "incomplete": [],
+      "passes": 21,
+      "incomplete": [
+        "color-contrast"
+      ],
       "violations": []
     },
     {
