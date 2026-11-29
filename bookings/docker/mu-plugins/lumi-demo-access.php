@@ -49,6 +49,12 @@ add_action('admin_menu', static function (): void {
 	}
 }, 99);
 
+add_action('admin_head', static function (): void {
+	if (lumi_is_demo_user()) {
+		remove_action('admin_notices', 'update_nag', 3); // not the visitor's business
+	}
+});
+
 add_filter('login_message', static fn (string $message): string => $message
 	. '<p class="message">Demo: zaloguj się jako <strong>demo</strong>, hasło <strong>lumi-demo</strong>. Zobaczysz panel wizyt; zmiany znikają codziennie o 3:00.</p>');
 

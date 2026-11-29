@@ -4,6 +4,7 @@ import type { Overview } from "../types";
 import { dayShort, pluralVisits, weekGrid, weekRange } from "../lib/views";
 
 const props = defineProps<{ overview: Overview }>();
+const emit = defineEmits<{ openDay: [date: string] }>();
 const grid = computed(() => weekGrid(props.overview));
 const range = computed(() => weekRange(props.overview.days));
 </script>
@@ -17,7 +18,7 @@ const range = computed(() => weekRange(props.overview.days));
         <thead>
           <tr>
             <th scope="col"><span class="lp-sr">Osoba</span></th>
-            <th v-for="d in overview.days" :key="d" scope="col">{{ dayShort(d) }}</th>
+            <th v-for="d in overview.days" :key="d" scope="col"><button type="button" class="lp-day" :aria-label="`${dayShort(d)}, pokaż dzień`" @click="emit('openDay', d)">{{ dayShort(d) }}</button></th>
           </tr>
         </thead>
         <tbody>
@@ -39,6 +40,6 @@ const range = computed(() => weekRange(props.overview.days));
         </tbody>
       </table>
     </div>
-    <p class="lp-note">Pasek pokazuje obłożenie dnia (godziny zajęte do godzin pracy). Dzień bez godzin pracy lub z urlopem jest oznaczony „wolne”.</p>
+    <p class="lp-note">Kliknij dzień, aby zobaczyć wizyty. Pasek pokazuje obłożenie dnia (godziny zajęte do godzin pracy). Dzień bez godzin pracy lub z urlopem jest oznaczony „wolne”.</p>
   </section>
 </template>

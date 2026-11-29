@@ -44,7 +44,7 @@ final class Cli
     /**
      * @subcommand demo-bookings
      *
-     * Wstawia przykładowe wizyty na bieżący tydzień (do panelu). Dane fikcyjne, numery 500 000 0xx. Wielokrotne uruchomienie odtwarza je od nowa.
+     * Wstawia przykładowe wizyty na bieżący i następny tydzień (do panelu). Dane fikcyjne. Wielokrotne uruchomienie odtwarza je od nowa.
      *
      * ## EXAMPLES
      *
@@ -54,7 +54,7 @@ final class Cli
     {
         global $wpdb;
         $table = Schema::bookingsTable();
-        $old = $wpdb->get_col("SELECT id FROM {$table} WHERE customer_phone LIKE '+48 500 000 %'") ?: [];
+        $old = $wpdb->get_col("SELECT id FROM {$table} WHERE customer_email LIKE '" . DemoBookings::EMAIL_LIKE . "'") ?: [];
         $slots = new WpdbSlotRepository();
         foreach ($old as $id) {
             $slots->releaseByBooking((int) $id);
@@ -72,7 +72,7 @@ final class Cli
         $made = 0;
         foreach ($staffPosts as $si => $post) {
             $schedule = $catalog->schedule($post->ID);
-            for ($d = 0; $d < 7; $d++) {
+            for ($d = 0; $d < 14; $d++) {
                 $date = $monday->modify("+{$d} days")->format('Y-m-d');
                 $windows = $schedule->windowsFor($date);
                 if (!$windows) {
@@ -108,7 +108,7 @@ final class Cli
                     }
                     $row = (new BookingStore())->insert([
                         'staff_id' => $post->ID, 'service_id' => $service->id, 'start' => $start->setTimezone($utc), 'end' => $end->setTimezone($utc),
-                        'name' => $names[($n * 5) % count($names)], 'phone' => sprintf('+48 500 000 %03d', $n % 1000), 'email' => "demo{$n}@example.invalid", 'notes' => null,
+                        'name' => $names[($n * 5) % count($names)], 'phone' => DemoBookings::phone($n), 'email' => DemoBookings::email($n), 'notes' => DemoBookings::NOTES[$n % count(DemoBookings::NOTES)],
                     ]);
                     $slots->attach($post->ID, $cells, $row['id']);
                     $made++;
@@ -116,6 +116,6 @@ final class Cli
                 }
             }
         }
-        \WP_CLI::success("Wstawiono $made wizyt demo (tydzień od {$monday->format('Y-m-d')}).");
+        \WP_CLI::success("Wstawiono $made wizyt demo (dwa tygodnie od {$monday->format('Y-m-d')}).");
     }
 }
