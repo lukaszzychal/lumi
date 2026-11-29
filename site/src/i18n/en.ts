@@ -1,4 +1,4 @@
-// Tłumaczenie EN (źródło: pl.ts). Do przeglądu przez autora.
+// Tłumaczenie EN (źródło: pl.ts).
 import type { Dict } from "./pl";
 
 export const en: Dict = {

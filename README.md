@@ -65,7 +65,7 @@ Needs Docker, PHP 8.4 with Composer and Node 22 or newer.
 
 ## Development
 
-Designed and built by Łukasz Zychal with Claude Code as a coding assistant, which also wrote much of the code and tests, including the A2 domain core. Decisions and trade-offs are recorded in the ADRs. Project notes are in Polish.
+Designed and built by Łukasz Zychal with the support of AI (Claude Code). Decisions and trade-offs are recorded in the ADRs. Project notes are in Polish.
 
 ## Licence
 

@@ -13,7 +13,7 @@ use Lumi\Booking\Tests\Support\Fixtures;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-/** Testy rdzenia 1 (czerwone, dopóki autor nie zaimplementuje AvailabilityCalculator::freeStarts). */
+/** Availability rules: AvailabilityCalculator::freeStarts. */
 final class AvailabilityCalculatorTest extends TestCase
 {
     /** @param list<\DateTimeImmutable> $starts @return list<string> godziny lokalne Warszawy */

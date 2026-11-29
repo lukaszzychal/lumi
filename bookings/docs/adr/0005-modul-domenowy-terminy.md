@@ -18,3 +18,5 @@ Katalog `src/Domain` w pluginie: **czyste PHP 8.4** (bez funkcji `wp_*`), obiekt
 1. Logika w klasach WordPressa i funkcjach: najszybciej na początek, ale trudna do testów i do obrony.
 2. Pełna architektura heksagonalna z kontenerem DI: przerost formy dla pluginu tej skali.
 
+## Realizacja
+Moduł powstał przy wsparciu AI, na podstawie napisanych wcześniej testów.

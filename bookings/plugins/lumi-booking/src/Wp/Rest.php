@@ -17,6 +17,7 @@ use Lumi\Booking\Domain\TimeRange;
 /**
  * REST API pluginu (przestrzeń lumi/v1). Odczyt katalogu i dostępności jest publiczny (dane niewrażliwe).
  * Zapis rezerwacji: nonce wp_rest, honeypot, limit prób, walidacja po stronie serwera; o kolizji rozstrzyga baza.
+ * Nieoczekiwany błąd logiki rezerwacji kończy się odpowiedzią 501 bez szczegółów.
  */
 final class Rest
 {
@@ -266,7 +267,7 @@ final class Rest
 
     private function notReady(): \WP_Error
     {
-        return new \WP_Error('lumi_core_not_ready', 'Rezerwacja online jest chwilowo niedostępna.', ['status' => 501]);
+        return new \WP_Error('lumi_core_not_ready', 'Rezerwacja online jest chwilowo niedostępna. Zadzwoń do salonu: +48 000 000 000.', ['status' => 501]);
     }
 
     private static function validDate(string $d): bool
