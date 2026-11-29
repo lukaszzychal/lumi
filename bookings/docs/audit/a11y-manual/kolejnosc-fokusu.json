@@ -1,0 +1,242 @@
+[
+ {
+  "tag": "A",
+  "type": "",
+  "name": "Przejdź do treści",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "Studio Lumi",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "CENNIK",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "GALERIA",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "PORADY",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "UMÓW WIZYTĘ",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "radio",
+  "name": "Strzyżenie damskie z modelowaniem, od 12",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "radio",
+  "name": "Dowolna osoba",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "PON 30 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "WT 1 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "ŚR 2 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "CZW 3 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "PT 4 19 wolnych",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "09:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "09:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "10:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "10:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "11:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "11:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "12:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "12:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "13:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "13:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "14:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "14:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "15:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "15:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "16:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "16:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "17:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "17:30",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "18:00",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "WSTECZ",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "DALEJ",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "text",
+  "name": "Imię",
+  "indicator": true
+ },
+ {
+  "tag": "TEXTAREA",
+  "type": "textarea",
+  "name": "Uwagi (opcjonalnie)",
+  "indicator": true
+ },
+ {
+  "tag": "INPUT",
+  "type": "checkbox",
+  "name": "Zgadzam się na przetwarzanie danych w ce",
+  "indicator": true
+ },
+ {
+  "tag": "A",
+  "type": "",
+  "name": "Polityka prywatności (przykładowa)",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "button",
+  "name": "WSTECZ",
+  "indicator": true
+ },
+ {
+  "tag": "BUTTON",
+  "type": "submit",
+  "name": "UMAWIAM WIZYTĘ",
+  "indicator": true
+ }
+]

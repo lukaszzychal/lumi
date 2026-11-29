@@ -1,0 +1,51 @@
+
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer;margin-bottom:8px}
+.row:has(input:checked){border-color:var(--pc);box-shadow:inset 0 0 0 1px var(--pc);background:var(--low)}
+.row:focus-within{outline:2px solid var(--pc);outline-offset:3px}
+.row input{position:absolute;opacity:0;pointer-events:none}
+.row b{font-weight:500}.row small{display:block;color:var(--ink2);font-size:13px;line-height:18px}
+.row .p{font:400 20px/1 "EB Garamond",serif;white-space:nowrap}
+.grp{margin:22px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:flex;gap:10px;align-items:center}
+.grp:after{content:"";flex:1;border-top:1px solid var(--line)}
+.who{display:grid;grid-template-columns:48px 1fr auto;gap:2px 14px;align-items:center}
+.av{width:48px;height:48px;border-radius:4px;background:var(--high);display:grid;place-items:center;font:400 26px/1 "EB Garamond",serif;color:var(--pc)}
+.who .nx{grid-column:2/4;font-size:13px;color:var(--ink2)}
+.f{display:grid;gap:16px}
+.f label{display:grid;gap:6px;font-weight:500}
+.f input[type=text],.f input[type=tel],.f input[type=email],.f textarea{min-height:48px;padding:10px 12px;border:1px solid var(--outline);border-radius:4px;background:#fff;font:inherit;color:var(--ink);width:100%}
+.f textarea{min-height:92px}
+.f .hint{font-weight:400;font-size:13px;color:var(--ink2)}
+.f .err input{border-color:#a3321a;box-shadow:0 0 0 1px #a3321a}.f .msg{color:#8c2a14;font-weight:500;font-size:13px}
+.f .chk{grid-template-columns:24px 1fr;align-items:start;font-weight:400}.f .chk input{width:22px;height:22px;margin:2px 0 0}
+.hp{position:absolute;left:-9999px}
+.note{border-left:3px solid var(--pc);background:var(--low);padding:12px 14px;border-radius:0 4px 4px 0;margin:0 0 16px}
+.big{font-size:34px;line-height:40px;margin:6px 0 6px}
+.kv{margin:16px 0;display:grid;gap:8px}.kv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}.kv dt{color:var(--ink2)}.kv dd{margin:0;text-align:right;font-weight:500}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn2{min-height:44px;padding:0 18px;border:1px solid var(--outline);border-radius:4px;background:transparent;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.chip{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:2px;background:var(--high);color:var(--ink2)}
+.chip.ok{background:var(--pc);color:#fff}
+.alt3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mailwrap{max-width:600px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mailwrap header{background:var(--inv);color:var(--inv-on);padding:18px 24px;font:400 26px/1 "EB Garamond",serif}
+.mailwrap .in{padding:24px}.mailwrap h1{font-size:28px}
+.mailwrap footer{padding:16px 24px;background:var(--low);font-size:12px;color:var(--ink2)}
+.nobar{padding-bottom:40px}
+a{color:var(--primary);text-underline-offset:3px}a.btn2{color:var(--ink)}
+/* panel */
+.pn{max-width:1120px;margin:0 auto;padding:0 20px 40px}
+.pn h1{font-size:28px;line-height:34px;margin:12px 0 2px}
+.pn .meta{color:var(--ink2);margin:0 0 16px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:92px 1fr;gap:6px 14px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.tl time{font:400 22px/1 "EB Garamond",serif}.tl time small{display:block;font:13px/18px "DM Sans";color:var(--ink2)}
+.tl b{font-weight:500}.tl .sub{color:var(--ink2);font-size:13px}
+.cols{display:grid;grid-template-columns:44px repeat(3,1fr);gap:0 6px;position:relative}
+.cols .hh{height:56px;border-top:1px solid var(--line);font:400 16px/1 "EB Garamond",serif;color:var(--ink2);padding-top:4px}
+.cols .col{position:relative;border-left:1px solid var(--line)}
+.cols .head{font:400 20px/1 "EB Garamond",serif;padding:8px 6px;text-align:center}
+.blk{position:absolute;left:3px;right:3px;background:var(--high);border-left:3px solid var(--pc);border-radius:3px;padding:3px 6px;font-size:12px;line-height:16px;overflow:hidden}
+.blk b{font-weight:600;display:block}
+.wk{width:100%;border-collapse:collapse}.wk th,.wk td{border:1px solid var(--line);padding:8px 6px;text-align:center;font-size:13px}.wk th{font-weight:500;background:var(--low)}
+.wk td b{font:400 22px/1 "EB Garamond",serif;display:block}.wk .bar2{height:6px;background:var(--high);border-radius:3px;margin-top:6px}.wk .bar2 i{display:block;height:100%;background:var(--pc);border-radius:3px}
+.wk td.off{background:repeating-linear-gradient(45deg,transparent 0 6px,var(--low) 6px 12px);color:var(--outline)}

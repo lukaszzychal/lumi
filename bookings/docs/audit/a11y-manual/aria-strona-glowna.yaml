@@ -1,0 +1,84 @@
+- link "Przejdź do treści":
+  - /url: "#wp--skip-link--target"
+- banner:
+  - paragraph: "Demo: fikcyjny salon, dane przykładowe, strona nieindeksowana"
+  - paragraph:
+    - link "Studio Lumi":
+      - /url: http://localhost:8080
+  - navigation:
+    - list:
+      - listitem:
+        - link "Cennik":
+          - /url: /#cennik
+      - listitem:
+        - link "Galeria":
+          - /url: /#galeria
+      - listitem:
+        - link "Porady":
+          - /url: /porady/
+  - link "Umów wizytę":
+    - /url: /rezerwacja/
+- main:
+  - heading "Dobre włosy nie potrzebują dramatu" [level=1]
+  - paragraph: Salon na cztery fotele w Warszawie. Bez głośnej muzyki, bez dwudziestominutowych cięć na czas i bez tajemniczych cen.
+  - link "Umów wizytę online":
+    - /url: /rezerwacja/
+  - heading "Cennik" [level=2]
+  - paragraph: Każda cena zawiera mycie, kawę lub herbatę i naszą pełną uwagę, bez zerkania na zegarek. Cena zależy od długości włosów, podamy ją przed rozpoczęciem pracy.
+  - heading "Fryzjerstwo" [level=3]
+  - list:
+    - listitem: Strzyżenie damskie z modelowaniem 60 min od 120 zł
+    - listitem: Strzyżenie męskie i stylizacja 40 min od 80 zł
+    - listitem: Głęboka odbudowa włosa 45 min od 140 zł
+    - listitem: Stylizacja okolicznościowa i upięcia 90 min od 180 zł
+  - heading "Kolor" [level=3]
+  - list:
+    - listitem: Koloryzacja jednolita i tonowanie 2,5 godz. od 260 zł
+    - listitem: Balayage i airtouch 3,5 godz. od 420 zł
+  - heading "Beauty corner" [level=3]
+  - list:
+    - listitem: Laminacja i henna brwi i rzęs 40 min 70 zł
+    - listitem: Manicure hybrydowy 75 min 110 zł
+  - heading "Sześć kadrów z codziennej pracy" [level=2]
+  - paragraph: Zdjęcia poglądowe wygenerowane przez AI na potrzeby demo; docelowo zastąpią je fotografie z salonu.
+  - figure "Miodowy blond z balayage Fotel 01 / Marta":
+    - img "Kobieta od tyłu z długimi falowanymi włosami w odcieniu miodowego blondu, w tle salon"
+    - text: Miodowy blond z balayage
+    - emphasis: Fotel 01 / Marta
+  - figure "Nożyczki na dębowym blacie Warsztat":
+    - img "Nożyczki fryzjerskie, grzebień i lniana ściereczka na dębowym blacie, obok butelka z atomizerem"
+    - text: Nożyczki na dębowym blacie
+    - emphasis: Warsztat
+  - figure "Francuski bob z miękką grzywką Fotel 02 / Jakub":
+    - img "Uśmiechnięta kobieta w profilu z krótkim bobem i grzywką w salonie z łukowym oknem"
+    - text: Francuski bob z miękką grzywką
+    - emphasis: Fotel 02 / Jakub
+  - figure "Cztery fotele i dużo światła Przestrzeń":
+    - img "Wnętrze z czterema fotelami, okrągłymi lustrami i dużym łukowym oknem"
+    - text: Cztery fotele i dużo światła
+    - emphasis: Przestrzeń
+  - figure "Mycie z masażem głowy Stanowisko mycia":
+    - img "Dłonie myjące mokre ciemne włosy nad ceramiczną umywalką"
+    - text: Mycie z masażem głowy
+    - emphasis: Stanowisko mycia
+  - 'figure "Beauty corner: manicure w odcieniu nude Stanowisko beauty"':
+    - img "Dłonie z jasnym manicure trzymające ceramiczny kubek kawy"
+    - text: "Beauty corner: manicure w odcieniu nude"
+    - emphasis: Stanowisko beauty
+- contentinfo:
+  - paragraph:
+    - link "Studio Lumi":
+      - /url: http://localhost:8080
+  - paragraph: Kameralny salon fryzjerski na cztery fotele w Warszawie. Naturalne światło, szacunek dla struktury włosa i uważna praca bez pośpiechu.
+  - paragraph: Adres i godziny
+  - paragraph: ul. Przykładowa 12, Warszawa pn–pt 9:00–19:00 sob 9:00–15:00
+  - paragraph: Kontakt
+  - paragraph: +48 000 000 000 kontakt@studiolumi.example
+  - separator
+  - paragraph:
+    - text: Strona demonstracyjna wykonana jako część portfolio. Salon, adres, opinie i zdjęcia są fikcyjne lub wygenerowane. Bez cookies i analityki.
+    - link "Wszystkie etapy projektu Lumi":
+      - /url: https://lumi.lukaszzychal.dev/
+    - text: ·
+    - link "Polityka prywatności (przykładowa)":
+      - /url: /polityka-prywatnosci/

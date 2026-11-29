@@ -1,0 +1,32 @@
+<!-- wp:template-part {"slug":"header","area":"header","tagName":"div"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained","contentSize":"720px","wideSize":"1120px"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|50"}}}} -->
+<main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50)"><!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">Porady</h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"textColor":"ink-muted"} -->
+<p class="has-ink-muted-color has-text-color">O to klientki pytają najczęściej. Teksty przykładowe, salon jest fikcyjny.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:query {"queryId":1,"query":{"perPage":10,"postType":"post","inherit":true},"className":"lumi-articles"} -->
+<div class="wp-block-query lumi-articles"><!-- wp:post-template -->
+<!-- wp:post-date {"fontSize":"label","textColor":"ink-muted"} /-->
+<!-- wp:post-title {"level":2,"isLink":true,"fontSize":"heading-md"} /-->
+<!-- wp:post-excerpt {"showMoreOnNewLine":false} /-->
+<!-- /wp:post-template -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>Nie ma tu jeszcze artykułów.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results -->
+
+<!-- wp:query-pagination -->
+<!-- wp:query-pagination-previous {"label":"Nowsze"} /-->
+<!-- wp:query-pagination-next {"label":"Starsze"} /-->
+<!-- /wp:query-pagination --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","area":"footer","tagName":"div"} /-->

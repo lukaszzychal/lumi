@@ -6,7 +6,7 @@ import dmLatin from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-norma
 import dmExt from "@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url";
 import ebLatin from "@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url";
 import ebExt from "@fontsource/eb-garamond/files/eb-garamond-latin-ext-400-normal.woff2?url";
-import { allowIndexing, langs, paths, salon, salonJsonLd, siteUrl, type Lang, type PageKey } from "../config";
+import { allowIndexing, hubUrl, langs, paths, salon, salonJsonLd, siteUrl, type Lang, type PageKey } from "../config";
 import { pl } from "../i18n/pl";
 import { en } from "../i18n/en";
 
@@ -133,7 +133,7 @@ const home = paths.home[lang];
         </div>
       </div>
       <p class="mx-auto mt-10 max-w-7xl border-t border-outline-variant pt-6 text-body-sm text-on-surface-variant">
-        <span class="block max-w-3xl">{t.footer.demo} <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={paths.privacy[lang]}>{t.footer.privacy}</a></span>
+        <span class="block max-w-3xl">{t.footer.demo} <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={paths.privacy[lang]}>{t.footer.privacy}</a> <a class="inline-flex min-h-11 items-center underline underline-offset-4" href={hubUrl[lang]}>{t.footer.hub}</a></span>
       </p>
     </footer>
 

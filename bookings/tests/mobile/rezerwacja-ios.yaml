@@ -1,0 +1,9 @@
+# iOS Simulator, Safari: pełna rezerwacja dotykiem. Uruchom z katalogu tests/mobile/ios: make maestro-ios (wymaga make up i uruchomionego symulatora).
+appId: com.apple.mobilesafari
+---
+- launchApp
+- openLink: http://localhost:8080/rezerwacja/
+- extendedWaitUntil:
+    visible: "Rezerwacja wizyty"
+    timeout: 20000
+- runFlow: _rezerwacja-kroki.yaml

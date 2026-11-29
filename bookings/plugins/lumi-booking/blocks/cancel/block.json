@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "lumi/cancel",
+  "title": "Odwołanie wizyty (Lumi)",
+  "category": "widgets",
+  "icon": "dismiss",
+  "description": "Odwołanie wizyty z linku z maila (token w adresie).",
+  "textdomain": "lumi-booking",
+  "supports": { "html": false, "interactivity": true },
+  "render": "file:./render.php",
+  "style": "file:../booking/style.css",
+  "viewScriptModule": "file:./view.js"
+}

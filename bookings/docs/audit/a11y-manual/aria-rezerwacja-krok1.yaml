@@ -1,0 +1,53 @@
+- link "Przejdź do treści":
+  - /url: "#wp--skip-link--target"
+- banner:
+  - paragraph: "Demo: fikcyjny salon, dane przykładowe, strona nieindeksowana"
+  - paragraph:
+    - link "Studio Lumi":
+      - /url: http://localhost:8080
+  - navigation:
+    - list:
+      - listitem:
+        - link "Cennik":
+          - /url: /#cennik
+      - listitem:
+        - link "Galeria":
+          - /url: /#galeria
+      - listitem:
+        - link "Porady":
+          - /url: /porady/
+  - link "Umów wizytę":
+    - /url: /rezerwacja/
+- main:
+  - heading "Rezerwacja wizyty" [level=1]
+  - status: "Krok 1 z 5: usługa"
+  - heading "Na co się umawiasz?" [level=2]
+  - paragraph: Wybierz usługę. Po wyborze od razu przejdziesz do wyboru osoby.
+  - text: Fryzjerstwo
+  - radio "Strzyżenie damskie z modelowaniem, od 120 zł, 60 min"
+  - radio "Strzyżenie męskie i stylizacja, od 80 zł, 40 min"
+  - radio "Głęboka odbudowa włosa, od 140 zł, 45 min"
+  - radio "Stylizacja okolicznościowa i upięcia, od 180 zł, 90 min"
+  - text: Kolor
+  - radio "Koloryzacja jednolita i tonowanie, od 260 zł, 2,5 godz."
+  - radio "Balayage i airtouch, od 420 zł, 3,5 godz."
+  - text: Beauty corner
+  - radio "Laminacja i henna brwi i rzęs, 70 zł, 40 min"
+  - radio "Manicure hybrydowy, 110 zł, 75 min"
+- contentinfo:
+  - paragraph:
+    - link "Studio Lumi":
+      - /url: http://localhost:8080
+  - paragraph: Kameralny salon fryzjerski na cztery fotele w Warszawie. Naturalne światło, szacunek dla struktury włosa i uważna praca bez pośpiechu.
+  - paragraph: Adres i godziny
+  - paragraph: ul. Przykładowa 12, Warszawa pn–pt 9:00–19:00 sob 9:00–15:00
+  - paragraph: Kontakt
+  - paragraph: +48 000 000 000 kontakt@studiolumi.example
+  - separator
+  - paragraph:
+    - text: Strona demonstracyjna wykonana jako część portfolio. Salon, adres, opinie i zdjęcia są fikcyjne lub wygenerowane. Bez cookies i analityki.
+    - link "Wszystkie etapy projektu Lumi":
+      - /url: https://lumi.lukaszzychal.dev/
+    - text: ·
+    - link "Polityka prywatności (przykładowa)":
+      - /url: /polityka-prywatnosci/

@@ -27,6 +27,9 @@ export const paths = {
 } as const;
 export type PageKey = keyof typeof paths;
 
+/** Hub projektu Lumi (wszystkie etapy „od wizytówki do SaaS”). */
+export const hubUrl: Record<Lang, string> = { pl: "https://lumi.lukaszzychal.dev/", en: "https://lumi.lukaszzychal.dev/en/" };
+
 // Dane strukturalne (JSON-LD) przygotowane i emitowane tylko przy ALLOW_INDEXING=true.
 // Bez AggregateRating/Review: opinie są fikcyjne.
 export function salonJsonLd(lang: Lang) {

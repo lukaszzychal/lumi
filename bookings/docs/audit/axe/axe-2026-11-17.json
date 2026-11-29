@@ -1,0 +1,129 @@
+{
+  "date": "2026-11-17",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "results": [
+    {
+      "device": "mobile",
+      "state": "01 strona główna",
+      "passes": 38,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "02 rezerwacja krok 1 (usługa)",
+      "passes": 42,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "03 rezerwacja krok 2 (osoba)",
+      "passes": 42,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "04 rezerwacja krok 3 (termin)",
+      "passes": 41,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "05 krok 3 z wybranym terminem i paskiem",
+      "passes": 41,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "06 rezerwacja krok 4 (dane)",
+      "passes": 43,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "07 krok 4 z błędami walidacji",
+      "passes": 43,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "08 rezerwacja krok 5 (potwierdzenie)",
+      "passes": 41,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "09 komunikat o zajętym terminie",
+      "passes": 41,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "10 odwołanie (szczegóły)",
+      "passes": 40,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "11 odwołanie (wizyta odwołana)",
+      "passes": 40,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "20 panel: dziś",
+      "passes": 21,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "21 panel: potwierdzenie odwołania",
+      "passes": 21,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "22 panel: wizyta odwołana (komunikat)",
+      "passes": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "23 panel: dzień wg osób",
+      "passes": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "device": "mobile",
+      "state": "24 panel: tydzień",
+      "passes": 25,
+      "incomplete": [
+        "color-contrast"
+      ],
+      "violations": []
+    }
+  ]
+}

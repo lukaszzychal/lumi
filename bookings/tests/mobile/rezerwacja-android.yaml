@@ -1,0 +1,29 @@
+# Android Emulator (AVD Medium_Phone_API_35), Chrome: pełna rezerwacja dotykiem.
+# Wymaga: make up, uruchomionego emulatora i przekierowania portu: adb reverse tcp:8080 tcp:8080 (inaczej `localhost` na emulatorze to nie Twój komputer).
+appId: com.android.chrome
+---
+- launchApp:
+    clearState: true
+# Pierwsze uruchomienie Chrome pokazuje ekrany powitalne; każdy krok jest opcjonalny.
+- tapOn:
+    text: "(?i).*accept.*continue.*|.*zaakceptuj.*"
+    optional: true
+- tapOn:
+    text: "(?i).*use without an account.*|.*bez konta.*"
+    optional: true
+- tapOn:
+    text: "(?i)no thanks|nie, dziękuję|.*nie teraz.*"
+    optional: true
+- tapOn:
+    text: "(?i)got it|rozumiem|.*skip.*|.*pomiń.*"
+    optional: true
+- openLink:
+    link: http://localhost:8080/rezerwacja/
+    browser: true
+- tapOn:
+    text: "(?i)got it|rozumiem|.*skip.*|.*pomiń.*"
+    optional: true
+- extendedWaitUntil:
+    visible: "Rezerwacja wizyty"
+    timeout: 30000
+- runFlow: _rezerwacja-kroki.yaml

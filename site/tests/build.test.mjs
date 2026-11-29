@@ -36,6 +36,11 @@ test("treść: PL i EN nie mieszają języków w nagłówku, przełącznik języ
   assert.match(en, /href="\/"[^>]*hreflang="pl"/);
 });
 
+test("stopka linkuje do huba projektu Lumi (PL i EN)", () => {
+  assert.match(read("dist/index.html"), /href="https:\/\/lumi\.lukaszzychal\.dev\/"[^>]*>Wszystkie etapy projektu Lumi/);
+  assert.match(read("dist/en/index.html"), /href="https:\/\/lumi\.lukaszzychal\.dev\/en\/"[^>]*>All stages of the Lumi project/);
+});
+
 test("baner demo i 404 istnieją", () => {
   assert.match(read("dist/index.html"), /Strona demonstracyjna/);
   assert.match(read("dist/en/index.html"), /Demo website/);
