@@ -150,8 +150,28 @@ $arc = static function (int $pos): string {
 			</ul>
 			<p class="lumi-hint">Google i Microsoft otworzą się w nowej karcie z wypełnionym wydarzeniem. Wystarczy je zapisać.</p>
 		</details>
-		<p class="lumi-actions"><a class="lumi-btn lumi-btn--ghost" data-wp-bind--href="state.cancelUrl" href="#">Odwołaj wizytę</a><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.restart">Umów kolejną</button></p>
+		<p class="lumi-actions"><?php if (\Lumi\Booking\Wp\Rest::mailPreviewEnabled()) : ?><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.openMails">Zobacz wiadomości</button><?php endif; ?><a class="lumi-btn lumi-btn--ghost" data-wp-bind--href="state.cancelUrl" href="#">Odwołaj wizytę</a><button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.restart">Umów kolejną</button></p>
 	</section>
+
+<?php if (\Lumi\Booking\Wp\Rest::mailPreviewEnabled()) : ?>
+	<dialog class="lumi-mails" aria-labelledby="lumi-mails-h" data-wp-on--click="actions.closeMailsOnBackdrop">
+		<div class="lumi-mails__box">
+			<div class="lumi-mails__top">
+				<h2 id="lumi-mails-h">Wiadomości do klientki</h2>
+				<button type="button" class="lumi-btn lumi-btn--ghost" data-wp-on--click="actions.closeMails">Zamknij</button>
+			</div>
+			<p class="lumi-hint" data-wp-text="state.mailNote"></p>
+			<p class="lumi-note lumi-note--alert" role="alert" data-wp-bind--hidden="!state.mailError" data-wp-text="state.mailError" hidden></p>
+			<div class="lumi-mails__tabs" role="group" aria-label="Wiadomość" data-wp-bind--hidden="!state.mailReady" hidden>
+				<button type="button" data-wp-context='{"mail":0}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Potwierdzenie</button>
+				<button type="button" data-wp-context='{"mail":1}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Przypomnienie</button>
+				<button type="button" data-wp-context='{"mail":2}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Odwołanie</button>
+			</div>
+			<p class="lumi-mails__subject" data-wp-bind--hidden="!state.mailReady" hidden><span>Temat:</span> <strong data-wp-text="state.mailSubject"></strong></p>
+			<iframe title="Treść wiadomości" sandbox="allow-popups allow-popups-to-escape-sandbox" data-wp-bind--srcdoc="state.mailHtml"></iframe>
+		</div>
+	</dialog>
+<?php endif; ?>
 
 	<!-- Pasek podsumowania (mobile: przyklejony do dołu) -->
 	<div class="lumi-bar" data-wp-bind--hidden="!state.showBar" hidden>

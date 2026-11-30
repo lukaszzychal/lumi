@@ -13,7 +13,7 @@ A fictional Warsaw hair salon built in stages, from a static site to a system fo
 ## Try it in two minutes
 
 1. Open [the booking page](https://lumi-rezerwacje.lukaszzychal.dev/rezerwacja/), pick a service, a person and a free slot. Use invented details.
-2. On the last screen add the visit to your calendar or cancel it.
+2. On the last screen add the visit to your calendar, read the e-mails a client would get, or cancel it.
 3. Log in to the [salon panel](https://lumi-rezerwacje.lukaszzychal.dev/wp-login.php) with `demo` / `lumi-demo`. Phone numbers are masked. Everything resets daily at 3:00 (Europe/Warsaw).
 
 ## Engineering highlights (A2)

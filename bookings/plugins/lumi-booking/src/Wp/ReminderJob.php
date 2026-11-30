@@ -51,7 +51,7 @@ final class ReminderJob
             if (!$this->policy->isDue($start, $bookedAt, $now) || !$this->store->claimReminder($id, $now)) {
                 continue;
             }
-            if ($this->mailer->reminder($row, get_the_title((int) $row['service_id']), get_the_title((int) $row['staff_id']))) {
+            if ($this->mailer->reminder($row)) {
                 $sent++;
                 continue;
             }

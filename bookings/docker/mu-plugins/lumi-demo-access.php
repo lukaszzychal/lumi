@@ -58,6 +58,9 @@ add_action('admin_head', static function (): void {
 add_filter('login_message', static fn (string $message): string => $message
 	. '<p class="message">Demo: zaloguj się jako <strong>demo</strong>, hasło <strong>lumi-demo</strong>. Zobaczysz panel wizyt; zmiany znikają codziennie o 3:00.</p>');
 
+// Visitors have no access to the test mailbox, so they may preview their own messages.
+add_filter('lumi_mail_preview', '__return_true');
+
 // Failed logins per address. Apache mod_remoteip puts the visitor's address from Caddy into REMOTE_ADDR.
 function lumi_login_key(): string {
 	return 'lumi_login_' . md5((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));

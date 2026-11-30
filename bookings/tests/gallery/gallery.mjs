@@ -58,7 +58,7 @@ async function reachStep4(page, slotText) {
   await page.locator("label.lumi-row", { hasText: "Strzyżenie damskie" }).first().click();
   await page.locator("label.lumi-row--person", { hasText: "Jakub" }).click();
   await page.waitForSelector(".lumi-day");
-  await page.getByRole("button", { name: /Następny tydzień/ }).click();
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200); await page.getByRole("button", { name: /Następny tydzień/ }).click();
   await wait(1200);
   await page.locator(".lumi-day:not([disabled])").first().click();
   await page.waitForSelector(".lumi-slot");
@@ -133,7 +133,7 @@ async function clientScenario(browser, device) {
   await page.waitForSelector(".lumi-day");
   await wait(800);
   // Pełny dzień następnego tygodnia (bieżący tydzień bywa prawie minięty i ma 1-2 wolne godziny).
-  await page.getByRole("button", { name: /Następny tydzień/ }).click();
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200); await page.getByRole("button", { name: /Następny tydzień/ }).click();
   await wait(1200);
   const fullDay = page.locator(".lumi-day:not([disabled])", { hasText: /19 wolnych/ }).first();
   await ((await fullDay.count()) ? fullDay : page.locator(".lumi-day:not([disabled])").first()).click();
@@ -161,6 +161,11 @@ async function clientScenario(browser, device) {
   await page2.waitForSelector(".lumi-note--alert:not([hidden])", { timeout: 10000 });
   await shot(page2, device, "11-kolizja-termin-zajety", "Termin zajęty przez kogoś innego: komunikat zamiast podwójnej rezerwacji", "Klient: kolizja terminów", { keepScroll: true });
   await page2.close();
+
+  await page.getByRole("button", { name: "Zobacz wiadomości" }).click();
+  await page.frameLocator(".lumi-mails iframe").locator("h1").waitFor();
+  await shot(page, device, "10b-podglad-wiadomosci", "Podgląd wiadomości do klientki", "Klient: wiadomości", { keepScroll: true });
+  await page.keyboard.press("Escape");
 
   // 4. Mail z potwierdzeniem i odwołanie
   const { id, token } = await mailTokenFor(who.email);

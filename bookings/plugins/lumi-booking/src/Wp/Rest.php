@@ -8,13 +8,14 @@ use Lumi\Booking\Domain\AvailabilityCalculator;
 use Lumi\Booking\Domain\BookingRejected;
 use Lumi\Booking\Domain\BookingRequest;
 use Lumi\Booking\Domain\BookingService;
-use Lumi\Booking\Domain\CalendarEvent;
 use Lumi\Booking\Domain\CalendarFile;
 use Lumi\Booking\Domain\CalendarLinks;
 use Lumi\Booking\Domain\CancellationPolicy;
 use Lumi\Booking\Domain\RejectionReason;
 use Lumi\Booking\Domain\SlotTaken;
 use Lumi\Booking\Domain\TimeRange;
+use Lumi\Booking\Mail\Message;
+use Lumi\Booking\Mail\VisitMail;
 
 /**
  * REST API pluginu (przestrzeń lumi/v1). Odczyt katalogu i dostępności jest publiczny (dane niewrażliwe).
@@ -38,6 +39,7 @@ final class Rest
             register_rest_route(self::NS, '/bookings', ['methods' => 'POST', 'callback' => [$c, 'createBooking'], 'permission_callback' => [$c, 'checkNonce']]);
             register_rest_route(self::NS, '/bookings/(?P<token>[0-9a-f]{32})', ['methods' => 'GET', 'callback' => [$c, 'showBooking'], 'permission_callback' => '__return_true']);
             register_rest_route(self::NS, '/bookings/(?P<token>[0-9a-f]{32})/calendar', ['methods' => 'GET', 'callback' => [$c, 'calendar'], 'permission_callback' => '__return_true']);
+            register_rest_route(self::NS, '/bookings/(?P<token>[0-9a-f]{32})/mails', ['methods' => 'GET', 'callback' => [$c, 'mails'], 'permission_callback' => [self::class, 'mailPreviewEnabled']]);
             register_rest_route(self::NS, '/bookings/(?P<token>[0-9a-f]{32})/cancel', ['methods' => 'POST', 'callback' => [$c, 'cancelBooking'], 'permission_callback' => [$c, 'checkNonce']]);
         });
     }
@@ -144,9 +146,9 @@ final class Rest
         }
 
         $row = $store->findByToken($saved['token']) ?? [];
-        (new Mailer())->confirmation($row, $service->name, $staff->name);
+        (new Mailer())->confirmation($row);
 
-        $calendar = new CalendarLinks(self::calendarEvent($row));
+        $calendar = new CalendarLinks(VisitContext::calendarEvent($row));
         return new \WP_REST_Response([
             'token' => $saved['token'],
             'start' => $booking->visit->start->format('Y-m-d\TH:i:s\Z'),
@@ -154,8 +156,8 @@ final class Rest
             'service' => $service->name,
             'staff' => $staff->name,
             'calendar_links' => ['google' => $calendar->google(), 'outlook' => $calendar->outlook(), 'office365' => $calendar->office365()],
-            'calendar_url' => Mailer::calendarUrl($saved['token']),
-            'cancel_url' => Mailer::cancelUrl($saved['token']),
+            'calendar_url' => VisitContext::calendarUrl($saved['token']),
+            'cancel_url' => VisitContext::cancelUrl($saved['token']),
         ], 201);
     }
 
@@ -181,18 +183,29 @@ final class Rest
         ]);
     }
 
-    /** @param array<string,mixed> $row booking table row */
-    private static function calendarEvent(array $row): CalendarEvent
+    /** The preview is a demo feature: the site owner turns it on with a filter. */
+    public static function mailPreviewEnabled(): bool
     {
-        $utc = new \DateTimeZone('UTC');
-        return new CalendarEvent(
-            'visit-' . $row['id'] . '@' . wp_parse_url(home_url(), PHP_URL_HOST), // never the token: calendars get shared
-            new TimeRange(new \DateTimeImmutable((string) $row['start_utc'], $utc), new \DateTimeImmutable((string) $row['end_utc'], $utc)),
-            new \DateTimeImmutable((string) $row['created_utc'], $utc),
-            'Studio Lumi (demo): ' . (string) get_post_field('post_title', (int) $row['service_id'], 'raw'),
-            'ul. Przykładowa 12, Warszawa',
-            'Osoba: ' . (string) get_post_field('post_title', (int) $row['staff_id'], 'raw') . "\nOdwołanie: link w wiadomości z potwierdzeniem.",
-        );
+        return (bool) apply_filters('lumi_mail_preview', false);
+    }
+
+    /** The client's own messages, so that a demo visitor can see them without a mailbox. */
+    public function mails(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        if (!$this->allowAttempt('lumi_rl_t_', self::TOKEN_LIMIT)) {
+            return new \WP_Error('lumi_rate_limited', 'Zbyt wiele prób. Spróbuj później.', ['status' => 429]);
+        }
+        $row = (new BookingStore())->findByToken((string) $request['token']);
+        if (!$row) {
+            return new \WP_Error('lumi_not_found', 'Nie znaleziono wizyty.', ['status' => 404]);
+        }
+        $data = VisitContext::mailData($row);
+        $view = static fn (string $label, Message $m): array => ['label' => $label, 'subject' => $m->subject, 'html' => $m->html];
+        return new \WP_REST_Response(['mails' => [
+            $view('Potwierdzenie', VisitMail::confirmation($data)),
+            $view('Przypomnienie', VisitMail::reminder($data)),
+            $view('Odwołanie', VisitMail::cancelledBySalon($data)),
+        ]], 200, ['Cache-Control' => 'no-store, max-age=0']);
     }
 
     /** The visit as a file for the client's calendar (.ics). */
@@ -205,7 +218,7 @@ final class Rest
         if (!$row || $row['status'] !== BookingStore::CONFIRMED) {
             return new \WP_Error('lumi_not_found', 'Nie znaleziono wizyty.', ['status' => 404]);
         }
-        $ics = (new CalendarFile(self::calendarEvent($row)))->toString();
+        $ics = (new CalendarFile(VisitContext::calendarEvent($row)))->toString();
 
         // REST answers are JSON; this one route sends the file itself.
         add_filter('rest_pre_serve_request', static function (bool $served, \WP_HTTP_Response $result) use ($ics): bool {

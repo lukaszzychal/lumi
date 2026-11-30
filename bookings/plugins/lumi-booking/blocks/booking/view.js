@@ -57,6 +57,9 @@ const { state, actions } = store('lumi/booking', {
 		fieldErrors: EMPTY_ERRORS(),
 		form: EMPTY_FORM(),
 		result: null,
+		mails: [],
+		mailIndex: 0,
+		mailError: '',
 		cache: {},
 
 		get serviceGroups() {
@@ -112,6 +115,15 @@ const { state, actions } = store('lumi/booking', {
 		get googleUrl() { return state.result ? state.result.calendar_links.google : '#'; },
 		get outlookUrl() { return state.result ? state.result.calendar_links.outlook : '#'; },
 		get office365Url() { return state.result ? state.result.calendar_links.office365 : '#'; },
+		get mailReady() { return state.mails.length > 0; },
+		get isMailPicked() { return getContext().mail === state.mailIndex; },
+		get mailSubject() { return state.mailReady ? state.mails[state.mailIndex].subject : ''; },
+		// Links open in a new tab: the frame has no scripts and cannot navigate.
+		get mailHtml() { return state.mailReady ? state.mails[state.mailIndex].html.replace('<head>', '<head><base target="_blank">') : ''; },
+		get mailNote() {
+			if (!state.mailReady) return state.mailError ? '' : 'Ładujemy wiadomości…';
+			return state.mailIndex === 0 ? 'Ta wiadomość trafiła do skrzynki testowej.' : 'Przykład: tak wyglądałaby ta wiadomość dla Twojej wizyty.';
+		},
 		get confirmLine() {
 			return state.result ? `${state.result.service} u osoby: ${state.result.staff}.` : '';
 		},
@@ -275,7 +287,24 @@ const { state, actions } = store('lumi/booking', {
 			}
 		},
 
+		async openMails() {
+			const dialog = document.querySelector('.lumi-mails');
+			dialog.showModal(); // keeps focus inside and returns it on close
+			state.mailIndex = 0;
+			state.mailError = '';
+			if (state.mailReady) return;
+			try {
+				state.mails = (await api(`/bookings/${state.result.token}/mails`)).mails;
+			} catch (e) {
+				state.mailError = 'Nie udało się wczytać wiadomości. Spróbuj ponownie.';
+			}
+		},
+		pickMail() { state.mailIndex = getContext().mail; },
+		closeMails() { document.querySelector('.lumi-mails').close(); },
+		closeMailsOnBackdrop(event) { if (event.target === event.currentTarget) event.currentTarget.close(); },
+
 		restart() {
+			state.mails = [];
 			state.serviceId = 0; state.staffChoice = null; state.selected = null; state.date = ''; state.result = null;
 			state.form = EMPTY_FORM(); state.fieldErrors = EMPTY_ERRORS(); state.message = ''; state.weekOffset = 0;
 			actions.goTo(1);

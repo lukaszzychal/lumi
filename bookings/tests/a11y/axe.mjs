@@ -27,10 +27,11 @@ const DEVICES = {
 };
 const results = [];
 
-async function check(page, device, name, scope) {
+async function check(page, device, name, scope, { frames = true } = {}) {
   await wait(500);
   let b = new AxeBuilder({ page }).withTags(TAGS);
   if (scope) b = b.include(scope);
+  if (!frames) b = b.setLegacyMode(true); // a sandboxed frame without scripts would never answer axe
   const r = await b.analyze();
   const violations = r.violations.map((v) => ({
     id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, tags: v.tags.filter((t) => t.startsWith("wcag") || t === "best-practice"),
@@ -49,7 +50,7 @@ async function reachStep4(page, slot) {
   await page.locator("label.lumi-row", { hasText: "Strzyżenie damskie" }).first().click();
   await page.locator("label.lumi-row--person", { hasText: "Jakub" }).click();
   await page.waitForSelector(".lumi-day");
-  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200); await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
   const day = page.locator(".lumi-day:not([disabled])", { hasText: /19 wolnych/ }).first();
   await ((await day.count()) ? day : page.locator(".lumi-day:not([disabled])").first()).click();
   await page.waitForSelector(".lumi-slot");
@@ -85,7 +86,7 @@ async function client(browser, device) {
   await page.locator("label.lumi-row", { hasText: "Strzyżenie damskie" }).first().click(); await page.waitForSelector("label.lumi-row--person");
   await check(page, device, "03 rezerwacja krok 2 (osoba)");
   await page.locator("label.lumi-row--person", { hasText: "Jakub" }).click(); await page.waitForSelector(".lumi-day"); await wait(800);
-  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200); await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
   const day = page.locator(".lumi-day:not([disabled])", { hasText: /19 wolnych/ }).first();
   await ((await day.count()) ? day : page.locator(".lumi-day:not([disabled])").first()).click(); await page.waitForSelector(".lumi-slot");
   await check(page, device, "04 rezerwacja krok 3 (termin)");
@@ -101,6 +102,16 @@ async function client(browser, device) {
   await check(page, device, "08 rezerwacja krok 5 (potwierdzenie)");
   await page.locator(".lumi-cal summary").click();
   await check(page, device, "08b lista kalendarzy");
+  await page.getByRole("button", { name: "Zobacz wiadomości" }).click(); await page.frameLocator(".lumi-mails iframe").locator("h1").waitFor();
+  await check(page, device, "08c podgląd wiadomości", ".lumi-mails", { frames: false });
+  const mailPage = await ctx.newPage();
+  for (const i of [0, 1, 2]) {
+    await page.locator(".lumi-mails__tabs button").nth(i).click(); await wait(300);
+    await mailPage.setContent(await page.locator(".lumi-mails iframe").getAttribute("srcdoc"));
+    await check(mailPage, device, `08d treść wiadomości ${i + 1}`);
+  }
+  await mailPage.close();
+  await page.keyboard.press("Escape");
   await page2.locator('.lumi-form button[type="submit"]').click(); await page2.waitForSelector(".lumi-note--alert:not([hidden])", { timeout: 10000 });
   await check(page2, device, "09 komunikat o zajętym terminie"); await page2.close();
   const token = await mailToken(who.email);
