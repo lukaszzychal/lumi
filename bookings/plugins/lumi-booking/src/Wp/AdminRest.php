@@ -48,7 +48,7 @@ final class AdminRest
         // Mail to atrapa (Mailpit); jego błąd nie cofa odwołania.
         $mailed = false;
         try {
-            $mailed = (new Mailer())->cancelledBySalon($row, get_the_title((int) $row['service_id']), get_the_title((int) $row['staff_id']));
+            $mailed = (new Mailer())->cancelledBySalon($row);
         } catch (\Throwable) {
             $mailed = false;
         }

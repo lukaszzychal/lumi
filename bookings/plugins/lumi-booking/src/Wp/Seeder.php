@@ -101,7 +101,7 @@ final class Seeder
         $paragraphs = [
             'Ta strona jest demonstracją. Salon Studio Lumi jest fikcyjny, więc nie podawaj prawdziwych danych.',
             'Rezerwacja zapisuje imię, telefon, adres e-mail, uwagi, usługę, osobę i termin. Dane widać w panelu demo: imię z pierwszą literą nazwiska, końcówkę numeru telefonu i pierwszą literę adresu e-mail (uwagi są ukryte). Na publicznym demo wszystko znika codziennie o 3:00.',
-            'Wiadomości (potwierdzenie, przypomnienie, odwołanie) zatrzymują się w skrzynce testowej na serwerze i nie wychodzą na zewnątrz.',
+            'Wiadomości (potwierdzenie, przypomnienie, odwołanie) zatrzymują się w skrzynce testowej na serwerze i nie wychodzą na zewnątrz. Po rezerwacji możesz je obejrzeć na stronie; skrzynka nie jest publiczna.',
             'Przyciski kalendarzy Google i Microsoft otwierają te serwisy dopiero po kliknięciu i przekazują im nazwę usługi, osobę, termin i adres salonu.',
             'Strona nie używa analityki ani cookies dla odwiedzających. Ciasteczko logowania powstaje tylko po wejściu do panelu. Adres IP służy przez maksymalnie godzinę do limitu prób, w postaci skrótu.',
             'W prawdziwym wdrożeniu w tym miejscu znalazłyby się: administrator danych, cele i podstawy przetwarzania, okres przechowywania, odbiorcy danych i prawa osoby, której dane dotyczą.',

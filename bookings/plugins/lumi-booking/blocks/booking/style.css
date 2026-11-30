@@ -110,3 +110,19 @@
 .lumi-bar__label { display: block; }
 @media (min-width: 900px) { .lumi-bar { position: sticky; bottom: 0; border-radius: 4px; margin-top: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .lumi-progress i, .lumi-slot { transition: none; } }
+
+/* Preview of the client's messages */
+.lumi-mails { width: min(44rem, calc(100vw - 1.5rem)); max-width: none; height: min(52rem, calc(100dvh - 1.5rem)); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 8px; background: var(--lumi-surface); color: var(--lumi-ink); }
+.lumi-mails::backdrop { background: rgb(39 24 17 / .6); }
+.lumi-mails__box { display: flex; flex-direction: column; gap: .75rem; height: 100%; padding: 1.25rem; box-sizing: border-box; }
+.lumi-mails__box > * { margin: 0; }
+.lumi-mails__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.lumi-mails__top h2 { margin: 0; font-size: 1.5rem; }
+.lumi-mails .lumi-hint { font-size: .875rem; color: var(--lumi-muted); }
+.lumi-mails__tabs { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lumi-mails__tabs button { min-height: 44px; padding: 0 1rem; border: 1px solid var(--lumi-outline); border-radius: 4px; background: #fff; color: var(--lumi-ink); font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.lumi-mails__tabs button[aria-pressed="true"] { background: var(--lumi-accent); border-color: var(--lumi-accent); color: #fff; }
+.lumi-mails__subject { font-size: .875rem; }
+.lumi-mails__subject span { color: var(--lumi-muted); }
+.lumi-mails iframe { flex: 1; min-height: 0; width: 100%; border: 1px solid var(--lumi-line); border-radius: 4px; background: #fff1eb; }
+@media (max-width: 520px) { .lumi-mails__box { padding: .75rem; } .lumi-mails__tabs { gap: .35rem; } .lumi-mails__tabs button { flex: 1 1 auto; padding: 0 .25rem; font-size: .8125rem; } }
