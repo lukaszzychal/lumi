@@ -61,6 +61,12 @@
   },
   {
     "device": "desktop",
+    "file": "desktop/10b-podglad-wiadomosci.png",
+    "title": "Podgląd wiadomości do klientki",
+    "scenario": "Klient: wiadomości"
+  },
+  {
+    "device": "desktop",
     "file": "desktop/11-kolizja-termin-zajety.png",
     "title": "Termin zajęty przez kogoś innego: komunikat zamiast podwójnej rezerwacji",
     "scenario": "Klient: kolizja terminów"
@@ -196,6 +202,12 @@
     "file": "mobile/10-rezerwacja-krok5-potwierdzenie.png",
     "title": "Potwierdzenie rezerwacji",
     "scenario": "Klient: rezerwacja"
+  },
+  {
+    "device": "mobile",
+    "file": "mobile/10b-podglad-wiadomosci.png",
+    "title": "Podgląd wiadomości do klientki",
+    "scenario": "Klient: wiadomości"
   },
   {
     "device": "mobile",

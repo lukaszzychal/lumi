@@ -10,6 +10,8 @@ appId: any
 - tapOn: ".*Jakub.*"
 - assertVisible: ".*Wybierz termin.*"
 - tapOn: ".*Następny tydzień.*"
+- waitForAnimationToEnd
+- tapOn: ".*Następny tydzień.*"
 - tapOn:
     text: ".*19 wolnych.*"
     index: 0

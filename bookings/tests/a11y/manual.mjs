@@ -110,7 +110,7 @@ async function keyboardFlow(browser) {
   await page.goto(`${BASE}/rezerwacja/`); await page.waitForSelector(".lumi-booking.is-ready");
   await page.locator("label.lumi-row").first().click(); await page.waitForSelector("label.lumi-row--person");
   await page.locator("label.lumi-row--person").nth(1).click(); await page.waitForSelector(".lumi-day");
-  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200); await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
   await page.locator(".lumi-day:not([disabled])").first().click(); await page.waitForSelector(".lumi-slot");
   await page.locator(".lumi-slot").nth(2).click(); await page.locator(".lumi-bar .lumi-btn").click(); await page.waitForSelector(".lumi-form", { state: "visible" });
   await wait(600); // po zakończeniu przejścia do kroku (ustawienie fokusu na nagłówku trwa ułamek sekundy)
@@ -240,7 +240,7 @@ async function ariaTree(browser) {
   const days = [...step3.matchAll(/button "((?:pon|wt|śr|czw|pt|sob|niedz) \d+[^"]*)"/g)].map((m) => m[1]);
   const weekList = step3.match(/list "([^"]+)"/)?.[1] || "";
   log(days.length === 7 && /\d+.*(stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)/.test(weekList), "czytnik: dni czytane widocznym tekstem, miesiąc w nazwie listy", `dzień: „${days[0] || "brak"}”, lista: „${weekList}”`);
-  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
+  await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200); await page.getByRole("button", { name: /Następny tydzień/ }).click(); await wait(1200);
   await page.locator(".lumi-day:not([disabled])").first().click(); await page.waitForSelector(".lumi-slot"); await wait(300);
   await page.locator(".lumi-slot").nth(2).click(); await page.locator(".lumi-bar .lumi-btn").click(); await page.waitForSelector(".lumi-form", { state: "visible" }); await wait(500);
   const step4 = await page.locator('[data-lumi-step="4"]').ariaSnapshot();
