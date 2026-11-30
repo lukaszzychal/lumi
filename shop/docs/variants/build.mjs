@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 
 const here = new URL('.', import.meta.url);
 
-const products = {
+export const products = {
   color: { name: 'Szampon do włosów farbowanych', label: ['Szampon', 'farbowane'], size: '250 ml', price: 49, use: 'Dwa razy w tygodniu, letnią wodą.', shape: 'pump', tone: '#b9693f' },
   cool: { name: 'Szampon chłodzący odcień blond', label: ['Szampon', 'blond'], size: '250 ml', price: 56, use: 'Raz w tygodniu, 3 minuty na włosach.', shape: 'pump', tone: '#6f6480' },
   cond: { name: 'Odżywka do włosów farbowanych', label: ['Odżywka', 'farbowane'], size: '250 ml', price: 54, use: 'Po każdym myciu, od połowy długości.', shape: 'tube', tone: '#d8a283' },
@@ -14,7 +14,7 @@ const products = {
   cuticle: { name: 'Olejek do skórek z pestek moreli', label: ['Olejek', 'skórki'], size: '10 ml', price: 29, use: 'Wieczorem, kropla na paznokieć.', shape: 'drop', tone: '#d08a4e' },
 };
 
-const visits = [
+export const visits = [
   { id: 'balayage', name: 'balayage', title: 'Po balayage', by: 'Marta', items: ['cool', 'cond', 'oil'], bundle: true },
   { id: 'odbudowa', name: 'głębokiej odbudowie', title: 'Po odbudowie', by: 'Ola', items: ['mask', 'oil'], bundle: true },
   { id: 'damskie', name: 'strzyżeniu damskim', title: 'Po strzyżeniu', by: 'Marta', items: ['mist', 'oil'] },
@@ -22,12 +22,12 @@ const visits = [
   { id: 'manicure', name: 'manicure', title: 'Po manicure', by: 'Ola', items: ['cuticle'] },
 ];
 
-const zl = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' zł';
+export const zl = n => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' zł';
 const sumOf = v => v.items.reduce((s, k) => s + products[k].price, 0);
 const totalOf = v => (v.bundle ? Math.round(sumOf(v) * 90) / 100 : sumOf(v));
 
 let uid = 0;
-function pack(p, cls = '') {
+export function pack(p, cls = '') {
   const id = 'g' + (++uid);
   const shapes = {
     pump: ['<path d="M84 62h32v22H84zM94 40h12v24H94z" fill="#3e2d24"/><path d="M68 34h48q6 0 6 6v4H62q0-10 6-10z" fill="#3e2d24"/>', '<path d="M52 112q0-28 28-28h40q28 0 28 28v146q0 14-14 14H66q-14 0-14-14z"', [52, 148, 138]],
@@ -48,9 +48,9 @@ const page = (v, title, body, script = '') => `<!doctype html><html lang="pl"><h
 <footer class="foot wrap"><p>Strona demonstracyjna. Salon, produkty i ceny są fikcyjne. <a href="https://lumi.lukaszzychal.dev/">Wszystkie etapy projektu Lumi</a></p></footer>
 ${script ? `<script>${script}</script>` : ''}</body></html>`;
 
-const row = k => { const p = products[k]; return `<li class="row"><span class="thumb">${pack(p)}</span><div><h3><a href="#">${p.name}</a></h3><p class="use">${p.use}</p></div><p class="price">${zl(p.price)}<small>${p.size}</small></p></li>`; };
-const all = cls => `<section class="wrap ${cls}" id="wszystko"><h2>Wszystkie kosmetyki</h2><ul class="grid">${Object.values(products).map(p => `<li><a href="#"><span class="shot">${pack(p)}</span><span class="nm">${p.name}</span><span class="mt">${p.size} <b>${zl(p.price)}</b></span></a></li>`).join('')}</ul></section>`;
-const total = v => `<div class="total"><p>${v.bundle ? `<s>${zl(sumOf(v))}</s> ` : ''}<b>${zl(totalOf(v))}</b><small>${v.bundle ? 'zestaw, 10% taniej niż osobno' : 'razem'}</small></p><button class="btn add" type="button">Dodaj ${v.items.length > 1 ? 'zestaw' : 'do koszyka'}</button></div>`;
+export const row = k => { const p = products[k]; return `<li class="row"><span class="thumb">${pack(p)}</span><div><h3><a href="#">${p.name}</a></h3><p class="use">${p.use}</p></div><p class="price">${zl(p.price)}<small>${p.size}</small></p></li>`; };
+export const all = cls => `<section class="wrap ${cls}" id="wszystko"><h2>Wszystkie kosmetyki</h2><ul class="grid">${Object.values(products).map(p => `<li><a href="#"><span class="shot">${pack(p)}</span><span class="nm">${p.name}</span><span class="mt">${p.size} <b>${zl(p.price)}</b></span></a></li>`).join('')}</ul></section>`;
+export const total = v => `<div class="total"><p>${v.bundle ? `<s>${zl(sumOf(v))}</s> ` : ''}<b>${zl(totalOf(v))}</b><small>${v.bundle ? 'zestaw, 10% taniej niż osobno' : 'razem'}</small></p><button class="btn add" type="button">Dodaj ${v.items.length > 1 ? 'zestaw' : 'do koszyka'}</button></div>`;
 
 // A: one note, one sentence with a service picker
 const a = page('a', 'Wariant A: jedna kartka', `<div class="wrap a-in"><div class="a-head"><h1>To, co poleciliśmy przy fotelu</h1><p class="lead">Wybierz wizytę, reszta jest na kartce.</p></div>
