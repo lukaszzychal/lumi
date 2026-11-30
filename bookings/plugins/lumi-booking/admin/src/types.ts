@@ -13,6 +13,15 @@ export interface BookingRow {
   service: string;
   customer: string;
   phone: string;
+  /** Link to call; null when the number is masked or invented. */
+  phoneHref: string | null;
+  email: string;
+  /** null: hidden from the public demo account. */
+  notes: string | null;
+  price: string;
+  /** Warsaw time, YYYY-MM-DD HH:MM. */
+  bookedAt: string;
+  remindedAt: string | null;
   date: string;
   start: string;
   end: string;

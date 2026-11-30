@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lumi\Booking\Tests\Domain;
 
+use Lumi\Booking\Domain\CalendarEvent;
 use Lumi\Booking\Domain\CalendarFile;
 use Lumi\Booking\Domain\TimeRange;
 use Lumi\Booking\Tests\Support\Fixtures;
@@ -15,7 +16,7 @@ final class CalendarFileTest extends TestCase
     private function file(string $summary = 'Strzyżenie', string $description = 'Osoba: Jakub'): string
     {
         $visit = new TimeRange(Fixtures::utc('2026-11-05 10:30'), Fixtures::utc('2026-11-05 11:30'));
-        return (new CalendarFile('abc@lumi', $visit, Fixtures::utc('2026-11-01 12:00'), $summary, 'ul. Przykładowa 12, Warszawa', $description))->toString();
+        return (new CalendarFile(new CalendarEvent('abc@lumi', $visit, Fixtures::utc('2026-11-01 12:00'), $summary, 'ul. Przykładowa 12, Warszawa', $description)))->toString();
     }
 
     private static function unfold(string $ics): string

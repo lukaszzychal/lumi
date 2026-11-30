@@ -6,7 +6,7 @@ namespace Lumi\Booking\Wp;
 
 /**
  * Who may use the bookings panel: administrators (implicitly) and the public demo account, which can do nothing else.
- * Full phone numbers stay with administrators, because anyone can log in with the demo account.
+ * Full contact details and notes stay with administrators, because anyone can log in with the demo account.
  */
 final class Access
 {
@@ -29,7 +29,7 @@ final class Access
         return current_user_can(self::MANAGE);
     }
 
-    public static function canSeeFullPhone(): bool
+    public static function canSeeFullContact(): bool
     {
         return current_user_can('manage_options');
     }

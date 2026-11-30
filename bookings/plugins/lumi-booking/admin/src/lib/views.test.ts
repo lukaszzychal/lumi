@@ -10,10 +10,10 @@ const overview: Overview = {
     { id: 2, name: "Marta", workMinutes: { "2026-11-09": 600, "2026-11-10": 600, "2026-11-11": 600 } },
   ],
   bookings: [
-    { id: 3, staffId: 2, staff: "Marta", service: "Balayage", customer: "Karolina P.", phone: "", date: "2026-11-09", start: "13:00", end: "16:30", minutes: 210, status: "confirmed" },
-    { id: 1, staffId: 1, staff: "Jakub", service: "Strzyżenie", customer: "Anna K.", phone: "", date: "2026-11-09", start: "09:00", end: "10:00", minutes: 60, status: "confirmed" },
-    { id: 2, staffId: 1, staff: "Jakub", service: "Strzyżenie", customer: "Piotr W.", phone: "", date: "2026-11-09", start: "09:00", end: "09:40", minutes: 40, status: "confirmed" },
-    { id: 4, staffId: 2, staff: "Marta", service: "Koloryzacja", customer: "Magda S.", phone: "", date: "2026-11-10", start: "10:00", end: "22:00", minutes: 720, status: "confirmed" },
+    { id: 3, staffId: 2, staff: "Marta", service: "Balayage", customer: "Karolina P.", phone: "", phoneHref: null, email: "a@example.com", notes: "", price: "od 120 zł", bookedAt: "2026-11-01 12:00", remindedAt: null, date: "2026-11-09", start: "13:00", end: "16:30", minutes: 210, status: "confirmed" },
+    { id: 1, staffId: 1, staff: "Jakub", service: "Strzyżenie", customer: "Anna K.", phone: "", phoneHref: null, email: "a@example.com", notes: "", price: "od 120 zł", bookedAt: "2026-11-01 12:00", remindedAt: null, date: "2026-11-09", start: "09:00", end: "10:00", minutes: 60, status: "confirmed" },
+    { id: 2, staffId: 1, staff: "Jakub", service: "Strzyżenie", customer: "Piotr W.", phone: "", phoneHref: null, email: "a@example.com", notes: "", price: "od 120 zł", bookedAt: "2026-11-01 12:00", remindedAt: null, date: "2026-11-09", start: "09:00", end: "09:40", minutes: 40, status: "confirmed" },
+    { id: 4, staffId: 2, staff: "Marta", service: "Koloryzacja", customer: "Magda S.", phone: "", phoneHref: null, email: "a@example.com", notes: "", price: "od 120 zł", bookedAt: "2026-11-01 12:00", remindedAt: null, date: "2026-11-10", start: "10:00", end: "22:00", minutes: 720, status: "confirmed" },
   ],
 };
 
@@ -73,8 +73,8 @@ describe("widok B: dzień wg osób", () => {
     expect(tl.columns.map((c) => c.name)).toEqual(["Jakub", "Marta"]);
   });
   it("pozycja i wysokość w minutach od początku osi", () => {
-    expect(tl.columns[0].items[0]).toMatchObject({ id: 1, top: 0, height: 60 });
-    expect(tl.columns[1].items[0]).toMatchObject({ id: 3, top: 240, height: 210 });
+    expect(tl.columns[0].items[0]).toMatchObject({ booking: { id: 1 }, top: 0, height: 60 });
+    expect(tl.columns[1].items[0]).toMatchObject({ booking: { id: 3 }, top: 240, height: 210 });
   });
   it("oś rozszerza się, gdy wizyta wychodzi poza 9–19", () => {
     const wide = dayTimeline(overview, "2026-11-10"); // wizyta 10:00–22:00

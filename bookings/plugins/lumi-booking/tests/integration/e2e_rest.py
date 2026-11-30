@@ -87,6 +87,8 @@ check("start poza siatka 30 min => 422", st == 422 and e.get("code") == "lumi_no
 st, e = call("POST", "/bookings", good(f"{MON}T19:00:00Z"))
 check("poza godzinami pracy (20:00) => 409", st == 409, f"{st}")
 
+links = b1.get('calendar_links', {})
+check('linki do kalendarzy: Google i Microsoft, bez tokenu', links.get('google', '').startswith('https://calendar.google.com/') and links.get('outlook', '').startswith('https://outlook.live.com/') and links.get('office365', '').startswith('https://outlook.office.com/') and all(token not in u for u in links.values()))
 # calendar file: no token inside, right type, gone after cancelling (checked below)
 with urllib.request.urlopen(b1["calendar_url"], timeout=30) as r:
     ics, ctype = r.read().decode(), r.headers["Content-Type"]

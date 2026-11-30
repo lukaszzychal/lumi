@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { cancelBooking, fetchOverview } from "./api";
+import BookingDetails from "./components/BookingDetails.vue";
 import DayByPerson from "./components/DayByPerson.vue";
 import TodayList from "./components/TodayList.vue";
 import WeekGrid from "./components/WeekGrid.vue";
 import { addDays, dayLong, mondayOf, todayWarsaw } from "./lib/views";
-import type { Overview, PanelConfig } from "./types";
+import type { BookingRow, Overview, PanelConfig } from "./types";
 
 const props = defineProps<{ config: PanelConfig }>();
 type View = "today" | "people" | "week";
@@ -23,6 +24,7 @@ const days = computed(() => (view.value === "week" ? 7 : 1));
 const step = computed(() => (view.value === "week" ? 7 : 1));
 const label = computed(() => (view.value === "week" ? "tydzień" : "dzień"));
 const status = computed(() => (loading.value ? "Ładuję dane…" : view.value === "week" ? "Widok tygodnia" : dayLong(anchor.value)));
+const details = ref<BookingRow | null>(null);
 const busyId = ref<number | null>(null);
 const notice = ref("");
 const noticeEl = ref<HTMLElement | null>(null);
@@ -43,7 +45,13 @@ async function load(): Promise<void> {
   }
 }
 
+function openDay(date: string): void {
+  anchor.value = date;
+  view.value = "people";
+}
+
 async function onCancel(id: number): Promise<void> {
+  details.value = null;
   busyId.value = id;
   error.value = "";
   try {
@@ -93,9 +101,10 @@ onBeforeUnmount(() => controller?.abort());
     <p v-if="error" class="lp-error" role="alert">{{ error }} <button type="button" class="lp-btn" @click="load">Spróbuj ponownie</button></p>
     <p v-else-if="loading && !data" class="lp-sub">Ładuję dane…</p>
     <template v-else-if="data">
-      <TodayList v-if="view === 'today'" :overview="data" :date="anchor" :is-today="anchor === today" :busy-id="busyId" @cancel-booking="onCancel" />
-      <DayByPerson v-else-if="view === 'people'" :overview="data" :date="anchor" />
-      <WeekGrid v-else :overview="data" />
+      <TodayList v-if="view === 'today'" :overview="data" :date="anchor" :is-today="anchor === today" :busy-id="busyId" @cancel-booking="onCancel" @show-details="details = $event" />
+      <DayByPerson v-else-if="view === 'people'" :overview="data" :date="anchor" @show-details="details = $event" />
+      <WeekGrid v-else :overview="data" @open-day="openDay" />
     </template>
+    <BookingDetails v-if="details" :key="details.id" :booking="details" :busy="busyId === details.id" @close="details = null" @cancel-booking="onCancel" />
   </div>
 </template>

@@ -99,6 +99,8 @@ async function client(browser, device) {
   await fill(page, who);
   await page.locator('.lumi-form button[type="submit"]').click(); await page.waitForSelector('[data-lumi-step="5"]:not([hidden])');
   await check(page, device, "08 rezerwacja krok 5 (potwierdzenie)");
+  await page.locator(".lumi-cal summary").click();
+  await check(page, device, "08b lista kalendarzy");
   await page2.locator('.lumi-form button[type="submit"]').click(); await page2.waitForSelector(".lumi-note--alert:not([hidden])", { timeout: 10000 });
   await check(page2, device, "09 komunikat o zajętym terminie"); await page2.close();
   const token = await mailToken(who.email);
@@ -119,6 +121,9 @@ async function admin(browser, device) {
   // The salon is closed on Sundays: step back to Saturday, so the panel has visits to show.
   if (!(await page.locator(".lp-item").count())) { await page.getByRole("button", { name: /^Wstecz/ }).click(); await page.waitForSelector(".lp-item"); await wait(400); }
   await check(page, device, "20 panel: dziś", "#lumi-panel");
+  await page.locator(".lp-item .lp-btn", { hasText: "Szczegóły" }).first().click(); await page.waitForSelector(".lp-dialog[open]");
+  await check(page, device, "20b panel: okno szczegółów", "#lumi-panel");
+  await page.keyboard.press("Escape");
   await page.locator(".lp-item .lp-btn", { hasText: "Odwołaj" }).first().click();
   await check(page, device, "21 panel: potwierdzenie odwołania", "#lumi-panel");
   await page.getByRole("button", { name: "Tak, odwołaj" }).click(); await page.waitForSelector(".lp-notice");

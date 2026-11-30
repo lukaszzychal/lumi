@@ -109,6 +109,9 @@ const { state, actions } = store('lumi/booking', {
 		get invalidConsent() { return !!state.fieldErrors.consent; },
 		get cancelUrl() { return state.result ? state.result.cancel_url : '#'; },
 		get calendarUrl() { return state.result ? state.result.calendar_url : '#'; },
+		get googleUrl() { return state.result ? state.result.calendar_links.google : '#'; },
+		get outlookUrl() { return state.result ? state.result.calendar_links.outlook : '#'; },
+		get office365Url() { return state.result ? state.result.calendar_links.office365 : '#'; },
 		get confirmLine() {
 			return state.result ? `${state.result.service} u osoby: ${state.result.staff}.` : '';
 		},

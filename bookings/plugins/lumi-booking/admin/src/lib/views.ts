@@ -51,6 +51,20 @@ export function pluralVisits(n: number): string {
   return last >= 2 && last <= 4 && !(tens >= 12 && tens <= 14) ? "wizyty" : "wizyt";
 }
 
+export function pluralPeople(n: number): string {
+  if (n === 1) return "osoba";
+  const last = n % 10;
+  const tens = n % 100;
+  return last >= 2 && last <= 4 && !(tens >= 12 && tens <= 14) ? "osoby" : "osób";
+}
+
+/** „2026-11-28 14:05” -> „28 listopada, 14:05”. */
+export function dateTimeLabel(value: string): string {
+  const [date, time] = value.split(" ");
+  const [, m, d] = parts(date);
+  return `${d} ${MONTHS_GEN[m - 1]}, ${time}`;
+}
+
 export function bookingsOn(overview: Overview, date: string): BookingRow[] {
   return overview.bookings
     .filter((b) => b.date === date)
@@ -103,11 +117,7 @@ export function toMinutes(time: string): number {
 }
 
 export interface TimelineItem {
-  id: number;
-  customer: string;
-  service: string;
-  start: string;
-  end: string;
+  booking: BookingRow;
   /** Minuty od początku osi czasu. */
   top: number;
   height: number;
@@ -116,6 +126,7 @@ export interface TimelineItem {
 export interface TimelineColumn {
   staffId: number;
   name: string;
+  off: boolean;
   items: TimelineItem[];
 }
 
@@ -143,9 +154,10 @@ export function dayTimeline(overview: Overview, date: string): Timeline {
     columns: overview.staff.map((s) => ({
       staffId: s.id,
       name: s.name,
+      off: (s.workMinutes[date] ?? 0) === 0,
       items: list
         .filter((b) => b.staffId === s.id)
-        .map((b) => ({ id: b.id, customer: b.customer, service: b.service, start: b.start, end: b.end, top: toMinutes(b.start) - origin, height: Math.max(20, toMinutes(b.end) - toMinutes(b.start)) })),
+        .map((b) => ({ booking: b, top: toMinutes(b.start) - origin, height: Math.max(20, toMinutes(b.end) - toMinutes(b.start)) })),
     })),
   };
 }

@@ -86,15 +86,17 @@ final class AdminRest
         $table = Schema::bookingsTable();
         $utc = new \DateTimeZone('UTC');
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, staff_id, service_id, start_utc, end_utc, customer_name, customer_phone, status FROM {$table}
+            "SELECT id, staff_id, service_id, start_utc, end_utc, customer_name, customer_phone, customer_email, notes, status, created_utc, reminder_utc FROM {$table}
              WHERE status = %s AND start_utc >= %s AND start_utc < %s ORDER BY start_utc ASC, id ASC",
             BookingStore::CONFIRMED,
             $start->setTimezone($utc)->format('Y-m-d H:i:s'),
             $end->setTimezone($utc)->format('Y-m-d H:i:s'),
         ), ARRAY_A) ?: [];
 
+        $full = Access::canSeeFullContact();
         $bookings = [];
         foreach ($rows as $r) {
+            $sample = DemoBookings::isSample((string) $r['customer_email']);
             $s = new \DateTimeImmutable($r['start_utc'], $utc);
             $e = new \DateTimeImmutable($r['end_utc'], $utc);
             $bookings[] = [
@@ -103,7 +105,13 @@ final class AdminRest
                 'staff' => $names[(int) $r['staff_id']] ?? '',
                 'service' => get_the_title((int) $r['service_id']),
                 'customer' => self::shortName((string) $r['customer_name']),
-                'phone' => Access::canSeeFullPhone() ? (string) $r['customer_phone'] : self::maskPhone((string) $r['customer_phone']),
+                'phone' => $full || $sample ? (string) $r['customer_phone'] : self::maskPhone((string) $r['customer_phone']),
+                'phoneHref' => $full && !$sample ? 'tel:' . preg_replace('/[^+\d]/', '', (string) $r['customer_phone']) : null,
+                'email' => $full || $sample ? (string) $r['customer_email'] : self::maskEmail((string) $r['customer_email']),
+                'notes' => $full || $sample ? (string) $r['notes'] : null, // null: hidden, a visitor may have typed anything
+                'price' => (string) get_post_meta((int) $r['service_id'], Catalog::META_PRICE, true),
+                'bookedAt' => self::localDateTime((string) $r['created_utc'], $zone),
+                'remindedAt' => $r['reminder_utc'] ? self::localDateTime((string) $r['reminder_utc'], $zone) : null,
                 'date' => $s->setTimezone($zone)->format('Y-m-d'),
                 'start' => $s->setTimezone($zone)->format('H:i'),
                 'end' => $e->setTimezone($zone)->format('H:i'),
@@ -127,6 +135,18 @@ final class AdminRest
     {
         $digits = preg_replace('/\D+/', '', $phone) ?? '';
         return trim('••• ' . substr($digits, -3));
+    }
+
+    /** „anna@example.com” -> „a•••@example.com” (public demo account). */
+    public static function maskEmail(string $email): string
+    {
+        $at = strrpos($email, '@');
+        return $at === false || $at === 0 ? '•••' : mb_substr($email, 0, 1) . '•••' . substr($email, $at);
+    }
+
+    private static function localDateTime(string $utc, \DateTimeZone $zone): string
+    {
+        return (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m-d H:i');
     }
 
     /** „Anna Kowalska” -> „Anna K.” (panel na wspólnym ekranie salonu nie pokazuje pełnych nazwisk). */

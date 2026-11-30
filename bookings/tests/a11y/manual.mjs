@@ -128,7 +128,10 @@ async function panelFocus(browser) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}/wp-login.php`); await page.fill("#user_login", env("WP_ADMIN_USER") || "lumi_admin"); await page.fill("#user_pass", env("WP_ADMIN_PASSWORD"));
   await Promise.all([page.waitForURL(/wp-admin/), page.click("#wp-submit")]);
-  await page.goto(`${BASE}/wp-admin/admin.php?page=lumi-panel`); await page.waitForSelector(".lp-item .lp-btn");
+  await page.goto(`${BASE}/wp-admin/admin.php?page=lumi-panel`); await page.waitForSelector(".lp-list, .lp-sub"); await wait(600);
+  // The salon is closed on Sundays: step back to Saturday.
+  if (!(await page.locator(".lp-item").count())) await page.getByRole("button", { name: /^Wstecz/ }).click();
+  await page.waitForSelector(".lp-item .lp-btn");
   const target = page.locator(".lp-item .lp-btn", { hasText: "Odwołaj" }).first();
   await target.focus(); await page.keyboard.press("Enter"); await wait(300);
   const inAsk = await page.evaluate(() => !!document.activeElement?.closest(".lp-ask"));

@@ -50,115 +50,37 @@
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "PON 30 19 wolnych",
+  "name": "PON 30 5 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "WT 1 19 wolnych",
+  "name": "WT 1 14 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "ŚR 2 19 wolnych",
+  "name": "ŚR 2 8 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "CZW 3 19 wolnych",
+  "name": "CZW 3 5 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "PT 4 19 wolnych",
+  "name": "PT 4 8 wolnych",
   "indicator": true
  },
  {
   "tag": "BUTTON",
   "type": "button",
-  "name": "09:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "09:30",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "10:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "10:30",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "11:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "11:30",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "12:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "12:30",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "13:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "13:30",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "14:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "14:30",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "15:00",
-  "indicator": true
- },
- {
-  "tag": "BUTTON",
-  "type": "button",
-  "name": "15:30",
+  "name": "SOB 5 6 wolnych",
   "indicator": true
  },
  {
