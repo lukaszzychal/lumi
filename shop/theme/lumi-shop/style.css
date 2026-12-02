@@ -52,3 +52,52 @@ Text Domain: lumi-shop
 	outline: 2px solid var(--wp--preset--color--primary);
 	outline-offset: 3px;
 }
+
+/* Back to the shop from a product page. */
+.lumi-back {
+	margin: 0.5rem 0 1rem;
+	font-size: 0.9375rem;
+}
+.lumi-back a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 44px;
+	text-decoration: none;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-back a::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-left: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+}
+.lumi-back a:hover {
+	color: var(--wp--preset--color--primary);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* Cart icon in the header: 44 px target, badge in the accent colour. */
+.wc-block-mini-cart__button {
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 8px;
+	font-size: 1.125rem;
+	color: var(--wp--preset--color--ink);
+}
+.wc-block-mini-cart__badge {
+	/* WooCommerce sets an inline text colour equal to the badge colour; white keeps 5.6:1 on terracotta. */
+	color: #fff !important;
+	font: 600 0.6875rem/1 var(--wp--preset--font-family--sans);
+	min-width: 1.125rem;
+	height: 1.125rem;
+	margin-left: -30%;
+	box-shadow: 0 0 0 2px var(--wp--preset--color--surface);
+}
+/* WooCommerce hides the closed drawer only from screen readers; its buttons still take keyboard focus (axe: aria-hidden-focus). */
+.wc-block-mini-cart__drawer[aria-hidden="true"] {
+	visibility: hidden;
+}

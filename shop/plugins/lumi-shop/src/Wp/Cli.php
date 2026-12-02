@@ -11,31 +11,77 @@ final class Cli
      * @param list<string> $args
      * @param array<string,string> $assoc
      */
+    public const STYLES = ['flat', 'sketch', 'lowpoly'];
+
+    /**
+     * ## OPTIONS
+     *
+     * [--style=<style>]
+     * : Illustration style of the product images (flat, sketch, lowpoly). Default: the last used one, else flat.
+     */
     public function seed(array $args, array $assoc): void
     {
+        $style = $assoc['style'] ?? (string) get_option('lumi_shop_pack_style', 'flat');
+        if (!in_array($style, self::STYLES, true)) {
+            \WP_CLI::error('Unknown style. Use: ' . implode(', ', self::STYLES));
+        }
+        update_option('lumi_shop_pack_style', $style, false);
+
         /** @var list<array<string,mixed>> $catalogue */
         $catalogue = require dirname(__DIR__) . '/Catalog/demo-products.php';
         $count = 0;
         foreach ($catalogue as $item) {
-            isset($item['variants']) ? $this->variable($item) : $this->simple($item);
+            $id = isset($item['variants']) ? $this->variable($item) : $this->simple($item);
+            $this->attachImage($id, (string) $item['sku'], (string) $item['name'], $style);
             $count++;
         }
-        \WP_CLI::success("Catalogue ready: {$count} products.");
+        \WP_CLI::success("Catalogue ready: {$count} products, images: {$style}.");
+    }
+
+    /** Product image drawn in code (assets/products/<style>/<sku>.webp); re-imported only when the style changes. */
+    private function attachImage(int $productId, string $sku, string $name, string $style): void
+    {
+        $file = dirname(__DIR__, 2) . "/assets/products/{$style}/{$sku}.webp";
+        $product = wc_get_product($productId);
+        if (!$product || !is_file($file)) {
+            return;
+        }
+        $current = (int) $product->get_image_id();
+        if ($current && get_post_meta($current, '_lumi_pack', true) === "{$style}/{$sku}") {
+            return;
+        }
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $tmp = wp_tempnam($sku . '.webp');
+        copy($file, $tmp);
+        $attachment = media_handle_sideload(['name' => strtolower($sku) . '.webp', 'tmp_name' => $tmp], $productId, $name);
+        if (is_wp_error($attachment)) {
+            \WP_CLI::warning("{$sku}: " . $attachment->get_error_message());
+            return;
+        }
+        update_post_meta($attachment, '_lumi_pack', "{$style}/{$sku}");
+        update_post_meta($attachment, '_wp_attachment_image_alt', $name);
+        $product->set_image_id($attachment);
+        $product->save();
+        if ($current && get_post_meta($current, '_lumi_pack', true) !== '') {
+            wp_delete_attachment($current, true);
+        }
     }
 
     /** @param array<string,mixed> $item */
-    private function simple(array $item): void
+    private function simple(array $item): int
     {
         $product = $this->find((string) $item['sku'], \WC_Product_Simple::class);
         $this->describe($product, $item);
         $product->set_regular_price((string) $item['price']);
         $product->update_meta_data('_lumi_size', (string) $item['size']);
         $product->update_meta_data('_lumi_ml', (int) $item['ml']);
-        $product->save();
+        return $product->save();
     }
 
     /** @param array<string,mixed> $item */
-    private function variable(array $item): void
+    private function variable(array $item): int
     {
         $product = $this->find((string) $item['sku'], \WC_Product_Variable::class);
         $this->describe($product, $item);
@@ -59,6 +105,7 @@ final class Cli
             $variation->save();
         }
         \WC_Product_Variable::sync($parentId);
+        return $parentId;
     }
 
     /** @param array<string,mixed> $item */
