@@ -14,6 +14,12 @@ final class Payments
 {
     private const OPTION = 'woocommerce_stripe_settings';
 
+    /**
+     * Stripe methods offered at checkout. The gateway mirrors whatever the shared test account has switched on
+     * (it also showed Klarna); Przelewy24 is not available on the account yet, so it stays out until it is.
+     */
+    private const METHODS = ['stripe', 'stripe_blik'];
+
     public static function register(): void
     {
         add_filter('option_' . self::OPTION, [self::class, 'withEnvironmentKeys']);
@@ -59,10 +65,12 @@ final class Payments
     /** @param array<string,\WC_Payment_Gateway> $gateways */
     public static function onlyInTestMode(array $gateways): array
     {
-        if (self::configured()) {
-            return $gateways;
-        }
-        return array_filter($gateways, static fn (string $id): bool => !str_starts_with($id, 'stripe'), ARRAY_FILTER_USE_KEY);
+        $configured = self::configured();
+        return array_filter(
+            $gateways,
+            static fn (string $id): bool => !str_starts_with($id, 'stripe') || ($configured && in_array($id, self::METHODS, true)),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**

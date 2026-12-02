@@ -13,15 +13,18 @@ final class Cli
      */
     public const STYLES = ['flat', 'sketch', 'lowpoly'];
 
+    /** Polish names of the drawn pack shapes, for the image description. */
+    private const SHAPES = ['pump' => 'butelka z pompką', 'tube' => 'tubka', 'jar' => 'słoik', 'drop' => 'buteleczka z zakraplaczem', 'spray' => 'butelka z atomizerem'];
+
     /**
      * ## OPTIONS
      *
      * [--style=<style>]
-     * : Illustration style of the product images (flat, sketch, lowpoly). Default: the last used one, else flat.
+     * : Illustration style of the product images (flat, sketch, lowpoly). Default: the last used one, else sketch.
      */
     public function seed(array $args, array $assoc): void
     {
-        $style = $assoc['style'] ?? (string) get_option('lumi_shop_pack_style', 'flat');
+        $style = $assoc['style'] ?? (string) get_option('lumi_shop_pack_style', 'sketch');
         if (!in_array($style, self::STYLES, true)) {
             \WP_CLI::error('Unknown style. Use: ' . implode(', ', self::STYLES));
         }
@@ -32,15 +35,16 @@ final class Cli
         $count = 0;
         foreach ($catalogue as $item) {
             $id = isset($item['variants']) ? $this->variable($item) : $this->simple($item);
-            $this->attachImage($id, (string) $item['sku'], (string) $item['name'], $style);
+            $this->attachImage($id, (string) $item['sku'], (string) $item['name'], $style, (string) $item['shape'], explode('|', (string) $item['label'])[0]);
             $count++;
         }
         \WP_CLI::success("Catalogue ready: {$count} products, images: {$style}.");
     }
 
     /** Product image drawn in code (assets/products/<style>/<sku>.webp); re-imported only when the style changes. */
-    private function attachImage(int $productId, string $sku, string $name, string $style): void
+    private function attachImage(int $productId, string $sku, string $name, string $style, string $shape, string $label): void
     {
+        $alt = sprintf('Ilustracja: %s z etykietą „%s”', self::SHAPES[$shape] ?? 'opakowanie', $label);
         $file = dirname(__DIR__, 2) . "/assets/products/{$style}/{$sku}.webp";
         $product = wc_get_product($productId);
         if (!$product || !is_file($file)) {
@@ -48,6 +52,8 @@ final class Cli
         }
         $current = (int) $product->get_image_id();
         if ($current && get_post_meta($current, '_lumi_pack', true) === "{$style}/{$sku}") {
+            update_post_meta($current, '_wp_attachment_image_alt', $alt);
+            update_post_meta($current, '_lumi_pack_alt', $alt);
             return;
         }
         require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -61,7 +67,8 @@ final class Cli
             return;
         }
         update_post_meta($attachment, '_lumi_pack', "{$style}/{$sku}");
-        update_post_meta($attachment, '_wp_attachment_image_alt', $name);
+        update_post_meta($attachment, '_wp_attachment_image_alt', $alt);
+        update_post_meta($attachment, '_lumi_pack_alt', $alt);
         $product->set_image_id($attachment);
         $product->save();
         if ($current && get_post_meta($current, '_lumi_pack', true) !== '') {
