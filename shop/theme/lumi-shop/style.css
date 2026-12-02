@@ -1,0 +1,54 @@
+/*
+Theme Name: Studio Lumi: sklep
+Template: lumi
+Description: Child theme of the Studio Lumi block theme for the WooCommerce shop (demo).
+Version: 0.1.0
+Requires at least: 7.0
+Requires PHP: 8.4
+License: MIT
+Text Domain: lumi-shop
+*/
+
+/* WooCommerce blocks: tokens from the parent theme, 4 px corners, 48 px touch targets. */
+.wc-block-components-button:not(.is-link),
+.wp-block-button__link,
+.single_add_to_cart_button {
+	min-height: 48px;
+	border-radius: 4px;
+}
+.wc-block-components-text-input input,
+.wc-block-components-select select,
+.wc-blocks-components-select__select,
+.wc-block-components-textarea {
+	min-height: 48px;
+	border-radius: 4px !important;
+	border-color: var(--wp--preset--color--outline) !important;
+	background: #fffdfc !important;
+}
+.wc-block-components-radio-control__option,
+.wc-block-components-radio-control-accordion-option {
+	min-height: 56px;
+}
+.wc-block-components-radio-control__input:checked,
+.wc-block-components-checkbox__input:checked {
+	background-color: var(--wp--preset--color--primary-container);
+	border-color: var(--wp--preset--color--primary-container);
+}
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value,
+.wc-block-components-product-price {
+	font-family: var(--wp--preset--font-family--serif);
+}
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+	font-size: 2rem;
+	font-weight: 400;
+}
+.lumi-shop-note {
+	background: #fffdfc;
+	padding: clamp(1.25rem, 4vw, 2.75rem);
+	border-radius: 2px;
+	box-shadow: 0 18px 40px -22px rgba(39, 24, 17, 0.45);
+}
+:where(a, button, input, select, textarea, summary):focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 3px;
+}

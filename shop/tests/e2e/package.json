@@ -1,0 +1,9 @@
+{
+  "name": "lumi-shop-e2e",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "playwright-core": "1.57.0"
+  }
+}

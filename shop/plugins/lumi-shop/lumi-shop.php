@@ -1,0 +1,23 @@
+<?php
+/**
+ * Plugin Name: Lumi Shop (demo)
+ * Description: Studio Lumi shop on WooCommerce (fictional salon, demo). Test-mode payments only.
+ * Version: 0.1.0
+ * Requires PHP: 8.4
+ * Requires at least: 7.0
+ * Requires Plugins: woocommerce, lumi-booking
+ * Text Domain: lumi-shop
+ */
+
+declare(strict_types=1);
+
+defined('ABSPATH') || exit;
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+\Lumi\Shop\Wp\Payments::register();
+\Lumi\Shop\Wp\Security::register();
+\Lumi\Shop\Wp\Storefront::register();
+if (defined('WP_CLI') && WP_CLI) {
+    \WP_CLI::add_command('lumi-shop', \Lumi\Shop\Wp\Cli::class);
+}

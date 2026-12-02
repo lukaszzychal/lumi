@@ -1,6 +1,6 @@
 # 0006. Odstąpienie od umowy: dwa kroki i dowód przyjęcia
 
-- Status: proposed
+- Status: accepted (2026-12-02, "Makiety i ADR OK")
 - Data: 2026-11-30
 
 ## Kontekst

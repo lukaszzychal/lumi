@@ -1,0 +1,33 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","className":"lumi-product","layout":{"type":"constrained","wideSize":"1120px"}} -->
+<main class="wp-block-group lumi-product">
+	<!-- wp:woocommerce/store-notices /-->
+
+	<!-- wp:columns {"align":"wide","style":{"spacing":{"blockGap":{"left":"4rem"}}}} -->
+	<div class="wp-block-columns alignwide">
+		<!-- wp:column {"width":"54%"} -->
+		<div class="wp-block-column" style="flex-basis:54%">
+			<!-- wp:woocommerce/product-image-gallery /-->
+		</div>
+		<!-- /wp:column -->
+
+		<!-- wp:column -->
+		<div class="wp-block-column">
+			<!-- wp:post-title {"level":1,"__woocommerceNamespace":"woocommerce/product-query/product-title"} /-->
+
+			<!-- wp:post-excerpt {"className":"lumi-product-use","__woocommerceNamespace":"woocommerce/product-query/product-summary"} /-->
+
+			<!-- wp:woocommerce/product-price {"fontSize":"heading-md"} /-->
+
+			<!-- wp:woocommerce/add-to-cart-with-options /-->
+
+			<!-- wp:woocommerce/product-details {"className":"is-style-minimal"} /-->
+		</div>
+		<!-- /wp:column -->
+	</div>
+	<!-- /wp:columns -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

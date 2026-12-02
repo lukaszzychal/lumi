@@ -1,6 +1,6 @@
 # 0004. Płatności: oficjalna wtyczka Stripe, wyłącznie tryb testowy
 
-- Status: proposed
+- Status: accepted (2026-12-02, "Makiety i ADR OK")
 - Data: 2026-11-30
 
 ## Kontekst
