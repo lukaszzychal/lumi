@@ -1,4 +1,4 @@
-.PHONY: up down wp-install wp logs ps reset mail race e2e lint test audit perf perf-ci shots
+.PHONY: up down wp-install wp logs ps reset mail race e2e lint test audit perf perf-ci shots follow-ups
 
 # Środowisko lokalne (Docker): WordPress + MariaDB + Mailpit. Pierwszy raz: make up && make wp-install
 up:
@@ -27,6 +27,9 @@ race:
 # Test akceptacyjny REST (rezerwacja, kolizja, mail, odwołanie, wyścig przez HTTP).
 e2e:
 	python3 plugins/lumi-booking/tests/integration/e2e_rest.py
+
+follow-ups: ## integration check of thank-you e-mails after visits (needs make up)
+	docker compose run --rm -T -v "$(CURDIR)/scripts/check-follow-ups.php":/tmp/c.php wpcli eval-file /tmp/c.php
 
 reminders: ## integration check of visit reminders (needs make up)
 	docker compose run --rm -T -v "$(CURDIR)/scripts/check-reminders.php":/tmp/c.php wpcli eval-file /tmp/c.php

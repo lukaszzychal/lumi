@@ -90,7 +90,7 @@ check("poza godzinami pracy (20:00) => 409", st == 409, f"{st}")
 links = b1.get('calendar_links', {})
 check('linki do kalendarzy: Google i Microsoft, bez tokenu', links.get('google', '').startswith('https://calendar.google.com/') and links.get('outlook', '').startswith('https://outlook.live.com/') and links.get('office365', '').startswith('https://outlook.office.com/') and all(token not in u for u in links.values()))
 st, m = call("GET", f"/bookings/{token}/mails", nonce=False)
-check("podglad wiadomosci: trzy, tylko z wlasnym tokenem", st == 200 and [x["label"] for x in m["mails"]] == ["Potwierdzenie", "Przypomnienie", "Odwołanie"] and token in m["mails"][0]["html"], f"{st}")
+check("podglad wiadomosci: cztery, tylko z wlasnym tokenem", st == 200 and [x["label"] for x in m["mails"]] == ["Potwierdzenie", "Przypomnienie", "Po wizycie", "Odwołanie"] and token in m["mails"][0]["html"], f"{st}")
 check("podglad z obcym tokenem => 404", call("GET", "/bookings/" + "0" * 32 + "/mails", nonce=False)[0] == 404)
 with urllib.request.urlopen("http://localhost:8025/api/v1/search?query=to:anna@example.com", timeout=30) as r:
     last = json.loads(r.read())["messages"][0]["ID"]

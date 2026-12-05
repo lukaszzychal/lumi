@@ -31,6 +31,16 @@ final class Cli
     }
 
     /**
+     * Sends due thank-you e-mails after visits now (the same job runs hourly from WP-Cron).
+     *
+     * @subcommand send-follow-ups
+     */
+    public function send_follow_ups(): void
+    {
+        \WP_CLI::success('Thank-you e-mails sent: ' . (new FollowUpJob())->run());
+    }
+
+    /**
      * Creates or refreshes the public demo account (panel only).
      *
      * @subcommand demo-user

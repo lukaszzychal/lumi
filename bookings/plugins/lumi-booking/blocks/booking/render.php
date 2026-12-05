@@ -165,7 +165,8 @@ $arc = static function (int $pos): string {
 			<div class="lumi-mails__tabs" role="group" aria-label="Wiadomość" data-wp-bind--hidden="!state.mailReady" hidden>
 				<button type="button" data-wp-context='{"mail":0}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Potwierdzenie</button>
 				<button type="button" data-wp-context='{"mail":1}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Przypomnienie</button>
-				<button type="button" data-wp-context='{"mail":2}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Odwołanie</button>
+				<button type="button" data-wp-context='{"mail":2}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Po wizycie</button>
+				<button type="button" data-wp-context='{"mail":3}' data-wp-on--click="actions.pickMail" data-wp-bind--aria-pressed="state.isMailPicked">Odwołanie</button>
 			</div>
 			<p class="lumi-mails__subject" data-wp-bind--hidden="!state.mailReady" hidden><span>Temat:</span> <strong data-wp-text="state.mailSubject"></strong></p>
 			<iframe title="Treść wiadomości" sandbox="allow-popups allow-popups-to-escape-sandbox" data-wp-bind--srcdoc="state.mailHtml"></iframe>

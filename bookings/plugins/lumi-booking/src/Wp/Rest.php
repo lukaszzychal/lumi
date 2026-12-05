@@ -204,6 +204,7 @@ final class Rest
         return new \WP_REST_Response(['mails' => [
             $view('Potwierdzenie', VisitMail::confirmation($data)),
             $view('Przypomnienie', VisitMail::reminder($data)),
+            $view('Po wizycie', Mailer::thankYouMessage($row)),
             $view('Odwołanie', VisitMail::cancelledBySalon($data)),
         ]], 200, ['Cache-Control' => 'no-store, max-age=0']);
     }

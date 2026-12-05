@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lumi\Booking\Wp;
 
+use Lumi\Booking\Mail\MailSection;
 use Lumi\Booking\Mail\Message;
 use Lumi\Booking\Mail\VisitMail;
 
@@ -20,6 +21,35 @@ final class Mailer
     public function reminder(array $row): bool
     {
         return self::send((string) $row['customer_email'], VisitMail::reminder(VisitContext::mailData($row)));
+    }
+
+    /**
+     * Thank-you after the visit. Other plugins on the site may add blocks through the `lumi_followup_sections` filter:
+     * a list of ['title' => string, 'intro' => string, 'items' => [[name, detail], ...], 'link' => [label, url] | null].
+     * @param array<string,mixed> $row booking table row
+     */
+    public function thankYou(array $row): bool
+    {
+        return self::send((string) $row['customer_email'], self::thankYouMessage($row));
+    }
+
+    /** The thank-you message itself (also shown in the booking's message preview). @param array<string,mixed> $row */
+    public static function thankYouMessage(array $row): Message
+    {
+        $sections = [];
+        foreach ((array) apply_filters('lumi_followup_sections', [], $row) as $raw) {
+            try {
+                $sections[] = new MailSection(
+                    (string) ($raw['title'] ?? ''),
+                    (string) ($raw['intro'] ?? ''),
+                    array_values(array_map(static fn ($i): array => [(string) ($i[0] ?? ''), (string) ($i[1] ?? '')], (array) ($raw['items'] ?? []))),
+                    isset($raw['link'][0], $raw['link'][1]) ? [(string) $raw['link'][0], (string) $raw['link'][1]] : null,
+                );
+            } catch (\InvalidArgumentException $e) {
+                error_log('lumi-booking: follow-up section skipped: ' . $e->getMessage());
+            }
+        }
+        return VisitMail::thankYou(VisitContext::mailData($row), $sections);
     }
 
     /** @param array<string,mixed> $row booking table row */

@@ -98,6 +98,38 @@ final class BookingStore
         $wpdb->update(Schema::bookingsTable(), ['reminder_utc' => null], ['id' => $id], ['%s'], ['%d']);
     }
 
+    /** @return list<array<string,mixed>> confirmed visits that ended in the window and were not thanked yet */
+    public function awaitingFollowUp(TimeRange $window): array
+    {
+        global $wpdb;
+        $table = Schema::bookingsTable();
+        return $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM {$table} WHERE status = %s AND followup_utc IS NULL AND end_utc > %s AND end_utc <= %s ORDER BY end_utc ASC, id ASC",
+            self::CONFIRMED,
+            self::fmt($window->start),
+            self::fmt($window->end),
+        ), ARRAY_A) ?: [];
+    }
+
+    /** Atomically marks the thank-you as taken; false when another run was first or the visit was cancelled. */
+    public function claimFollowUp(int $id, \DateTimeImmutable $now): bool
+    {
+        global $wpdb;
+        $table = Schema::bookingsTable();
+        return $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET followup_utc = %s WHERE id = %d AND followup_utc IS NULL AND status = %s",
+            self::fmt($now),
+            $id,
+            self::CONFIRMED,
+        )) === 1;
+    }
+
+    public function releaseFollowUp(int $id): void
+    {
+        global $wpdb;
+        $wpdb->update(Schema::bookingsTable(), ['followup_utc' => null], ['id' => $id], ['%s'], ['%d']);
+    }
+
     /** Sprzątanie po nieudanym zapisie (zwalniamy rezerwację bez śladu). */
     public function delete(int $id): void
     {
