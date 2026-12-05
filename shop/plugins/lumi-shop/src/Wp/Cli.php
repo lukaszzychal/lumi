@@ -38,7 +38,42 @@ final class Cli
             $this->attachImage($id, (string) $item['sku'], (string) $item['name'], $style, (string) $item['shape'], explode('|', (string) $item['label'])[0]);
             $count++;
         }
-        \WP_CLI::success("Catalogue ready: {$count} products, images: {$style}.");
+        $this->giftCard();
+        \WP_CLI::success("Catalogue ready: {$count} products and the gift card, images: {$style}.");
+    }
+
+    /** Gift card for services: virtual, one variation per value, bought only through its own page. */
+    private function giftCard(): void
+    {
+        $product = $this->find(GiftCards::SKU, \WC_Product_Variable::class);
+        $product->set_name('Karta na usługi');
+        $product->set_status('publish');
+        $product->set_catalog_visibility('hidden');
+        $product->set_short_description('Karta podarunkowa na dowolne usługi Studio Lumi. Kod przychodzi mailem po płatności.');
+        $product->set_tax_status('none');
+        $product->set_virtual(true);
+        $product->set_sold_individually(false);
+        $values = array_map(static fn (int $v): string => $v . ' zł', GiftCards::VALUES);
+        $attribute = new \WC_Product_Attribute();
+        $attribute->set_name('Wartość');
+        $attribute->set_options($values);
+        $attribute->set_visible(true);
+        $attribute->set_variation(true);
+        $product->set_attributes([$attribute]);
+        $parentId = $product->save();
+        foreach (GiftCards::VALUES as $value) {
+            $variation = $this->find(GiftCards::SKU . '-' . $value, \WC_Product_Variation::class);
+            $variation->set_parent_id($parentId);
+            $variation->set_attributes(['wartosc' => $value . ' zł']);
+            $variation->set_regular_price((string) $value);
+            $variation->set_virtual(true);
+            $variation->set_status('publish');
+            $variation->save();
+        }
+        \WC_Product_Variable::sync($parentId);
+        $page = get_page_by_path('karta-podarunkowa');
+        $content = '<!-- wp:lumi-shop/gift-card /-->';
+        wp_insert_post(['ID' => $page?->ID ?? 0, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'karta-podarunkowa', 'post_title' => 'Karta podarunkowa', 'post_content' => $content]);
     }
 
     /** Product image drawn in code (assets/products/<style>/<sku>.webp); re-imported only when the style changes. */

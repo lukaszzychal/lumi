@@ -462,3 +462,172 @@ Text Domain: lumi-shop
 		padding-bottom: 2.5rem;
 	}
 }
+
+/* Gift card page (mock-up 05). */
+.lumi-gift {
+	display: grid;
+	gap: 2.25rem;
+	padding: 1.5rem 0 4rem;
+}
+.lumi-gift h1 {
+	font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.25rem);
+	line-height: 1.02;
+	margin: 0 0 0.75rem;
+}
+.lumi-gift-lead {
+	color: var(--wp--preset--color--ink-muted);
+	margin: 0 0 1.75rem;
+}
+.lumi-gift-values {
+	border: 0;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.75rem;
+}
+.lumi-gift-values legend {
+	font-weight: 600;
+	margin-bottom: 0.625rem;
+	padding: 0;
+}
+.lumi-gift-values label {
+	position: relative;
+	cursor: pointer;
+}
+.lumi-gift-values input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+}
+.lumi-gift-values span {
+	display: flex;
+	align-items: center;
+	min-height: 64px;
+	padding: 0 1rem;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+	font: 400 1.5rem/1 var(--wp--preset--font-family--serif);
+}
+.lumi-gift-values :checked + span {
+	border-color: var(--wp--preset--color--primary-container);
+	box-shadow: 0 0 0 1px var(--wp--preset--color--primary-container), inset 0 -3px 0 var(--wp--preset--color--primary-container);
+}
+.lumi-gift-values :focus-visible + span {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 3px;
+}
+.lumi-gift-values .lumi-gift-error {
+	grid-column: 1 / -1;
+}
+.lumi-gift-field {
+	display: grid;
+	gap: 0.375rem;
+	margin: 0 0 1.25rem;
+}
+.lumi-gift-field label {
+	font-weight: 600;
+}
+.lumi-gift-field input,
+.lumi-gift-field textarea {
+	font: inherit;
+	min-height: 48px;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+}
+.lumi-gift-field [aria-invalid="true"] {
+	border-color: #8c1d18;
+	box-shadow: 0 0 0 1px #8c1d18;
+}
+.lumi-gift-help {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-gift-error,
+.lumi-gift-alert {
+	color: #8c1d18;
+	font-weight: 600;
+	font-size: 0.9375rem;
+}
+.lumi-gift-form .wp-element-button {
+	width: 100%;
+	min-height: 48px;
+	margin: 0.5rem 0 0.75rem;
+}
+.lumi-gift-card {
+	align-self: start;
+	display: flex;
+	flex-direction: column;
+	min-height: 250px;
+	padding: 1.625rem 1.5rem;
+	border-radius: 4px;
+	background: var(--wp--preset--color--inverse);
+	color: var(--wp--preset--color--inverse-on);
+}
+.lumi-gift-card p {
+	margin: 0;
+}
+.lumi-gift-card-brand {
+	font: 400 1.375rem/1 var(--wp--preset--font-family--serif);
+}
+.lumi-gift-card-value {
+	margin-top: auto !important;
+	padding-top: 2rem;
+	font: 400 5rem/1 var(--wp--preset--font-family--serif);
+	letter-spacing: -0.03em;
+}
+.lumi-gift-card-code {
+	margin-top: 1.25rem !important;
+	font-size: 0.875rem;
+	letter-spacing: 0.04em;
+}
+@media (min-width: 900px) {
+	.lumi-gift {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: 4.5rem;
+		padding-top: 2.5rem;
+	}
+	.lumi-gift-card {
+		margin-top: 2.5rem;
+		min-height: 360px;
+		padding: 2.25rem;
+	}
+}
+/* The preview follows the chosen value without JavaScript. */
+.lumi-gift-card-value span {
+	display: none;
+}
+.lumi-gift:has(input[value="100"]:checked) .lumi-gift-card-value [data-value="100"],
+.lumi-gift:has(input[value="200"]:checked) .lumi-gift-card-value [data-value="200"],
+.lumi-gift:has(input[value="300"]:checked) .lumi-gift-card-value [data-value="300"] {
+	display: inline;
+}
+/* Gift card section under the shop's products. */
+.lumi-gift-teaser {
+	background: var(--wp--preset--color--inverse);
+	color: var(--wp--preset--color--inverse-on);
+	padding: 3rem 1.25rem;
+	margin-top: 4rem;
+}
+.lumi-gift-teaser h2 {
+	color: inherit;
+	margin: 0 0 0.5rem;
+}
+.lumi-gift-teaser p {
+	max-width: 46ch;
+}
+.lumi-gift-teaser .wp-block-button__link {
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--primary);
+	min-height: 48px;
+}
+.lumi-gift-teaser a:focus-visible {
+	outline-color: var(--wp--preset--color--surface);
+}
