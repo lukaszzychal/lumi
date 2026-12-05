@@ -35,6 +35,59 @@ final class AfterVisit
             }
         });
         add_action('woocommerce_cart_calculate_fees', [self::class, 'addSetDiscounts']);
+        add_filter('lumi_followup_sections', [self::class, 'followUpSection'], 10, 2);
+    }
+
+    /**
+     * The booking plugin's thank-you e-mail gets the note for the service the client just had.
+     * @param list<array<string,mixed>> $sections
+     * @param array<string,mixed> $row booking table row
+     * @return list<array<string,mixed>>
+     */
+    public static function followUpSection(array $sections, array $row): array
+    {
+        $slug = (string) get_post_field('post_name', (int) ($row['service_id'] ?? 0));
+        $note = null;
+        foreach (self::notes() as $candidate) {
+            if ($candidate['service'] === $slug) {
+                $note = $candidate;
+            }
+        }
+        if ($note === null) {
+            return $sections;
+        }
+        $items = [];
+        $sum = 0.0;
+        foreach ($note['skus'] as $sku) {
+            $product = wc_get_product(wc_get_product_id_by_sku($sku));
+            if (!$product) {
+                continue;
+            }
+            $parent = $product instanceof \WC_Product_Variation ? (wc_get_product($product->get_parent_id()) ?: $product) : $product;
+            $price = (float) wc_get_price_to_display($product);
+            $sum += $price;
+            $items[] = [$parent->get_name(), wp_strip_all_tags((string) $parent->get_short_description()) . ' ' . self::money($price)];
+        }
+        if ($items === []) {
+            return $sections;
+        }
+        $url = add_query_arg('wizyta', $note['id'], (string) get_permalink(wc_get_page_id('shop')));
+        $sections[] = [
+            'title' => 'Polecamy po tej wizycie',
+            // Signed by the person who did this visit; the note's default author only when the booking has none.
+            'intro' => (get_the_title((int) ($row['staff_id'] ?? 0)) ?: $note['by']) . ' poleca do domu:',
+            'items' => $items,
+            'link' => $note['set'] && count($items) > 1
+                ? [sprintf('Zestaw za %s zamiast %s', self::money(round($sum * (100 - $note['percent']) / 100, 2)), self::money($sum)), $url]
+                : ['Zobacz w sklepie', $url],
+        ];
+        return $sections;
+    }
+
+    /** Plain-text price for e-mails ("69,00 zł"). */
+    private static function money(float $amount): string
+    {
+        return number_format($amount, 2, ',', "\u{00A0}") . "\u{00A0}zł"; // no line break inside an amount
     }
 
     /** @return list<array<string,mixed>> */
