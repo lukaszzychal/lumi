@@ -1,0 +1,443 @@
+{
+ "source": "https://api-pl-points.easypack24.net/v1/points",
+ "fetched": "2026-12-05",
+ "items": [
+  {
+   "name": "WAW171M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Hotel Gromada",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "pl. Powstańców Warszawy 2A",
+    "line2": "00-030 Warszawa"
+   }
+  },
+  {
+   "name": "WAW78H",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "w lokalu użytkowym",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Warecka 11",
+    "line2": "00-034 Warszawa"
+   }
+  },
+  {
+   "name": "WAW287M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "We wnęce budynku Próżna 5",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Próżna 5",
+    "line2": "00-107 Warszawa"
+   }
+  },
+  {
+   "name": "WAW96HP",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Po prawej stronie wejścia do sklepu u Doroty",
+   "opening_hours": "PN-SB 07-22",
+   "address": {
+    "line1": "Świętokrzyska 30",
+    "line2": "00-116 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW708",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "PAKERSI- METRO NOWY ŚWIAT-UNIWERSYTET- U BUCHA",
+   "opening_hours": "PN-SB 10-20",
+   "address": {
+    "line1": "Nowy Świat 0/POZ.-1 L.U1012",
+    "line2": "00-046 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW722",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "PAKERSI- TRADYCYJNA PASMANTERIA",
+   "opening_hours": "PN-PT 11-19 SB 11-15",
+   "address": {
+    "line1": "Widok 22",
+    "line2": "00-023 Warszawa"
+   }
+  },
+  {
+   "name": "WAW110BAPP",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Szczyt budynku Graniczna 4, przy rzeźbie syrenki warszawskiej",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Graniczna 4",
+    "line2": "00-130 Warszawa"
+   }
+  },
+  {
+   "name": "WAW747M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Paczkomat znajduje się przy budynku OPZZ",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Mikołaja Kopernika 36/40",
+    "line2": "00-328 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW137",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "SKLEP Z ZABAWKAMI ",
+   "opening_hours": "PN-PT 10-19 SB 10-14",
+   "address": {
+    "line1": "Adamieckiego 2",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW15",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "ATELIER TOREBEK",
+   "opening_hours": "PN-PT 11-19",
+   "address": {
+    "line1": "Bohaterów Warszawy 11",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "WAW112H",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "w sklepie Carrefour Express",
+   "opening_hours": "PN-SB 07-22",
+   "address": {
+    "line1": "Pużaka 1",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW327",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "SKLEP LEGO",
+   "opening_hours": "PN-PT 10-18",
+   "address": {
+    "line1": "Kolorowa 8",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "WAW641M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy centrum handlowo usługowym  Okrąglak",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Pużaka 1",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "WAW298M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Na parkingu obok budki z ubezpieczeniami",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Tomcia Palucha 9",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "WAW129M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy sklepie Warus",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Sławka 1",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "WAW33B",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy Żabce",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Bohaterów Warszawy 25",
+    "line2": "02-495 Warszawa"
+   }
+  },
+  {
+   "name": "WAW412M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Parking Klubu sportowego",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Obrońców Tobruku 11",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "WAW408M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "przy wejściu na teren Hali od ulicy Pieniążka",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Obrońców Tobruku 40",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW644",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "EPAKA BEMOWO",
+   "opening_hours": "PN-PT 09-18",
+   "address": {
+    "line1": "Obrońców Tobruku 29",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "WAW115H",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "w lokalu użytkowym",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Obrońców Tobruku 29",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "WAW02BAPP",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy parkingu piętrowym",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Widawska 17",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "WAW418M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "na trawniku przed pływalnią od strony ul Wolfkego",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Oławska 3A",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "WAW66M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy administracji osiedla Bemowo IV, obok parkingu",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Wolfkego 14",
+    "line2": "01-494 Warszawa"
+   }
+  },
+  {
+   "name": "WAW116BAPP",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy wiacie śmietnikowej od storny ul. Obrońców Tobruku",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Powązkowska 59",
+    "line2": "01-728 Warszawa"
+   }
+  },
+  {
+   "name": "WAW19BAPP",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy pijalni czekolady E.Wedel",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Zamoyskiego 28/30",
+    "line2": "03-801 Warszawa"
+   }
+  },
+  {
+   "name": "WAW29H",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Lokal od ul. Skaryszewskiej",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Targowa 10",
+    "line2": "03-731 Warszawa"
+   }
+  },
+  {
+   "name": "WAW447M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "przy ulicy na posesji prywatnej",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Grochowska 349 349",
+    "line2": "03-822 Warszawa"
+   }
+  },
+  {
+   "name": "POP-WAW639",
+   "type": [
+    "parcel_locker",
+    "parcel_locker_superpop",
+    "pok",
+    "pop"
+   ],
+   "status": "Operating",
+   "location_description": "MALINOWY BARTNIK",
+   "opening_hours": "PN-PT 10-18 SB 09-15",
+   "address": {
+    "line1": "Mińska 9",
+    "line2": "03-806 Warszawa"
+   }
+  },
+  {
+   "name": "WAW35HP",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "w sklepie Duży Ben",
+   "opening_hours": "PN-SB 09-22",
+   "address": {
+    "line1": "Targowa 23/U1",
+    "line2": "03-728 Warszawa"
+   }
+  },
+  {
+   "name": "WAW414M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "teren zewnętrzny przy budynku",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Grochowska 332",
+    "line2": "03-838 Warszawa"
+   }
+  },
+  {
+   "name": "WAW249M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przy wejściu do Instytut Psychologii PAN",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Wybrzeże Kościuszkowskie 31/33",
+    "line2": "00-379 Warszawa"
+   }
+  },
+  {
+   "name": "WAW166M",
+   "type": [
+    "parcel_locker"
+   ],
+   "status": "Operating",
+   "location_description": "Przed bramą wjazdową od ul. Targowej",
+   "opening_hours": "24/7",
+   "address": {
+    "line1": "Targowa 24",
+    "line2": "03-733 Warszawa"
+   }
+  }
+ ]
+}

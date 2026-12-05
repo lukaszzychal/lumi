@@ -101,3 +101,107 @@ Text Domain: lumi-shop
 .wc-block-mini-cart__drawer[aria-hidden="true"] {
 	visibility: hidden;
 }
+
+/* Parcel locker picker at checkout (lumi-shop). */
+.lumi-parcel {
+	border: 0;
+	border-left: 2px solid var(--wp--preset--color--primary-container);
+	margin: 1rem 0 0;
+	padding: 0 0 0 1rem;
+	min-width: 0;
+}
+.lumi-parcel legend {
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: 1.375rem;
+	padding: 0;
+	margin-bottom: 0.5rem;
+}
+.lumi-parcel label[for="lumi-parcel-q"] {
+	display: block;
+	font-weight: 600;
+	font-size: 0.9375rem;
+	margin-bottom: 0.375rem;
+}
+.lumi-parcel__row {
+	display: flex;
+	gap: 0.5rem;
+}
+.lumi-parcel__row input {
+	flex: 1;
+	min-width: 0;
+	min-height: 48px;
+	padding: 0 0.75rem;
+	font: inherit;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+}
+.lumi-parcel__go {
+	min-height: 48px;
+	padding: 0 1.25rem;
+}
+.lumi-parcel__status,
+.lumi-parcel__note {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--ink-muted);
+	margin: 0.5rem 0;
+}
+.lumi-parcel__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+}
+.lumi-parcel__list li + li {
+	border-top: 1px solid var(--wp--preset--color--line);
+}
+.lumi-parcel__option {
+	display: grid;
+	grid-template-columns: 22px 1fr auto;
+	gap: 0.75rem;
+	align-items: center;
+	min-height: 56px;
+	padding: 0.625rem 0.875rem;
+	cursor: pointer;
+}
+.lumi-parcel__option input {
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	accent-color: var(--wp--preset--color--primary-container);
+}
+.lumi-parcel__option b {
+	display: block;
+}
+.lumi-parcel__option small {
+	display: block;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-parcel__option em {
+	font-style: normal;
+	font-weight: 600;
+	white-space: nowrap;
+	font-size: 0.875rem;
+}
+.lumi-parcel__option:has(:checked) {
+	background: var(--wp--preset--color--surface-low);
+	box-shadow: 3px 0 0 var(--wp--preset--color--primary-container) inset;
+}
+.lumi-parcel__chosen {
+	font-weight: 600;
+	margin: 0.75rem 0 0;
+}
+.lumi-parcel__error {
+	color: #8c1d18;
+	font-weight: 600;
+	margin: 0.5rem 0 0;
+}
+.lumi-free-delivery {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--ink-muted);
+	margin: 0.5rem 0;
+}

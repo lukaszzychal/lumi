@@ -90,7 +90,7 @@ for pair in "shop:sklep:Sklep" "cart:koszyk:Koszyk" "checkout:zamowienie:Zamówi
   fi
 done
 
-# Delivery for slice 1: courier and pickup in the salon (parcel lockers come in slice 2).
+# Delivery: parcel locker, courier and pickup in the salon. Prices come from lumi-shop (DeliveryPrice), not from these settings.
 zone="$(wp eval 'foreach (WC_Shipping_Zones::get_zones() as $z) { if ($z["zone_name"] === "Polska") { echo $z["id"]; } }')"
 if [ -z "${zone}" ]; then
   wp eval '
@@ -101,6 +101,21 @@ if [ -z "${zone}" ]; then
     update_option("woocommerce_local_pickup_{$pickup}_settings", ["title" => "Odbiór w salonie", "cost" => "0", "tax_status" => "none"]);
   '
 fi
+# Parcel locker first in the list (added to zones created before slice 2 as well).
+wp eval '
+  foreach (WC_Shipping_Zones::get_zones() as $data) {
+    if ($data["zone_name"] !== "Polska") { continue; }
+    $zone = new WC_Shipping_Zone($data["id"]);
+    $ids = array_map(static fn ($m) => $m->id, $zone->get_shipping_methods());
+    if (!in_array("lumi_parcel_locker", $ids, true)) { $zone->add_shipping_method("lumi_parcel_locker"); }
+    global $wpdb;
+    foreach ($zone->get_shipping_methods() as $instance => $method) {
+      $order = ["lumi_parcel_locker" => 1, "flat_rate" => 2, "local_pickup" => 3][$method->id] ?? 9;
+      $wpdb->update("{$wpdb->prefix}woocommerce_shipping_zone_methods", ["method_order" => $order], ["instance_id" => $instance]);
+    }
+    WC_Cache_Helper::get_transient_version("shipping", true);
+  }
+'
 
 # Stripe: test mode and the payment methods shown at checkout. Keys are never stored here (lumi-shop reads them from .env).
 wp eval '
