@@ -126,7 +126,6 @@ final class Cli
         $product->set_tax_status('none');
         $product->set_manage_stock(false);
         $product->set_stock_status('instock');
-        $product->update_meta_data('_lumi_after', array_map('strval', (array) $item['after']));
         $product->update_meta_data('_lumi_pack', ['shape' => (string) $item['shape'], 'tone' => (string) $item['tone']]);
     }
 

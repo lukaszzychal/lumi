@@ -20,6 +20,7 @@ const LUMI_SHOP_FILE = __FILE__;
 \Lumi\Shop\Wp\Payments::register();
 \Lumi\Shop\Wp\Delivery::register();
 \Lumi\Shop\Wp\ParcelPoints::register();
+\Lumi\Shop\Wp\AfterVisit::register();
 \Lumi\Shop\Wp\Security::register();
 \Lumi\Shop\Wp\Storefront::register();
 if (defined('WP_CLI') && WP_CLI) {

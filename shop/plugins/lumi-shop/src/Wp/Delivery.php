@@ -38,14 +38,15 @@ final class Delivery
         add_action('woocommerce_email_after_order_table', static fn ($order, $sentToAdmin, $plain) => self::printPoint($order, false, (bool) $plain), 10, 3);
     }
 
-    /** Goods value after discounts, in grosze; delivery itself is not counted. @param array<string,mixed> $package */
+    /** Goods value after coupons and set discounts, in grosze; delivery itself is not counted. @param array<string,mixed> $package */
     public static function goodsTotal(array $package): int
     {
         $total = 0.0;
-        foreach ((array) ($package['contents'] ?? []) as $line) {
+        $contents = (array) ($package['contents'] ?? []);
+        foreach ($contents as $line) {
             $total += (float) ($line['line_total'] ?? 0) + (float) ($line['line_tax'] ?? 0);
         }
-        return (int) round($total * 100);
+        return max(0, (int) round($total * 100) - AfterVisit::discountFor($contents));
     }
 
     /**

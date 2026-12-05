@@ -121,7 +121,8 @@
 		const totals = useSelect((select) => select('wc/store/cart').getCartTotals());
 		if (!totals || !config.freeFrom) return null;
 		const unit = Math.pow(10, totals.currency_minor_unit || 2);
-		const goods = (Number(totals.total_items) + Number(totals.total_items_tax || 0) - Number(totals.total_discount) - Number(totals.total_discount_tax || 0)) / unit * 100;
+		// Set discounts are negative fees, so they lower the goods value like coupons do.
+		const goods = (Number(totals.total_items) + Number(totals.total_items_tax || 0) - Number(totals.total_discount) - Number(totals.total_discount_tax || 0) + Math.min(0, Number(totals.total_fees || 0))) / unit * 100;
 		const missing = Math.max(0, config.freeFrom - Math.round(goods));
 		const text = missing > 0
 			? `Brakuje ${(missing / 100).toFixed(2).replace('.', ',')} zł do darmowej dostawy kurierem i do paczkomatu.`
