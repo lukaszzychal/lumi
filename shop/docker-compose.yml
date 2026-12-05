@@ -20,6 +20,7 @@ x-wp-volumes: &wp-volumes
   - ./plugins/lumi-shop:/var/www/html/wp-content/plugins/lumi-shop
   - ./theme/lumi-shop:/var/www/html/wp-content/themes/lumi-shop
   - ../bookings/docker/mu-plugins/lumi-dev-mail.php:/var/www/html/wp-content/mu-plugins/lumi-dev-mail.php:ro
+  - ../bookings/docker/mu-plugins/lumi-demo-access.php:/var/www/html/wp-content/mu-plugins/lumi-demo-access.php:ro
   - ../bookings/docker/php/security.ini:/usr/local/etc/php/conf.d/zz-security.ini:ro
   - ../bookings/docker/apache/security.conf:/etc/apache2/conf-enabled/zz-security.conf:ro
 
