@@ -26,9 +26,9 @@ const browser = await chromium.launch({ channel: 'chrome' });
   await page.getByRole('button', { name: 'Pokaż kartkę' }).click();
   await page.waitForLoadState('load');
   check(new URL(page.url()).searchParams.get('wizyta') === 'odbudowa', 'visit chosen through the address (no JS)');
-  const rows = await text(page, '.lumi-note-row h3');
+  const rows = await text(page, '.lumi-note-sheet:not([hidden]) .lumi-note-row h3');
   check(rows === 'Maska z keratyną i lipidami | Olejek na końcówki', `note lists: ${rows}`);
-  check(/Poleca Jakub/.test(await text(page, '.lumi-note-sign')), 'signed by Jakub');
+  check(/Poleca Jakub/.test(await text(page, '.lumi-note-sheet:not([hidden]) .lumi-note-sign')), 'signed by Jakub');
   await page.getByRole('button', { name: 'Dodaj zestaw' }).click();
   await page.waitForLoadState('load');
   check(new URL(page.url()).pathname === '/koszyk/', `set added, now on ${new URL(page.url()).pathname}`);
@@ -59,7 +59,7 @@ await page.screenshot({ path: `${out}/sets-cart.png`, fullPage: true });
 
 // 3. Add the "after reconstruction" set: one oil is shared, so only the more valuable set applies.
 await page.goto(`${base}/sklep/?wizyta=odbudowa`);
-const form = page.locator('.lumi-note-total');
+const form = page.locator('.lumi-note-sheet:not([hidden]) .lumi-note-total');
 await form.getByRole('button', { name: 'Dodaj zestaw' }).click();
 await page.waitForURL(/koszyk/);
 await page.waitForTimeout(3000);

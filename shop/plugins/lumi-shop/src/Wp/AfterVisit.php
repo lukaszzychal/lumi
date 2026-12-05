@@ -28,6 +28,12 @@ final class AfterVisit
             ]);
         });
         add_action('template_redirect', [self::class, 'handleAddSet']);
+        add_action('wp_enqueue_scripts', static function (): void {
+            if (function_exists('is_shop') && is_shop()) {
+                $file = dirname(__DIR__, 2) . '/assets/js/after-visit.js';
+                wp_enqueue_script('lumi-after-visit', plugins_url('assets/js/after-visit.js', LUMI_SHOP_FILE), [], (string) (is_file($file) ? md5_file($file) : '1'), ['in_footer' => true, 'strategy' => 'defer']);
+            }
+        });
         add_action('woocommerce_cart_calculate_fees', [self::class, 'addSetDiscounts']);
     }
 

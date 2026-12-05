@@ -143,12 +143,10 @@ final class Delivery
         ]) . ';', 'before');
     }
 
-    /** Same access rule as WooCommerce's confirmation page: the order id from the URL must come with its order key. */
     public static function appendToConfirmation(string $html): string
     {
-        $order = wc_get_order(absint(get_query_var('order-received')));
-        $key = isset($_GET['key']) ? wc_clean(wp_unslash((string) $_GET['key'])) : '';
-        if (!$order instanceof \WC_Order || $key === '' || !hash_equals($order->get_order_key(), $key)) {
+        $order = OrderConfirmation::order();
+        if ($order === null) {
             return $html;
         }
         ob_start();

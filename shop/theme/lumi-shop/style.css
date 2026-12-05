@@ -245,17 +245,22 @@ Text Domain: lumi-shop
 	gap: 0.25rem 0.75rem;
 	margin-bottom: 1rem;
 }
+/* "Jestem po" above, the visit below at full width: long names never move the select. */
+.lumi-note-ask {
+	display: block;
+}
 .lumi-note-ask h2 {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 0 0.3em;
+	display: block;
 	margin: 0;
 	font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.75rem);
 	line-height: 1.1;
 }
 .lumi-note-ask label {
+	display: block;
 	font: inherit;
+}
+.lumi-note-show {
+	margin-top: 0.75rem;
 }
 .lumi-note-ask select {
 	appearance: none;
@@ -267,8 +272,7 @@ Text Domain: lumi-shop
 	border-radius: 0;
 	min-height: 44px;
 	padding: 0 26px 2px 0;
-	max-width: 100%;
-	field-sizing: content;
+	width: 100%;
 	cursor: pointer;
 }
 .lumi-note-show {
@@ -280,6 +284,13 @@ Text Domain: lumi-shop
 	font: 600 0.875rem/1 var(--wp--preset--font-family--sans);
 	color: var(--wp--preset--color--ink);
 	cursor: pointer;
+}
+/* With JavaScript the sheet switches on choice; the button is only for browsers without it. */
+.lumi-note-wrap.is-enhanced .lumi-note-show {
+	display: none;
+}
+.lumi-note-sheet[hidden] {
+	display: none;
 }
 .lumi-note-rows {
 	list-style: none;
@@ -418,6 +429,11 @@ Text Domain: lumi-shop
 	}
 	.lumi-note-others li:last-child a {
 		border-bottom: 1px solid var(--wp--preset--color--line);
+	}
+	.lumi-note-others a[aria-current] {
+		color: var(--wp--preset--color--primary);
+		box-shadow: inset 3px 0 0 var(--wp--preset--color--primary-container);
+		padding-left: 0.875rem;
 	}
 	.lumi-note-others a:hover span {
 		color: var(--wp--preset--color--primary);
