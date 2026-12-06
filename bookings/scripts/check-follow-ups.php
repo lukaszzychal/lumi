@@ -1,6 +1,6 @@
 <?php
 // Integration check of thank-you e-mails on a real database (make follow-ups): due, too early, too late, cancelled,
-// failed sending, overlapping runs, and blocks added by other plugins through `lumi_followup_sections`.
+// failed sending, overlapping runs, and blocks added by other plugins through `lumi_mail_sections`.
 use Lumi\Booking\Wp\{BookingStore, FollowUpJob, Schema, Catalog};
 
 global $wpdb;
@@ -21,10 +21,10 @@ add_filter('pre_wp_mail', static function ($null, array $atts) use (&$mails, &$f
     $mails[] = $atts;
     return true;
 }, 10, 2);
-add_filter('lumi_followup_sections', static fn (array $sections): array => [...$sections,
+add_filter('lumi_mail_sections', static fn (array $sections, string $kind): array => $kind !== 'follow_up' ? $sections : [...$sections,
     ['title' => 'Sekcja testowa', 'intro' => '', 'items' => [['Produkt <b>', 'opis']], 'link' => ['Zobacz', 'https://lumi.test/x']],
     ['title' => 'Zły link', 'intro' => '', 'items' => [], 'link' => ['Klik', 'javascript:alert(1)']],
-]);
+], 10, 2);
 $make = static function (string $who, int $endedHoursAgo, string $status = 'confirmed') use ($store, $service, $now, $wpdb, $table): int {
     $end = $now->modify("-{$endedHoursAgo} hours");
     $id = $store->insert(['staff_id' => 999999, 'service_id' => $service, 'start' => $end->modify('-1 hour'), 'end' => $end,

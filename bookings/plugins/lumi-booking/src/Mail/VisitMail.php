@@ -14,7 +14,8 @@ final class VisitMail
     private const MONTHS = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
     private const FOOTER = 'To wiadomość demonstracyjna. Studio Lumi to wymyślony salon.';
 
-    public static function confirmation(VisitMailData $d): Message
+    /** @param list<MailSection> $sections extra blocks from other plugins */
+    public static function confirmation(VisitMailData $d, array $sections = []): Message
     {
         return self::compose(
             $d,
@@ -24,6 +25,7 @@ final class VisitMail
             [['Dodaj do kalendarza Google', $d->googleCalendarUrl], ['Inny kalendarz (plik .ics)', $d->calendarFileUrl]],
             ['Odwołaj wizytę', $d->cancelUrl],
             self::cancellationNote(),
+            $sections,
         );
     }
 

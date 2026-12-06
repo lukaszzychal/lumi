@@ -114,6 +114,12 @@ $arc = static function (int $pos): string {
 				<input type="email" name="email" aria-labelledby="lumi-l-email" aria-describedby="lumi-hint-email lumi-e-email" autocomplete="email" required data-wp-on--input="actions.setField" data-wp-bind--aria-invalid="state.invalidEmail">
 				<span class="lumi-err" id="lumi-e-email" role="alert" data-wp-text="state.fieldErrors.email"></span>
 			</label>
+			<?php foreach (\Lumi\Booking\Wp\Extras::fields() as $lumi_extra) : $n = esc_attr($lumi_extra['name']); ?>
+			<label data-wp-context='<?php echo esc_attr(wp_json_encode(['extra' => $lumi_extra['name']])); ?>'><span id="lumi-l-x-<?php echo $n; ?>" aria-hidden="true"><?php echo esc_html($lumi_extra['label']); ?></span><?php if ($lumi_extra['hint'] !== '') : ?> <span class="lumi-hint" id="lumi-hint-x-<?php echo $n; ?>" aria-hidden="true"><?php echo esc_html($lumi_extra['hint']); ?></span><?php endif; ?>
+				<input type="text" name="<?php echo $n; ?>" maxlength="<?php echo (int) $lumi_extra['maxlength']; ?>" autocomplete="off" aria-labelledby="lumi-l-x-<?php echo $n; ?>" aria-describedby="<?php echo $lumi_extra['hint'] !== '' ? 'lumi-hint-x-' . $n . ' ' : ''; ?>lumi-e-<?php echo $n; ?>" data-wp-on--input="actions.setExtra" data-wp-bind--aria-invalid="state.extraInvalid">
+				<span class="lumi-err" id="lumi-e-<?php echo $n; ?>" role="alert" data-wp-text="state.extraError"></span>
+			</label>
+			<?php endforeach; ?>
 			<label><span id="lumi-l-notes" aria-hidden="true">Uwagi</span> <span class="lumi-hint" id="lumi-hint-notes" aria-hidden="true">(opcjonalnie)</span>
 				<textarea name="notes" aria-labelledby="lumi-l-notes" aria-describedby="lumi-hint-notes" rows="3" maxlength="500" data-wp-on--input="actions.setField"></textarea>
 			</label>
@@ -136,6 +142,9 @@ $arc = static function (int $pos): string {
 		<p class="lumi-note lumi-note--ok" role="status"><strong>Wizyta umówiona.</strong> Potwierdzenie z linkiem do odwołania wysłaliśmy na podany adres e-mail (w demie zatrzymuje się w skrzynce testowej i nie wychodzi na zewnątrz).</p>
 		<p class="lumi-big" data-wp-text="state.summaryTerm"></p>
 		<p data-wp-text="state.confirmLine"></p>
+		<ul class="lumi-notes" data-wp-bind--hidden="!state.hasNotes" hidden>
+			<template data-wp-each="state.notes"><li data-wp-text="context.item"></li></template>
+		</ul>
 		<dl class="lumi-kv">
 			<div><dt>Gdzie</dt><dd>ul. Przykładowa 12, Warszawa</dd></div>
 			<div><dt>Odwołanie</dt><dd>do 12 godzin przed wizytą, z linku w mailu</dd></div>

@@ -112,6 +112,12 @@ final class Rest
         if (!$service || !$staff) {
             return new \WP_Error('lumi_not_found', 'Nie ma takiej usługi lub osoby.', ['status' => 404]);
         }
+        // Fields added by other plugins (e.g. a gift card code) are checked before any slot is taken.
+        $extras = Extras::values($params);
+        $extraErrors = $extras === [] ? [] : Extras::errors($extras, ['id' => $service->id, 'name' => $service->name, 'price' => (string) get_post_meta($service->id, Catalog::META_PRICE, true)]);
+        if ($extraErrors !== []) {
+            return new \WP_Error('lumi_invalid', 'Popraw zaznaczone pola.', ['status' => 422, 'errors' => $extraErrors]);
+        }
         $slots = new WpdbSlotRepository();
         $domain = new BookingService(new AvailabilityCalculator(new SystemClock(), self::MIN_NOTICE_MINUTES), $slots);
 
@@ -146,6 +152,14 @@ final class Rest
         }
 
         $row = $store->findByToken($saved['token']) ?? [];
+        $notes = Extras::apply($extras, $row);
+        if ($notes instanceof \WP_Error) {
+            // The extra could not be applied (e.g. the card was spent a moment ago): no booking without it.
+            $slots->releaseByBooking($saved['id']);
+            $store->delete($saved['id']);
+            $data = (array) $notes->get_error_data();
+            return new \WP_Error('lumi_invalid', $notes->get_error_message(), ['status' => 409, 'errors' => (array) ($data['errors'] ?? [])]);
+        }
         (new Mailer())->confirmation($row);
 
         $calendar = new CalendarLinks(VisitContext::calendarEvent($row));
@@ -158,6 +172,7 @@ final class Rest
             'calendar_links' => ['google' => $calendar->google(), 'outlook' => $calendar->outlook(), 'office365' => $calendar->office365()],
             'calendar_url' => VisitContext::calendarUrl($saved['token']),
             'cancel_url' => VisitContext::cancelUrl($saved['token']),
+            'notes' => $notes,
         ], 201);
     }
 
@@ -255,6 +270,7 @@ final class Rest
         }
         (new WpdbSlotRepository())->releaseByBooking((int) $row['id']);
         $store->markCancelled((int) $row['id']);
+        do_action('lumi_booking_cancelled', $row);
         return new \WP_REST_Response(['status' => BookingStore::CANCELLED]);
     }
 

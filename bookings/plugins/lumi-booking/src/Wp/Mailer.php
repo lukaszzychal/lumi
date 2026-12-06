@@ -14,7 +14,13 @@ final class Mailer
     /** @param array<string,mixed> $row booking table row */
     public function confirmation(array $row): bool
     {
-        return self::send((string) $row['customer_email'], VisitMail::confirmation(VisitContext::mailData($row)));
+        return self::send((string) $row['customer_email'], self::confirmationMessage($row));
+    }
+
+    /** @param array<string,mixed> $row */
+    public static function confirmationMessage(array $row): Message
+    {
+        return VisitMail::confirmation(VisitContext::mailData($row), self::sections('confirmation', $row));
     }
 
     /** @param array<string,mixed> $row booking table row */
@@ -23,11 +29,7 @@ final class Mailer
         return self::send((string) $row['customer_email'], VisitMail::reminder(VisitContext::mailData($row)));
     }
 
-    /**
-     * Thank-you after the visit. Other plugins on the site may add blocks through the `lumi_followup_sections` filter:
-     * a list of ['title' => string, 'intro' => string, 'items' => [[name, detail], ...], 'link' => [label, url] | null].
-     * @param array<string,mixed> $row booking table row
-     */
+    /** Thank-you after the visit (other plugins may add blocks, see sections()). @param array<string,mixed> $row booking table row */
     public function thankYou(array $row): bool
     {
         return self::send((string) $row['customer_email'], self::thankYouMessage($row));
@@ -36,8 +38,19 @@ final class Mailer
     /** The thank-you message itself (also shown in the booking's message preview). @param array<string,mixed> $row */
     public static function thankYouMessage(array $row): Message
     {
+        return VisitMail::thankYou(VisitContext::mailData($row), self::sections('follow_up', $row));
+    }
+
+    /**
+     * Blocks other plugins add to a visit e-mail through `lumi_mail_sections` ($sections, $kind, $row), where $kind is
+     * "confirmation" or "follow_up" and each block is ['title', 'intro', 'items' => [[name, detail]], 'link' => [label, url] | null].
+     * @param array<string,mixed> $row
+     * @return list<MailSection>
+     */
+    private static function sections(string $kind, array $row): array
+    {
         $sections = [];
-        foreach ((array) apply_filters('lumi_followup_sections', [], $row) as $raw) {
+        foreach ((array) apply_filters('lumi_mail_sections', [], $kind, $row) as $raw) {
             try {
                 $sections[] = new MailSection(
                     (string) ($raw['title'] ?? ''),
@@ -46,10 +59,10 @@ final class Mailer
                     isset($raw['link'][0], $raw['link'][1]) ? [(string) $raw['link'][0], (string) $raw['link'][1]] : null,
                 );
             } catch (\InvalidArgumentException $e) {
-                error_log('lumi-booking: follow-up section skipped: ' . $e->getMessage());
+                error_log('lumi-booking: mail section skipped: ' . $e->getMessage());
             }
         }
-        return VisitMail::thankYou(VisitContext::mailData($row), $sections);
+        return $sections;
     }
 
     /** @param array<string,mixed> $row booking table row */
