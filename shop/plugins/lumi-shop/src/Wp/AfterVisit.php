@@ -35,7 +35,7 @@ final class AfterVisit
             }
         });
         add_action('woocommerce_cart_calculate_fees', [self::class, 'addSetDiscounts']);
-        add_filter('lumi_followup_sections', [self::class, 'followUpSection'], 10, 2);
+        add_filter('lumi_mail_sections', static fn (array $sections, string $kind, array $row): array => $kind === 'follow_up' ? self::followUpSection($sections, $row) : $sections, 10, 3);
     }
 
     /**
