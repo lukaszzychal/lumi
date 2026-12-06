@@ -7,8 +7,27 @@ namespace Lumi\Shop\Wp;
 /** Shop behaviour that is not a setting: guest checkout only (customer accounts come in a later stage) and demo notices. */
 final class Storefront
 {
+    private const DESCRIPTIONS = [
+        'sklep' => 'Kosmetyki polecane przy fotelu w Studio Lumi (fikcyjny salon, sklep demonstracyjny): zestawy po wizycie, paczkomaty, płatności testowe.',
+        'karta-podarunkowa' => 'Karta podarunkowa na usługi Studio Lumi (fikcyjny salon, wersja demonstracyjna): kod mailem, do wykorzystania przy rezerwacji.',
+        'odstapienie' => 'Odstąp od umowy online w sklepie demonstracyjnym Studio Lumi: numer zamówienia, e-mail i potwierdzenie z datą.',
+        'regulamin' => 'Przykładowy regulamin sklepu demonstracyjnego Studio Lumi (fikcyjny salon).',
+        'dostawa-i-zwroty' => 'Dostawa i zwroty w sklepie demonstracyjnym Studio Lumi: paczkomat, kurier, odbiór w salonie, 14 dni na zwrot.',
+    ];
+
     public static function register(): void
     {
+        add_filter('lumi_meta_description', static function (string $text, string $slug): string {
+            if (function_exists('is_product') && is_product()) {
+                $product = wc_get_product(get_queried_object_id());
+                $short = $product ? trim(wp_strip_all_tags($product->get_short_description() ?: $product->get_description())) : '';
+                return $short !== '' ? wp_html_excerpt($product->get_name() . ': ' . $short, 155, '…') : $text;
+            }
+            if (function_exists('is_shop') && is_shop()) {
+                return self::DESCRIPTIONS['sklep'];
+            }
+            return self::DESCRIPTIONS[$slug] ?? $text;
+        }, 10, 2);
         add_filter('woocommerce_checkout_registration_enabled', '__return_false');
         add_filter('woocommerce_checkout_registration_required', '__return_false');
         // No marketing or tracking scripts from WooCommerce in the demo.

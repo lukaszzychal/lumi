@@ -31,13 +31,20 @@ lint:
 test:
 	cd plugins/lumi-shop && composer test
 
+# Secrets: the whole git history, plus files not committed yet that git would accept (the ignored .env holds the
+# local test keys on purpose and is skipped). Then known vulnerabilities in the plugin's dependencies.
 audit:
-	@if command -v gitleaks >/dev/null; then gitleaks detect --no-banner --no-git --redact --source .; else echo "skip: gitleaks not installed"; fi
+	@if command -v gitleaks >/dev/null; then \
+		gitleaks detect --no-banner --redact --source .. && \
+		tmp=$$(mktemp -d) && git ls-files -co --exclude-standard -z | xargs -0 -I{} rsync -R {} "$$tmp/" && \
+		gitleaks detect --no-banner --redact --no-git --source "$$tmp"; status=$$?; rm -rf "$$tmp"; exit $$status; \
+	else echo "skip: gitleaks not installed"; fi
 	@cd plugins/lumi-shop && composer audit
 
-# Forwards Stripe test events to the local shop. Needs `stripe login`; prints the webhook secret for .env.
+# Forwards Stripe test events to the local shop with the shop's test key from .env (passed in the environment, not
+# as an argument). The webhook secret for .env comes from scripts/stripe-webhook-secret.sh.
 stripe-listen:
-	stripe listen --forward-to "localhost:$${WP_PORT:-8081}/?wc-api=wc_stripe"
+	./scripts/stripe-listen.sh
 
 # Files for the demo server (docs/DEPLOY.md): production build of the shop plugin, plus the bookings plugin, theme and
 # server configuration of the bookings demo, which the server has no ../bookings for.

@@ -30,5 +30,7 @@ add_action('wp_head', static function (): void {
 	}
 	$text = $descriptions[$slug]
 		?? 'Studio Lumi: fikcyjny salon fryzjerski, projekt demonstracyjny systemu rezerwacji wizyt na WordPressie.';
+	// Child themes and plugins (the shop) describe their own pages.
+	$text = (string) apply_filters('lumi_meta_description', $text, $slug);
 	echo '<meta name="description" content="' . esc_attr($text) . '">' . "\n";
 }, 1);
