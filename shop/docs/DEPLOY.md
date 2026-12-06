@@ -16,7 +16,7 @@ Stan: **przygotowane, niewdrożone** (próba generalna lokalnie 2026-12-06). Ser
 | Reset | `server/demo-reset.sh` co noc o 3:00, złoty stan w `/srv/demo-golden/lumi-sklep`; po resecie wizyty demo na bieżący tydzień i świeża historia ceny promocji |
 
 ## Kroki
-1. Lokalnie: `make lint test`, testy e2e z `tests/e2e/` (lista w README), `make audit`, potem `make release`.
+1. Lokalnie: `make lint test`, testy e2e z `tests/e2e/` (lista w `docs/audit/AUDIT-2026-12-06.md`), `make audit`, potem `make release`.
 2. DNS (Cloudflare): rekord A `lumi-sklep` na adres serwera demo, tylko DNS, bez proxy.
 3. Na serwerze: katalogi `/srv/apps/lumi-sklep` i `/srv/demo-golden/lumi-sklep` (właściciel `deploy`). Sprawdzić wolny port `8026` na `127.0.0.1` i wolne miejsce na dysku (drugi WordPress z bazą, ok. 1 GB).
 4. Skopiować `docker-compose*.yml`, `scripts/`, `server/`, `theme/`, `build/` i pusty katalog `plugins/lumi-shop/`.
@@ -25,7 +25,7 @@ Stan: **przygotowane, niewdrożone** (próba generalna lokalnie 2026-12-06). Ser
 7. Plik Caddy do `/srv/proxy/sites/`, sprawdzenie konfiguracji, przeładowanie Caddy.
 8. Wpis w `/etc/demo-reset/projects.conf` (wzór z A2), próbny reset.
 9. Weryfikacja na żywo: 200 i certyfikat; `noindex` i nagłówek `X-Robots-Tag`; nagłówki bezpieczeństwa (CSP pozwala tylko na Stripe w koszyku i zamówieniu); płatność kartą 4242 i BLIKIEM 123456 kończy się stroną potwierdzenia i mailem w Mailpit; webhook w Stripe ma odpowiedzi 200; paczkomat; karta podarunkowa i jej użycie przy rezerwacji; odstąpienie online; konto demo; Lighthouse i axe na telefonie.
-10. Po wdrożeniu: adres w monitoringu; hub `lumi.lukaszzychal.dev` (etap 03 „Gotowe”, tekst niżej); karta na stronie autora; zrzuty do galerii portfolio.
+10. Po wdrożeniu: adres w monitoringu; README repo (wiersz A3: link `lumi-sklep` zamiast „not deployed yet”, krok „Try it” ze sklepem); hub `lumi.lukaszzychal.dev` (etap 03 „Gotowe”, tekst niżej); karta na stronie autora; zrzuty do galerii portfolio.
 
 ### Tekst etapu 03 w hubie (do wstawienia po wdrożeniu)
 - PL: „Kosmetyki polecane przy fotelu, z kartą od fryzjerki, zestawami, paczkomatami i kartą podarunkową na usługi. Płatność kartą lub BLIKIEM tylko w trybie testowym (karta 4242 4242 4242 4242, BLIK 123456). Własna wtyczka do WooCommerce. Dane wracają do początku codziennie o 3:00.” Link: „Zobacz sklep”.

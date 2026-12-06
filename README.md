@@ -8,7 +8,8 @@ A fictional Warsaw hair salon built in stages, from a static site to a system fo
 |---|---|---|---|
 | A1 | **Brochure site** in Polish and English: prices, gallery, click-to-load map with route planning | [lumi-wizytowka](https://lumi-wizytowka.lukaszzychal.dev/) | Astro, TypeScript, Tailwind CSS, Cloudflare Pages |
 | A2 | **Online bookings**: service, person, free slot, confirmation and reminder e-mails, calendar file, cancellation by link, salon panel, blog | [lumi-rezerwacje](https://lumi-rezerwacje.lukaszzychal.dev/) | WordPress block theme, own plugin (PHP 8.4), Interactivity API, Vue 3 + TypeScript panel, MariaDB, Docker |
-| A3–A5 | Shop, customer app, SaaS for salon chains | planned | |
+| A3 | **Cosmetics shop**: the stylist's after-visit note as product sets, parcel lockers, card and BLIK payments in test mode, gift card for services usable when booking, discount code, online withdrawal | not deployed yet | WooCommerce, own plugin (PHP 8.4), Stripe (test mode), Interactivity API, Docker |
+| A4–A5 | Customer app, SaaS for salon chains | planned | |
 
 ## Try it in two minutes
 
@@ -26,6 +27,15 @@ A fictional Warsaw hair salon built in stages, from a static site to a system fo
 - **Speed.** Lighthouse mobile on the live site (2026-11-29): performance, accessibility and best practices 100 on the home, booking and blog pages. SEO is lower only because indexing is off.
 - **Operations.** Nightly reset to a golden state, hourly uptime check, and a runbook with rollback ([bookings/docs/DEPLOY.md](bookings/docs/DEPLOY.md)).
 
+## Engineering highlights (A3)
+
+- **Same salon, one more plugin.** The shop is a separate install that reuses the A2 booking plugin and theme and adds WooCommerce with its own plugin (`shop/plugins/lumi-shop`); A2 only gained generic hooks (extra booking fields, mail sections, cancellation event).
+- **Gift card ledger.** Codes are stored only as HMAC hashes; balance changes are append-only lines (issue, hold for a visit, release, settle) written in a transaction with a row lock, so six parallel 80 zł charges on a 200 zł card take exactly 200 zł.
+- **Prices by the rules.** The lowest price of the 30 days before a reduction (a deeper cut keeps the first reference) and the price per 100 ml, both as tested domain code.
+- **Withdrawal online.** Two steps: the same answer whether or not an order exists, a signed 24-hour link sent only to the order's e-mail, refunds that share order discounts to the grosz, and a dated proof by e-mail.
+- **Payments in test mode only.** The gateway is switched off for any non-test key; Stripe scripts load only in the cart and checkout, and the parcel locker list comes through the shop's server.
+- **Checks.** 124 unit tests, browser tests for every flow, axe on 12 pages at 320, 390 and 1440 px without violations ([shop/docs/audit](shop/docs/audit/AUDIT-2026-12-06.md)).
+
 ```mermaid
 flowchart LR
   C[Customer browser] -->|REST + nonce| P[Booking plugin: WordPress adapter]
@@ -42,6 +52,7 @@ flowchart LR
 |---|---|
 | `site/` | A1 site (Astro, PL + EN) |
 | `bookings/` | A2: `plugins/lumi-booking` (domain, WordPress adapter, blocks, Vue panel), `theme/lumi`, `server/` (demo server), `tests/` (accessibility, mobile, screenshots) |
+| `shop/` | A3: `plugins/lumi-shop` (domain, WooCommerce adapter), `theme/lumi-shop` (child of the A2 theme), `server/` (demo server), `tests/e2e` (browser tests) |
 | `hub/` | Page linking the stages (PL + EN) |
 | `*/docs/` | Briefs, decisions (ADR), audits and screenshots, in Polish |
 
@@ -51,6 +62,9 @@ flowchart LR
 cd bookings && (cd plugins/lumi-booking && composer install) && make panel-install panel-build
 make up && make wp-install          # http://localhost:8080, e-mails: http://localhost:8025
 make test panel-test e2e race reminders
+cd ../shop && cp .env.example .env  # add Stripe TEST keys for payments
+(cd plugins/lumi-shop && composer install) && make up && make wp-install   # http://localhost:8081, e-mails: :8026
+make test audit
 cd ../site && npm ci && npm run dev
 cd ../hub && npm ci && make test
 ```
