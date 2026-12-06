@@ -15,6 +15,8 @@ final class Storefront
         add_filter('woocommerce_allow_tracking', '__return_false');
         // No customer accounts in this stage (they come with the client app): WooCommerce would hook an account icon into the header.
         add_filter('hooked_block_types', static fn (array $types): array => array_values(array_diff($types, ['woocommerce/customer-account'])), 20);
+        // The salon's dashboard does not need WordPress news, which also calls wordpress.org with the visitor's address.
+        add_action('wp_dashboard_setup', static fn () => remove_meta_box('dashboard_primary', 'dashboard', 'side'));
         // Stripe's script is needed only where a payment can happen; elsewhere it is an extra third-party request.
         // WooCommerce 11.3 marks the variation selector as role="list" without list items (axe: aria-required-children).
         add_filter('render_block_woocommerce/add-to-cart-with-options-variation-selector', static fn (string $html): string => preg_replace('/\srole="list"/', '', $html, 1) ?? $html);

@@ -1,4 +1,4 @@
-.PHONY: up down wp-install wp logs reset lint test audit stripe-listen
+.PHONY: up down recover wp-install wp logs reset lint test audit stripe-listen
 
 # Local environment (Docker): WordPress + WooCommerce + MariaDB + Mailpit. First run: cp .env.example .env && make up && make wp-install
 up:
@@ -6,6 +6,10 @@ up:
 
 down:
 	docker compose down
+
+# After pausing Docker Desktop containers can stay "paused" although Docker runs again: restart them (data stays in volumes).
+recover:
+	docker compose restart
 
 wp-install:
 	./scripts/wp-install.sh

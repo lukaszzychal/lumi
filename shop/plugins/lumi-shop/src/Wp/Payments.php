@@ -15,10 +15,11 @@ final class Payments
     private const OPTION = 'woocommerce_stripe_settings';
 
     /**
-     * Stripe methods offered at checkout. The gateway mirrors whatever the shared test account has switched on
-     * (it also showed Klarna); Przelewy24 is not available on the account yet, so it stays out until it is.
+     * Stripe methods offered at checkout: card and BLIK (gateway ids, and the same methods as Stripe names them).
+     * Przelewy24 is not available on the test account yet, so it stays out until it is.
      */
     private const METHODS = ['stripe', 'stripe_blik'];
+    private const STRIPE_METHODS = ['card', 'blik'];
 
     public static function register(): void
     {
@@ -47,6 +48,11 @@ final class Payments
             'publishable_key' => '',
             'secret_key' => '',
             'webhook_secret' => '',
+            // The shop's own list of methods, not the shared account's configuration: that one (used by other demos)
+            // switches on Apple Pay, Bancontact, EPS and Klarna, which this PLN-only demo does not offer.
+            'pmc_enabled' => 'no',
+            'upe_checkout_experience_accepted_payments' => self::STRIPE_METHODS,
+            'express_checkout' => 'no',
         ]);
     }
 

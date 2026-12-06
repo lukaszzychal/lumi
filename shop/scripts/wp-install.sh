@@ -125,7 +125,8 @@ wp eval '
   $s["testmode"] = "yes";
   $s["title"] = "Karta";
   $s["upe_checkout_experience_enabled"] = "yes";
-  $s["upe_checkout_experience_accepted_payments"] = ["card", "blik", "p24"];
+  $s["upe_checkout_experience_accepted_payments"] = ["card", "blik"]; // lumi-shop enforces the same at runtime (Payments)
+  $s["pmc_enabled"] = "no";
   // No express buttons (Apple/Google Pay) on product and cart pages: they load Stripe and React on every product.
   $s["express_checkout"] = "no";
   $s["express_checkout_button_locations"] = [];
@@ -133,6 +134,9 @@ wp eval '
 '
 
 wp lumi-shop seed
+# Local http only: the gateway warns about the missing SSL certificate on every admin page. On a server with HTTPS
+# the warning never shows, and it should stay visible there if the certificate ever breaks.
+case "${SITE_URL}" in http://localhost*|http://127.0.0.1*) wp option update wc_stripe_show_ssl_notice no ;; esac
 wp rewrite flush --hard
 echo "Ready: ${SITE_URL}/sklep/  admin: ${SITE_URL}/wp-admin  (user: ${ADMIN_USER})"
 echo "Mail: http://localhost:${MAIL_UI_PORT:-8026}"
