@@ -90,10 +90,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      wordpress:
+        condition: service_started
     environment:
       <<: *wp-env
     volumes: *wp-volumes
-    entrypoint: ["sh", "-c", "while true; do wp cron event run --due-now --quiet || true; sleep 60; done"]
+    # Waits until the wordpress container has copied WordPress into the shared volume (first start).
+    entrypoint: ["sh", "-c", "while true; do [ -f wp-includes/version.php ] && wp cron event run --due-now --quiet || true; sleep 60; done"]
 
   mailpit:
     image: axllent/mailpit

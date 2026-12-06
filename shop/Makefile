@@ -1,4 +1,4 @@
-.PHONY: up down recover wp-install wp logs reset lint test audit stripe-listen
+.PHONY: up down recover wp-install wp logs reset lint test audit stripe-listen release
 
 # Local environment (Docker): WordPress + WooCommerce + MariaDB + Mailpit. First run: cp .env.example .env && make up && make wp-install
 up:
@@ -38,3 +38,15 @@ audit:
 # Forwards Stripe test events to the local shop. Needs `stripe login`; prints the webhook secret for .env.
 stripe-listen:
 	stripe listen --forward-to "localhost:$${WP_PORT:-8081}/?wc-api=wc_stripe"
+
+# Files for the demo server (docs/DEPLOY.md): production build of the shop plugin, plus the bookings plugin, theme and
+# server configuration of the bookings demo, which the server has no ../bookings for.
+release:
+	$(MAKE) -C ../bookings release
+	rm -rf build && mkdir -p build/lumi-shop build/a2/docker
+	tar -C plugins/lumi-shop --exclude=./tests --exclude=./vendor --exclude='./phpunit.xml*' --exclude=./.phpunit.cache -cf - . | tar -C build/lumi-shop -xf -
+	cd build/lumi-shop && composer install --no-dev --optimize-autoloader --no-interaction --quiet
+	cp -R ../bookings/build/lumi-booking build/a2/lumi-booking
+	cp -R ../bookings/theme/lumi build/a2/theme-lumi
+	cp -R ../bookings/docker/mu-plugins ../bookings/docker/php ../bookings/docker/apache build/a2/docker/
+	@test -f build/lumi-shop/vendor/autoload.php && test ! -d build/lumi-shop/vendor/phpunit && test -f build/a2/lumi-booking/vendor/autoload.php && echo "release OK"

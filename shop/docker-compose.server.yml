@@ -1,0 +1,47 @@
+# Demo server overlay (COMPOSE_FILE=docker-compose.yml:docker-compose.server.yml in the server's .env).
+# WordPress joins the shared "proxy" network, where Caddy (the only public entry) reaches it as lumi-sklep-wordpress-1:80.
+# Mailpit stays on 127.0.0.1 (view it through an SSH tunnel). The booking plugin, theme and server configuration of
+# the bookings demo come from build/a2 (made by `make release`), because ../bookings does not exist on the server.
+x-server-env: &server-env
+  WORDPRESS_DEBUG: ""
+  WORDPRESS_CONFIG_EXTRA: |
+    define('WP_ENVIRONMENT_TYPE', 'production');
+    define('WP_HOME', '${SITE_URL:?set SITE_URL in .env}');
+    define('WP_SITEURL', '${SITE_URL}');
+    define('FORCE_SSL_ADMIN', true);
+    define('DISALLOW_FILE_EDIT', true);
+    define('WP_DEBUG_DISPLAY', false);
+    define('DISABLE_WP_CRON', true);
+
+x-server-volumes: &server-volumes
+  # production builds from `make release`: no tests, no dev dependencies
+  - ./build/lumi-shop:/var/www/html/wp-content/plugins/lumi-shop
+  - ./build/a2/lumi-booking:/var/www/html/wp-content/plugins/lumi-booking
+  - ./build/a2/theme-lumi:/var/www/html/wp-content/themes/lumi
+  - ./build/a2/docker/mu-plugins/lumi-dev-mail.php:/var/www/html/wp-content/mu-plugins/lumi-dev-mail.php:ro
+  - ./build/a2/docker/mu-plugins/lumi-demo-access.php:/var/www/html/wp-content/mu-plugins/lumi-demo-access.php:ro
+  - ./build/a2/docker/php/security.ini:/usr/local/etc/php/conf.d/zz-security.ini:ro
+  - ./build/a2/docker/apache/security.conf:/etc/apache2/conf-enabled/zz-security.conf:ro
+
+services:
+  wordpress:
+    ports: !reset []
+    networks: [default, proxy]
+    environment:
+      <<: *server-env
+    volumes: *server-volumes
+  wpcli:
+    environment:
+      <<: *server-env
+    volumes: *server-volumes
+  cron:
+    environment:
+      <<: *server-env
+    volumes: *server-volumes
+  mailpit:
+    environment:
+      MP_MAX_MESSAGES: "200"
+
+networks:
+  proxy:
+    external: true
