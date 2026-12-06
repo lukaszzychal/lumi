@@ -116,10 +116,11 @@ final class GiftCards
      */
     public static function input(array $post): array
     {
-        $value = (int) ($post['value'] ?? 0);
-        $email = sanitize_email(wp_unslash((string) ($post['email'] ?? '')));
-        $name = trim(wp_strip_all_tags(wp_unslash((string) ($post['name'] ?? ''))));
-        $message = trim(wp_strip_all_tags(wp_unslash((string) ($post['message'] ?? ''))));
+        // Field names are prefixed: plain "name" is a WordPress query variable and turned the page into a 404.
+        $value = (int) ($post['gift_value'] ?? 0);
+        $email = sanitize_email(wp_unslash((string) ($post['gift_email'] ?? '')));
+        $name = trim(wp_strip_all_tags(wp_unslash((string) ($post['gift_name'] ?? ''))));
+        $message = trim(wp_strip_all_tags(wp_unslash((string) ($post['gift_message'] ?? ''))));
         $errors = [];
         if (!in_array($value, self::VALUES, true)) {
             $errors['value'] = 'Wybierz wartość karty.';

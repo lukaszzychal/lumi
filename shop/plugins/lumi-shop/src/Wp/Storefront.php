@@ -13,6 +13,8 @@ final class Storefront
         add_filter('woocommerce_checkout_registration_required', '__return_false');
         // No marketing or tracking scripts from WooCommerce in the demo.
         add_filter('woocommerce_allow_tracking', '__return_false');
+        // No customer accounts in this stage (they come with the client app): WooCommerce would hook an account icon into the header.
+        add_filter('hooked_block_types', static fn (array $types): array => array_values(array_diff($types, ['woocommerce/customer-account'])), 20);
         // Stripe's script is needed only where a payment can happen; elsewhere it is an extra third-party request.
         // WooCommerce 11.3 marks the variation selector as role="list" without list items (axe: aria-required-children).
         add_filter('render_block_woocommerce/add-to-cart-with-options-variation-selector', static fn (string $html): string => preg_replace('/\srole="list"/', '', $html, 1) ?? $html);

@@ -34,6 +34,13 @@ check(/Wpisz, dla kogo/.test(await page.locator('#lumi-gift-name-e').innerText()
 await axeOn(page, 'gift card page with errors');
 await page.screenshot({ path: `${out}/gift-errors.png`, fullPage: true });
 
+// 1b. Name filled, e-mail wrong (the author's case): the form comes back with the error, not "page not found".
+await page.fill('#lumi-gift-name', 'Ola');
+await page.fill('#lumi-gift-email', 'ola@example');
+const resp = await Promise.all([page.waitForNavigation(), page.getByRole('button', { name: 'Dodaj do koszyka' }).click()]).then(([r]) => r);
+check(resp?.status() === 200 && await page.locator('#lumi-gift-email[aria-invalid="true"]').count() === 1, `filled name with a wrong e-mail shows the form again (${resp?.status()}), not a 404`);
+check(await page.locator('#lumi-gift-name').inputValue() === 'Ola', 'what was typed is kept');
+
 // 2. Valid card: it lands in the cart with who it is for.
 const recipient = `ola-${Date.now()}@example.com`;
 await page.locator('label', { hasText: '300 zł' }).click();

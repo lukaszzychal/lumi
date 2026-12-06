@@ -27,24 +27,24 @@ final class GiftCardView
 		<fieldset class="lumi-gift-values"<?php echo isset($e['value']) ? ' aria-describedby="lumi-gift-value-e"' : ''; ?>>
 			<legend>Wartość</legend>
 			<?php foreach (GiftCards::VALUES as $value) : ?>
-			<label><input type="radio" name="value" value="<?php echo (int) $value; ?>"<?php checked($s['value'], $value); ?>><span><?php echo (int) $value; ?>&nbsp;zł</span></label>
+			<label><input type="radio" name="gift_value" value="<?php echo (int) $value; ?>"<?php checked($s['value'], $value); ?>><span><?php echo (int) $value; ?>&nbsp;zł</span></label>
 			<?php endforeach; ?>
 			<?php echo $err('value'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</fieldset>
 		<p class="lumi-gift-field">
 			<label for="lumi-gift-email">E-mail obdarowanej osoby</label>
-			<input id="lumi-gift-email" name="email" type="email" autocomplete="email" required value="<?php echo esc_attr($s['email']); ?>" aria-describedby="<?php echo esc_attr($describe('email', 'help')); ?>"<?php echo isset($e['email']) ? ' aria-invalid="true"' : ''; ?>>
+			<input id="lumi-gift-email" name="gift_email" type="email" autocomplete="email" required value="<?php echo esc_attr($s['email']); ?>" aria-describedby="<?php echo esc_attr($describe('email', 'help')); ?>"<?php echo isset($e['email']) ? ' aria-invalid="true"' : ''; ?>>
 			<span class="lumi-gift-help" id="lumi-gift-email-h">Możesz wpisać swój i przekazać kartę osobiście.</span>
 			<?php echo $err('email'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</p>
 		<p class="lumi-gift-field">
 			<label for="lumi-gift-name">Dla kogo</label>
-			<input id="lumi-gift-name" name="name" type="text" maxlength="60" required value="<?php echo esc_attr($s['name']); ?>"<?php echo $describe('name') !== '' ? ' aria-describedby="' . esc_attr($describe('name')) . '" aria-invalid="true"' : ''; ?>>
+			<input id="lumi-gift-name" name="gift_name" type="text" maxlength="60" required value="<?php echo esc_attr($s['name']); ?>"<?php echo $describe('name') !== '' ? ' aria-describedby="' . esc_attr($describe('name')) . '" aria-invalid="true"' : ''; ?>>
 			<?php echo $err('name'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</p>
 		<p class="lumi-gift-field">
 			<label for="lumi-gift-message">Dopisek na karcie (nieobowiązkowo)</label>
-			<textarea id="lumi-gift-message" name="message" rows="3" maxlength="200" aria-describedby="<?php echo esc_attr($describe('message', 'help')); ?>"><?php echo esc_textarea($s['message']); ?></textarea>
+			<textarea id="lumi-gift-message" name="gift_message" rows="3" maxlength="200" aria-describedby="<?php echo esc_attr($describe('message', 'help')); ?>"><?php echo esc_textarea($s['message']); ?></textarea>
 			<span class="lumi-gift-help" id="lumi-gift-message-h">do 200 znaków</span>
 			<?php echo $err('message'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</p>
