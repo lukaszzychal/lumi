@@ -15,7 +15,10 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/vendor/autoload.php';
 
 register_activation_hook(__FILE__, [\Lumi\Booking\Wp\Schema::class, 'install']);
-register_deactivation_hook(__FILE__, [\Lumi\Booking\Wp\ReminderJob::class, 'unschedule']);
+register_deactivation_hook(__FILE__, static function (): void {
+    \Lumi\Booking\Wp\ReminderJob::unschedule();
+    \Lumi\Booking\Wp\FollowUpJob::unschedule();
+});
 add_action('plugins_loaded', [\Lumi\Booking\Wp\Schema::class, 'maybeUpgrade']);
 
 \Lumi\Booking\Wp\PostTypes::register();
@@ -26,6 +29,7 @@ add_action('plugins_loaded', [\Lumi\Booking\Wp\Schema::class, 'maybeUpgrade']);
 \Lumi\Booking\Wp\AdminPage::register();
 \Lumi\Booking\Wp\Hardening::register();
 \Lumi\Booking\Wp\ReminderJob::register();
+\Lumi\Booking\Wp\FollowUpJob::register();
 if (defined('WP_CLI') && WP_CLI) {
     \WP_CLI::add_command('lumi', \Lumi\Booking\Wp\Cli::class);
 }

@@ -37,7 +37,13 @@ add_action('admin_init', static function (): void {
 	if (!lumi_is_demo_user() || wp_doing_ajax()) {
 		return;
 	}
-	if ($pagenow !== 'admin.php' || ($_GET['page'] ?? '') !== 'lumi-panel') {
+	// Form posts of those screens go through admin-post.php; each plugin names its actions (and checks its own capability and nonce).
+	if ($pagenow === 'admin-post.php' && in_array((string) ($_REQUEST['action'] ?? ''), (array) apply_filters('lumi_demo_admin_actions', []), true)) {
+		return;
+	}
+	// Other plugins may open more of their own screens to the demo account (the shop adds orders and gift cards).
+	$allowed = (array) apply_filters('lumi_demo_admin_pages', ['lumi-panel']);
+	if ($pagenow !== 'admin.php' || !in_array((string) ($_GET['page'] ?? ''), $allowed, true)) {
 		wp_safe_redirect(admin_url('admin.php?page=lumi-panel'));
 		exit;
 	}

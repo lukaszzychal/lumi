@@ -1,0 +1,696 @@
+/*
+Theme Name: Studio Lumi: sklep
+Template: lumi
+Description: Child theme of the Studio Lumi block theme for the WooCommerce shop (demo).
+Version: 0.1.0
+Requires at least: 7.0
+Requires PHP: 8.4
+License: MIT
+Text Domain: lumi-shop
+*/
+
+/* WooCommerce blocks: tokens from the parent theme, 4 px corners, 48 px touch targets. */
+.wc-block-components-button:not(.is-link),
+.wp-block-button__link,
+.single_add_to_cart_button {
+	min-height: 48px;
+	border-radius: 4px;
+}
+.wc-block-components-text-input input,
+.wc-block-components-select select,
+.wc-blocks-components-select__select,
+.wc-block-components-textarea {
+	min-height: 48px;
+	border-radius: 4px !important;
+	border-color: var(--wp--preset--color--outline) !important;
+	background: #fffdfc !important;
+}
+.wc-block-components-radio-control__option,
+.wc-block-components-radio-control-accordion-option {
+	min-height: 56px;
+}
+.wc-block-components-radio-control__input:checked,
+.wc-block-components-checkbox__input:checked {
+	background-color: var(--wp--preset--color--primary-container);
+	border-color: var(--wp--preset--color--primary-container);
+}
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value,
+.wc-block-components-product-price {
+	font-family: var(--wp--preset--font-family--serif);
+}
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+	font-size: 2rem;
+	font-weight: 400;
+}
+.lumi-shop-note {
+	background: #fffdfc;
+	padding: clamp(1.25rem, 4vw, 2.75rem);
+	border-radius: 2px;
+	box-shadow: 0 18px 40px -22px rgba(39, 24, 17, 0.45);
+}
+:where(a, button, input, select, textarea, summary):focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 3px;
+}
+
+/* Back to the shop from a product page. */
+.lumi-back {
+	margin: 0.5rem 0 1rem;
+	font-size: 0.9375rem;
+}
+.lumi-back a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 44px;
+	text-decoration: none;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-back a::before {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-left: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(45deg);
+}
+.lumi-back a:hover {
+	color: var(--wp--preset--color--primary);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* Cart icon in the header: 44 px target, badge in the accent colour. */
+.wc-block-mini-cart__button {
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 8px;
+	font-size: 1.125rem;
+	color: var(--wp--preset--color--ink);
+}
+.wc-block-mini-cart__badge {
+	/* WooCommerce sets an inline text colour equal to the badge colour; white keeps 5.6:1 on terracotta. */
+	color: #fff !important;
+	font: 600 0.6875rem/1 var(--wp--preset--font-family--sans);
+	min-width: 1.125rem;
+	height: 1.125rem;
+	margin-left: -30%;
+	box-shadow: 0 0 0 2px var(--wp--preset--color--surface);
+}
+/* WooCommerce hides the closed drawer only from screen readers; its buttons still take keyboard focus (axe: aria-hidden-focus). */
+.wc-block-mini-cart__drawer[aria-hidden="true"] {
+	visibility: hidden;
+}
+
+/* Parcel locker picker at checkout (lumi-shop). */
+.lumi-parcel {
+	border: 0;
+	border-left: 2px solid var(--wp--preset--color--primary-container);
+	margin: 1rem 0 0;
+	padding: 0 0 0 1rem;
+	min-width: 0;
+}
+.lumi-parcel legend {
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: 1.375rem;
+	padding: 0;
+	margin-bottom: 0.5rem;
+}
+.lumi-parcel label[for="lumi-parcel-q"] {
+	display: block;
+	font-weight: 600;
+	font-size: 0.9375rem;
+	margin-bottom: 0.375rem;
+}
+.lumi-parcel__row {
+	display: flex;
+	gap: 0.5rem;
+}
+.lumi-parcel__row input {
+	flex: 1;
+	min-width: 0;
+	min-height: 48px;
+	padding: 0 0.75rem;
+	font: inherit;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+}
+.lumi-parcel__go {
+	min-height: 48px;
+	padding: 0 1.25rem;
+}
+.lumi-parcel__status,
+.lumi-parcel__note {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--ink-muted);
+	margin: 0.5rem 0;
+}
+.lumi-parcel__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+}
+.lumi-parcel__list li + li {
+	border-top: 1px solid var(--wp--preset--color--line);
+}
+.lumi-parcel__option {
+	display: grid;
+	grid-template-columns: 22px 1fr auto;
+	gap: 0.75rem;
+	align-items: center;
+	min-height: 56px;
+	padding: 0.625rem 0.875rem;
+	cursor: pointer;
+}
+.lumi-parcel__option input {
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	accent-color: var(--wp--preset--color--primary-container);
+}
+.lumi-parcel__option b {
+	display: block;
+}
+.lumi-parcel__option small {
+	display: block;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-parcel__option em {
+	font-style: normal;
+	font-weight: 600;
+	white-space: nowrap;
+	font-size: 0.875rem;
+}
+.lumi-parcel__option:has(:checked) {
+	background: var(--wp--preset--color--surface-low);
+	box-shadow: 3px 0 0 var(--wp--preset--color--primary-container) inset;
+}
+.lumi-parcel__chosen {
+	font-weight: 600;
+	margin: 0.75rem 0 0;
+}
+.lumi-parcel__error {
+	color: #8c1d18;
+	font-weight: 600;
+	margin: 0.5rem 0 0;
+}
+.lumi-free-delivery {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--ink-muted);
+	margin: 0.5rem 0;
+}
+
+/* Shop page: "after the visit" note (variant A, gate 1). */
+.post-type-archive-product,
+.tax-product_cat {
+	background: var(--wp--preset--color--surface-mid);
+}
+.lumi-note-wrap {
+	padding: 1.75rem 0 1rem;
+}
+.lumi-note-head h1 {
+	font-size: clamp(2.75rem, 1.2rem + 6.6vw, 5.5rem);
+	line-height: 0.98;
+	letter-spacing: -0.025em;
+	margin: 0;
+	text-wrap: balance;
+}
+.lumi-note-lead {
+	color: var(--wp--preset--color--ink-muted);
+	font-size: 1.0625rem;
+	margin: 1rem 0 1.5rem;
+	max-width: 36ch;
+}
+.lumi-note-others {
+	display: none;
+}
+.lumi-note {
+	background: #fffdfc;
+	margin: 0 -0.5rem;
+	padding: 1.375rem 1.125rem 0;
+	border-radius: 2px;
+	border-top: 1px solid var(--wp--preset--color--line);
+	box-shadow: 0 18px 40px -22px rgba(39, 24, 17, 0.45);
+}
+.lumi-note-ask {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+	margin-bottom: 1rem;
+}
+/* "Jestem po" above, the visit below at full width: long names never move the select. */
+.lumi-note-ask {
+	display: block;
+}
+.lumi-note-ask h2 {
+	display: block;
+	margin: 0;
+	font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.75rem);
+	line-height: 1.1;
+}
+.lumi-note-ask label {
+	display: block;
+	font: inherit;
+}
+.lumi-note-show {
+	margin-top: 0.75rem;
+}
+.lumi-note-ask select {
+	appearance: none;
+	font: inherit;
+	color: var(--wp--preset--color--primary);
+	background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239e4f2a' stroke-width='2'/%3E%3C/svg%3E") right 4px center / 14px no-repeat;
+	border: 0;
+	border-bottom: 2px solid var(--wp--preset--color--primary-container);
+	border-radius: 0;
+	min-height: 44px;
+	padding: 0 26px 2px 0;
+	width: 100%;
+	cursor: pointer;
+}
+.lumi-note-show {
+	min-height: 44px;
+	padding: 0 0.875rem;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: transparent;
+	font: 600 0.875rem/1 var(--wp--preset--font-family--sans);
+	color: var(--wp--preset--color--ink);
+	cursor: pointer;
+}
+/* With JavaScript the sheet switches on choice; the button is only for browsers without it. */
+.lumi-note-wrap.is-enhanced .lumi-note-show {
+	display: none;
+}
+.lumi-note-sheet[hidden] {
+	display: none;
+}
+.lumi-note-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--wp--preset--color--line);
+}
+.lumi-note-row {
+	display: grid;
+	grid-template-columns: 52px 1fr auto;
+	gap: 0.875rem;
+	align-items: center;
+	padding: 0.625rem 0;
+	border-bottom: 1px solid var(--wp--preset--color--line);
+}
+.lumi-note-thumb img {
+	display: block;
+	width: 52px;
+	height: 76px;
+	object-fit: cover;
+	object-position: center 58%;
+}
+.lumi-note-row h3 {
+	margin: 0;
+	font-size: 1.3125rem;
+	line-height: 1.2;
+}
+.lumi-note-row h3 a {
+	text-decoration: none;
+	color: inherit;
+}
+.lumi-note-row h3 a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.lumi-note-use {
+	margin: 0.25rem 0 0;
+	color: var(--wp--preset--color--ink-muted);
+	font-size: 0.9375rem;
+	line-height: 1.4;
+}
+.lumi-note-price {
+	margin: 0;
+	text-align: right;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.lumi-note-price small {
+	display: block;
+	font-weight: 400;
+	font-size: 0.8125rem;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-note-sign {
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: 1.25rem;
+	color: var(--wp--preset--color--primary);
+	margin: 0.875rem 0 0;
+}
+.lumi-note-total {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	background: #fffdfc;
+	padding: 0.75rem 0 1.25rem;
+}
+.lumi-note-total p {
+	margin: 0;
+}
+.lumi-note-total b {
+	font: 400 2rem/1 var(--wp--preset--font-family--serif);
+}
+.lumi-note-total s {
+	color: var(--wp--preset--color--ink-muted);
+	margin-right: 0.25rem;
+}
+.lumi-note-total small {
+	display: block;
+	font-size: 0.8125rem;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-note-total .wp-element-button {
+	white-space: nowrap;
+	min-height: 48px;
+}
+.lumi-all-title {
+	margin-top: 4.5rem;
+}
+.lumi-grid .wc-block-components-product-image {
+	background: var(--wp--preset--color--surface-low);
+	border-radius: 4px;
+}
+.lumi-grid-name {
+	font-size: 1.1875rem;
+	line-height: 1.2;
+	margin: 0.625rem 0 0.25rem;
+}
+.lumi-grid-name a {
+	text-decoration: none;
+	color: inherit;
+}
+@media (min-width: 900px) {
+	.lumi-note-wrap {
+		display: grid;
+		grid-template-columns: 5fr 6fr;
+		gap: 4rem;
+		align-items: start;
+		padding-top: 2.5rem;
+	}
+	.lumi-note-head {
+		padding-top: 2.5rem;
+	}
+	.lumi-note-lead {
+		margin-top: 1.75rem;
+	}
+	.lumi-note-others {
+		display: block;
+		list-style: none;
+		margin: 2.75rem 0 0;
+		padding: 0;
+		max-width: 420px;
+	}
+	.lumi-note-others a {
+		display: flex;
+		align-items: baseline;
+		min-height: 52px;
+		padding: 0.75rem 0.25rem;
+		border-top: 1px solid var(--wp--preset--color--line);
+		text-decoration: none;
+		color: inherit;
+		font-family: var(--wp--preset--font-family--serif);
+		font-size: 1.5rem;
+	}
+	.lumi-note-others li:last-child a {
+		border-bottom: 1px solid var(--wp--preset--color--line);
+	}
+	.lumi-note-others a[aria-current] {
+		color: var(--wp--preset--color--primary);
+		box-shadow: inset 3px 0 0 var(--wp--preset--color--primary-container);
+		padding-left: 0.875rem;
+	}
+	.lumi-note-others a:hover span {
+		color: var(--wp--preset--color--primary);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.2em;
+	}
+	.lumi-note {
+		margin: 0;
+		padding: 2.375rem 2.75rem 0;
+	}
+	.lumi-note-row {
+		grid-template-columns: 84px 1fr auto;
+		gap: 1.375rem;
+		padding: 0.875rem 0;
+	}
+	.lumi-note-thumb img {
+		width: 84px;
+		height: 112px;
+	}
+	.lumi-note-row h3 {
+		font-size: 1.5rem;
+	}
+	.lumi-note-total {
+		position: static;
+		padding-bottom: 2.5rem;
+	}
+}
+
+/* Gift card page (mock-up 05). */
+.lumi-gift {
+	display: grid;
+	gap: 2.25rem;
+	padding: 1.5rem 0 4rem;
+}
+.lumi-gift h1 {
+	font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.25rem);
+	line-height: 1.02;
+	margin: 0 0 0.75rem;
+}
+.lumi-gift-lead {
+	color: var(--wp--preset--color--ink-muted);
+	margin: 0 0 1.75rem;
+}
+.lumi-gift-values {
+	border: 0;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.75rem;
+}
+.lumi-gift-values legend {
+	font-weight: 600;
+	margin-bottom: 0.625rem;
+	padding: 0;
+}
+.lumi-gift-values label {
+	position: relative;
+	cursor: pointer;
+}
+.lumi-gift-values input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+}
+.lumi-gift-values span {
+	display: flex;
+	align-items: center;
+	min-height: 64px;
+	padding: 0 1rem;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+	font: 400 1.5rem/1 var(--wp--preset--font-family--serif);
+}
+.lumi-gift-values :checked + span {
+	border-color: var(--wp--preset--color--primary-container);
+	box-shadow: 0 0 0 1px var(--wp--preset--color--primary-container), inset 0 -3px 0 var(--wp--preset--color--primary-container);
+}
+.lumi-gift-values :focus-visible + span {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 3px;
+}
+.lumi-gift-values .lumi-gift-error {
+	grid-column: 1 / -1;
+}
+.lumi-gift-field {
+	display: grid;
+	gap: 0.375rem;
+	margin: 0 0 1.25rem;
+}
+.lumi-gift-field label {
+	font-weight: 600;
+}
+.lumi-gift-field input,
+.lumi-gift-field textarea {
+	font: inherit;
+	min-height: 48px;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--wp--preset--color--outline);
+	border-radius: 4px;
+	background: #fffdfc;
+}
+.lumi-gift-field [aria-invalid="true"] {
+	border-color: #8c1d18;
+	box-shadow: 0 0 0 1px #8c1d18;
+}
+.lumi-gift-help {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--ink-muted);
+}
+.lumi-gift-error,
+.lumi-gift-alert {
+	color: #8c1d18;
+	font-weight: 600;
+	font-size: 0.9375rem;
+}
+.lumi-gift-form .wp-element-button {
+	width: 100%;
+	min-height: 48px;
+	margin: 0.5rem 0 0.75rem;
+}
+.lumi-gift-card {
+	align-self: start;
+	display: flex;
+	flex-direction: column;
+	min-height: 250px;
+	padding: 1.625rem 1.5rem;
+	border-radius: 4px;
+	background: var(--wp--preset--color--inverse);
+	color: var(--wp--preset--color--inverse-on);
+}
+.lumi-gift-card p {
+	margin: 0;
+}
+.lumi-gift-card-brand {
+	font: 400 1.375rem/1 var(--wp--preset--font-family--serif);
+}
+.lumi-gift-card-value {
+	margin-top: auto !important;
+	padding-top: 2rem;
+	font: 400 5rem/1 var(--wp--preset--font-family--serif);
+	letter-spacing: -0.03em;
+}
+.lumi-gift-card-code {
+	margin-top: 1.25rem !important;
+	font-size: 0.875rem;
+	letter-spacing: 0.04em;
+}
+@media (min-width: 900px) {
+	.lumi-gift {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: 4.5rem;
+		padding-top: 2.5rem;
+	}
+	.lumi-gift-card {
+		margin-top: 2.5rem;
+		min-height: 360px;
+		padding: 2.25rem;
+	}
+}
+/* The preview follows the chosen value without JavaScript. */
+.lumi-gift-card-value span {
+	display: none;
+}
+.lumi-gift:has(input[value="100"]:checked) .lumi-gift-card-value [data-value="100"],
+.lumi-gift:has(input[value="200"]:checked) .lumi-gift-card-value [data-value="200"],
+.lumi-gift:has(input[value="300"]:checked) .lumi-gift-card-value [data-value="300"] {
+	display: inline;
+}
+/* Gift card section under the shop's products. */
+.lumi-gift-teaser {
+	background: var(--wp--preset--color--inverse);
+	color: var(--wp--preset--color--inverse-on);
+	padding: 3rem 1.25rem;
+	margin-top: 4rem;
+}
+.lumi-gift-teaser h2 {
+	color: inherit;
+	margin: 0 0 0.5rem;
+}
+.lumi-gift-teaser p {
+	max-width: 46ch;
+}
+.lumi-gift-teaser .wp-block-button__link {
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--primary);
+	min-height: 48px;
+}
+.lumi-gift-teaser a:focus-visible {
+	outline-color: var(--wp--preset--color--surface);
+}
+/* Omnibus line under a reduced price. */
+.lumi-omnibus,
+.lumi-unit-price {
+	display: block;
+	margin-top: 0.25rem;
+	font: 400 0.8125rem/1.35 var(--wp--preset--font-family--sans);
+	color: var(--wp--preset--color--ink-muted);
+}
+/* WooCommerce's sale badge in brand colours (its default olive fails contrast: 3.4:1). */
+.onsale,
+.wc-block-components-product-sale-badge {
+	background: var(--wp--preset--color--primary-container) !important;
+	color: #fff !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+}
+.lumi-coupon-hint {
+	margin: 0.5rem 0 1.5rem;
+	color: var(--wp--preset--color--ink-muted);
+}
+
+/* Online withdrawal (mock-up 08): form on the left, "what happens next" beside it from tablet up. */
+.lumi-withdraw {
+	display: grid;
+	gap: 2rem;
+	padding-block: 2rem 1rem;
+}
+@media (min-width: 768px) {
+	.lumi-withdraw { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 3rem; }
+}
+.lumi-withdraw h1 { margin: 0 0 0.75rem; font-family: var(--wp--preset--font-family--serif); font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+.lumi-withdraw h2 { font-size: 1.125rem; margin: 1.5rem 0 0.75rem; }
+.lumi-withdraw-lead { font-size: 1.0625rem; }
+.lumi-withdraw-status { padding: 0.875rem 1rem; border-left: 3px solid var(--wp--preset--color--primary-container); background: var(--wp--preset--color--surface-low); }
+.lumi-withdraw-form fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.lumi-withdraw-form legend { font-weight: 600; margin-bottom: 0.5rem; }
+.lumi-withdraw-check label { display: flex; gap: 0.625rem; align-items: flex-start; min-height: 44px; padding-block: 0.5rem; cursor: pointer; }
+.lumi-withdraw-check input { width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; accent-color: var(--wp--preset--color--primary-container); }
+.lumi-withdraw-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 0 0 1.25rem; }
+.lumi-withdraw-facts div { padding: 0.75rem; background: var(--wp--preset--color--surface-low); border-radius: 4px; }
+.lumi-withdraw-facts dt { font-size: 0.8125rem; color: var(--wp--preset--color--ink-muted); }
+.lumi-withdraw-facts dd { margin: 0.125rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.lumi-withdraw-side { padding: 1.25rem; background: var(--wp--preset--color--surface-low); border-radius: 4px; align-self: start; }
+.lumi-withdraw-side h2 { margin-top: 0; }
+.lumi-withdraw-side ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+.lumi-withdraw-side li + li { margin-top: 0.5rem; }
+.lumi-withdraw-note { font-size: 0.8125rem; color: var(--wp--preset--color--ink-muted); margin: 0; }
+.lumi-footer-links a { display: inline-block; padding-block: 0.375rem; }
+.lumi-withdraw-check { margin: 0; }
+
+/* Demo mail preview (the test mailbox is private on the public demo). */
+.lumi-demo-mail {
+	margin: 1.5rem 0;
+	padding: 1rem 1.25rem;
+	border: 1px dashed var(--wp--preset--color--primary-container);
+	border-radius: 4px;
+	background: var(--wp--preset--color--surface-low);
+}
+.lumi-demo-mail h2 { margin: 0 0 0.25rem; font-size: 1.125rem; }
+.lumi-demo-mail > p { margin: 0 0 0.75rem; color: var(--wp--preset--color--ink-muted); font-size: 0.9375rem; }
+.lumi-demo-mail summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.lumi-demo-mail-body { padding: 0.5rem 0 0; overflow-wrap: anywhere; }
+.lumi-demo-mail-body a { color: var(--wp--preset--color--primary-container); font-weight: 600; }

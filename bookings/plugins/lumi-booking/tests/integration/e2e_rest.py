@@ -41,7 +41,11 @@ def check(name, cond, extra=""):
 
 services = {s["name"]: s["id"] for s in call("GET", "/services", nonce=False)[1]["services"]}
 haircut = services["Strzyżenie damskie z modelowaniem"]
-jakub = 13
+# People by name, not by database id: ids differ between installations.
+def staff_id(service, name):
+    return next(p["id"] for p in call("GET", f"/services/{service}/staff", nonce=False)[1]["staff"] if p["name"] == name)
+jakub = staff_id(haircut, "Jakub")
+ola = staff_id(services["Manicure hybrydowy"], "Ola")
 good = lambda start, **kw: {"service_id": haircut, "staff_id": jakub, "start": start, "name": "Anna Test", "phone": "+48 600 100 200", "email": "anna@example.com", "notes": "", "consent": True, **kw}
 
 sh("docker compose run --rm -T wpcli transient delete --all 2>/dev/null")
@@ -80,7 +84,7 @@ st, e = call("POST", "/bookings", good(f"{MON}T12:00:00Z", website="http://spam.
 check("honeypot => 400", st == 400, f"{st}")
 st, e = call("POST", "/bookings", good(f"{MON}T12:00:00Z"), nonce=False)
 check("bez nonce => 403", st == 403, f"{st}")
-st, e = call("POST", "/bookings", good(f"{MON}T12:00:00Z", staff_id=15))
+st, e = call("POST", "/bookings", good(f"{MON}T12:00:00Z", staff_id=ola))
 check("Ola nie robi strzyzen => 422", st == 422 and e.get("code") == "lumi_staff_does_not_perform_service", f"{st} {e.get('code')}")
 st, e = call("POST", "/bookings", good(f"{MON}T09:15:00Z"))
 check("start poza siatka 30 min => 422", st == 422 and e.get("code") == "lumi_not_on_grid", f"{st} {e.get('code')}")
@@ -90,7 +94,7 @@ check("poza godzinami pracy (20:00) => 409", st == 409, f"{st}")
 links = b1.get('calendar_links', {})
 check('linki do kalendarzy: Google i Microsoft, bez tokenu', links.get('google', '').startswith('https://calendar.google.com/') and links.get('outlook', '').startswith('https://outlook.live.com/') and links.get('office365', '').startswith('https://outlook.office.com/') and all(token not in u for u in links.values()))
 st, m = call("GET", f"/bookings/{token}/mails", nonce=False)
-check("podglad wiadomosci: trzy, tylko z wlasnym tokenem", st == 200 and [x["label"] for x in m["mails"]] == ["Potwierdzenie", "Przypomnienie", "Odwołanie"] and token in m["mails"][0]["html"], f"{st}")
+check("podglad wiadomosci: cztery, tylko z wlasnym tokenem", st == 200 and [x["label"] for x in m["mails"]] == ["Potwierdzenie", "Przypomnienie", "Po wizycie", "Odwołanie"] and token in m["mails"][0]["html"], f"{st}")
 check("podglad z obcym tokenem => 404", call("GET", "/bookings/" + "0" * 32 + "/mails", nonce=False)[0] == 404)
 with urllib.request.urlopen("http://localhost:8025/api/v1/search?query=to:anna@example.com", timeout=30) as r:
     last = json.loads(r.read())["messages"][0]["ID"]
@@ -124,7 +128,7 @@ with cf.ThreadPoolExecutor(max_workers=8) as ex:
     codes = list(ex.map(attempt, range(8)))
 check("wyscig HTTP: dokladnie jedna rezerwacja 201, reszta 409", codes.count(201) == 1 and codes.count(409) == 7, str(sorted(codes)))
 rows = sh("docker compose run --rm -T wpcli eval 'global $wpdb; echo $wpdb->get_var(\"SELECT COUNT(*) FROM \".$wpdb->prefix.\"lumi_bookings WHERE start_utc = \\\"" + MON2 + " 13:00:00\\\" AND status=\\\"confirmed\\\"\");' 2>/dev/null").splitlines()[-1].strip()
-slots = sh("docker compose run --rm -T wpcli eval 'global $wpdb; echo $wpdb->get_var(\"SELECT COUNT(*) FROM \".$wpdb->prefix.\"lumi_slots WHERE staff_id=13 AND slot_start >= \\\"" + MON2 + " 00:00:00\\\"\");' 2>/dev/null").splitlines()[-1].strip()
+slots = sh("docker compose run --rm -T wpcli eval 'global $wpdb; echo $wpdb->get_var(\"SELECT COUNT(*) FROM \".$wpdb->prefix.\"lumi_slots WHERE staff_id=" + str(jakub) + " AND slot_start >= \\\"" + MON2 + " 00:00:00\\\"\");' 2>/dev/null").splitlines()[-1].strip()
 check("w bazie 1 rezerwacja i 2 sloty (60 min) dla zwyciezcy", rows == "1" and slots == "2", f"rezerwacji={rows} slotow={slots}")
 
 # sprzatanie danych testowych

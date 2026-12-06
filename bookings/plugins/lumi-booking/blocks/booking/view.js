@@ -56,6 +56,8 @@ const { state, actions } = store('lumi/booking', {
 		status: '',
 		fieldErrors: EMPTY_ERRORS(),
 		form: EMPTY_FORM(),
+		extras: {}, // fields added by other plugins (name => value)
+		extraErrors: {},
 		result: null,
 		mails: [],
 		mailIndex: 0,
@@ -106,6 +108,10 @@ const { state, actions } = store('lumi/booking', {
 		get hasSlot() { return !!state.selected; },
 		get showBar() { return state.step === 3; },
 		get summaryTerm() { return state.selected ? formatTerm(state.selected.start) : 'nie wybrano'; },
+		get extraError() { return state.extraErrors[getContext().extra] || ''; },
+		get extraInvalid() { return !!state.extraErrors[getContext().extra]; },
+		get notes() { return (state.result && state.result.notes) || []; },
+		get hasNotes() { return state.notes.length > 0; },
 		get invalidName() { return !!state.fieldErrors.name; },
 		get invalidPhone() { return !!state.fieldErrors.phone; },
 		get invalidEmail() { return !!state.fieldErrors.email; },
@@ -238,6 +244,11 @@ const { state, actions } = store('lumi/booking', {
 			if (state.fieldErrors[t.name]) state.fieldErrors[t.name] = '';
 		},
 
+		setExtra(event) {
+			const t = event.target;
+			state.extras = { ...state.extras, [t.name]: t.value };
+			if (state.extraErrors[t.name]) state.extraErrors = { ...state.extraErrors, [t.name]: '' };
+		},
 		async submit(event) {
 			event.preventDefault();
 			if (state.busy) return;
@@ -260,7 +271,7 @@ const { state, actions } = store('lumi/booking', {
 					body: JSON.stringify({
 						service_id: state.serviceId, staff_id: staffId, start: state.selected.start,
 						name: state.form.name, phone: state.form.phone, email: state.form.email, notes: state.form.notes,
-						consent: state.form.consent, website: state.form.website,
+						consent: state.form.consent, website: state.form.website, extras: state.extras,
 					}),
 				});
 				const data = await res.json().catch(() => ({}));
@@ -271,7 +282,11 @@ const { state, actions } = store('lumi/booking', {
 				}
 				const code = data.code || '';
 				if (code === 'lumi_invalid') {
-					state.fieldErrors = { ...EMPTY_ERRORS(), ...((data.data && data.data.errors) || {}) };
+					const all = (data.data && data.data.errors) || {};
+					const own = Object.keys(EMPTY_ERRORS());
+					state.fieldErrors = { ...EMPTY_ERRORS(), ...Object.fromEntries(Object.entries(all).filter(([k]) => own.includes(k))) };
+					state.extraErrors = Object.fromEntries(Object.entries(all).filter(([k]) => !own.includes(k)));
+					if (!Object.keys(all).length) state.message = data.message || 'Popraw zaznaczone pola.';
 				} else if (code === 'lumi_slot_taken' || code === 'lumi_not_available') {
 					state.message = 'Ten termin przed chwilą zajęła inna osoba. Wybierz inny. Twoje dane zostały w formularzu.';
 					state.selected = null;
@@ -307,6 +322,7 @@ const { state, actions } = store('lumi/booking', {
 			state.mails = [];
 			state.serviceId = 0; state.staffChoice = null; state.selected = null; state.date = ''; state.result = null;
 			state.form = EMPTY_FORM(); state.fieldErrors = EMPTY_ERRORS(); state.message = ''; state.weekOffset = 0;
+			state.extras = {}; state.extraErrors = {};
 			actions.goTo(1);
 		},
 	},

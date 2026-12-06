@@ -1,0 +1,42 @@
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.wide{width:100%}.btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--pc)}.btn.ghost:hover{background:var(--high)}
+.h{font-size:clamp(2.5rem,1.6rem + 3.4vw,4.25rem);line-height:1.02;margin:24px 0 22px}
+.two{display:grid;gap:36px;padding-bottom:64px}.two h2{margin:8px 0 14px;font-size:1.75rem}.two .note{margin:0;padding:22px 20px 24px}.side h2{margin-top:0}
+.others{display:none}
+.it{font-size:1.3125rem!important;line-height:1.2;margin:0!important}.it a{text-decoration:none}
+.field{display:grid;gap:6px;margin:0 0 18px}.field label,legend{font-weight:600;font-size:15px}
+input:not([type=radio]):not([type=checkbox]),textarea{font:inherit;color:inherit;width:100%;min-height:48px;padding:10px 12px;background:var(--paper);border:1px solid var(--outline);border-radius:4px}
+.help,.hint{font-size:14px;color:var(--ink2)}.hint{margin-top:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:0;margin:0 0 26px;padding:0;min-width:0}legend{padding:0;margin-bottom:10px}form>fieldset>legend{font:400 1.75rem/1.1 "EB Garamond",serif;margin-bottom:14px}
+.opts{border:1px solid var(--outline);border-radius:4px;background:var(--paper)}.opts li+li{border-top:1px solid var(--line)}
+.opt{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;min-height:60px;padding:10px 14px;cursor:pointer}.opt b{display:block;font-weight:600}.opt small{display:block;color:var(--ink2);font-size:14px;line-height:1.35}.opt em{font-style:normal;font-weight:600;white-space:nowrap}
+.opt:has(:checked){background:var(--low);box-shadow:3px 0 0 var(--pc) inset}
+input[type=radio],input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--pc);flex:none}
+.locker{border-left:2px solid var(--pc);padding-left:16px;margin:-8px 0 26px}.locker fieldset{margin:0}
+.code6 input{max-width:190px;font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.check label{display:flex;gap:12px;align-items:center;min-height:44px}.err{color:#8c1d18;font-weight:600;margin:6px 0 0}
+.sum{margin:0 0 20px}.sum div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-bottom:1px solid var(--line)}.sum dt{color:var(--ink2)}.sum dd{margin:0;text-align:right;font-weight:500}
+.sum .big-sum{border:0;align-items:baseline;padding-top:14px}.big-sum dt{color:var(--ink)}.sum .big-sum dd{font:400 2rem/1 "EB Garamond",serif}
+.cartrow{align-items:start}.qty{display:flex;align-items:center;margin-top:8px;gap:4px}.qty button{min-width:44px;min-height:44px;border:1px solid var(--outline);background:var(--paper);border-radius:4px;cursor:pointer}.qty span{min-width:34px;text-align:center}.qty .rm{border:0;background:none;text-decoration:underline;text-underline-offset:.2em;padding:0 10px;font-size:15px}
+.code{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:22px}.code .field{margin:0}
+.product{display:grid;gap:26px;padding-bottom:64px}.stage{background:var(--low);margin:0 -20px;height:380px;padding:22px}.buy h1{font-size:clamp(2.25rem,1.6rem + 2.6vw,3.75rem);line-height:1.02}
+.say{font:400 1.5rem/1.2 "EB Garamond",serif;color:var(--primary);margin:12px 0 22px}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sizes.three{grid-template-columns:repeat(3,1fr)}.sizes legend{margin-bottom:10px}.sizes label{position:relative;cursor:pointer}.sizes input{position:absolute;opacity:0;inset:0;width:100%;height:100%}.sizes span{display:block;border:1px solid var(--outline);border-radius:4px;background:var(--paper);padding:12px 14px;min-height:64px}.sizes b{display:block;font:400 1.5rem/1.15 "EB Garamond",serif}.sizes small{color:var(--ink2)}
+.sizes :checked+span{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 -3px 0 var(--pc) inset}.sizes :focus-visible+span{outline:2px solid var(--primary);outline-offset:3px}
+.promo{margin-bottom:18px;font-size:14px;color:var(--ink2)}.promo b{font:400 2rem/1.1 "EB Garamond",serif;color:var(--ink)}
+.status{border-left:2px solid var(--pc);padding:6px 0 6px 12px;margin-top:14px}.after{margin:16px 0 20px}
+.buy details{border-top:1px solid var(--line)}.buy details:last-child{border-bottom:1px solid var(--line)}.buy summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}.buy details p{padding-bottom:16px;color:var(--ink2)}
+.voucher{background:var(--inv);color:var(--inv-on);border-radius:4px;padding:26px 24px;min-height:250px;display:flex;flex-direction:column;align-self:start}.vb{font:400 1.375rem/1 "EB Garamond",serif}.va{font:400 5rem/1 "EB Garamond",serif;letter-spacing:-.03em;margin-top:auto;padding-top:34px}.vm{font:400 1.25rem/1.2 "EB Garamond",serif;margin-top:16px}.vc{margin-top:22px;font-size:14px;letter-spacing:.04em}
+.two .lead{margin:0 0 26px}.hint+.btn{margin-top:16px}.cardbox{margin-top:30px}.log li{display:grid;grid-template-columns:84px 1fr;padding:12px 0;border-bottom:1px solid var(--line)}.log small{display:block;color:var(--ink2)}
+.next{counter-reset:n}.next li{padding:12px 0;border-bottom:1px solid var(--line)}
+.mail{max-width:640px;padding-top:28px;padding-bottom:40px}.mail .h{margin-top:0}.mrow{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.mail .rows{margin:20px 0}
+.foot a{display:inline-block;padding:4px 0;margin-right:12px}
+@media(min-width:900px){
+ .two{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:72px;padding-top:16px}.two .side{position:sticky;top:24px;align-self:start;margin-top:40px;padding:32px 34px 36px}.voucher{margin-top:40px;min-height:360px;padding:36px}
+ .product{grid-template-columns:7fr 6fr;gap:64px;padding-top:16px}.stage{margin:0;height:620px;padding:40px;position:sticky;top:24px}.buy{padding-top:32px}
+ .others{display:block;margin-top:44px;max-width:420px}.others a{display:flex;justify-content:space-between;align-items:baseline;min-height:52px;padding:12px 4px;border-top:1px solid var(--line);text-decoration:none}.others li:last-child a{border-bottom:1px solid var(--line)}.others span{font:400 1.5rem/1 "EB Garamond",serif}.others small{font-size:14px;color:var(--ink2)}.others a:hover span{color:var(--primary);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+ .start .a-head{position:static}
+ .mail{padding-top:48px}.mail .note{padding:40px 44px}
+}
+@media(max-width:359px){.qty{flex-wrap:wrap}.code{grid-template-columns:1fr}}

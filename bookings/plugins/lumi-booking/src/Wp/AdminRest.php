@@ -45,6 +45,7 @@ final class AdminRest
         }
         (new WpdbSlotRepository())->releaseByBooking((int) $row['id']);
         $store->markCancelled((int) $row['id']);
+        do_action('lumi_booking_cancelled', $row);
         // Mail to atrapa (Mailpit); jego błąd nie cofa odwołania.
         $mailed = false;
         try {

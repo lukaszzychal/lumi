@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lumi\Booking\Tests\Mail;
 
+use Lumi\Booking\Mail\MailSection;
 use Lumi\Booking\Mail\VisitMail;
 use Lumi\Booking\Mail\VisitMailData;
 use Lumi\Booking\Tests\Support\Fixtures;
@@ -72,5 +73,37 @@ final class VisitMailTest extends TestCase
         self::assertStringContainsString('<html lang="pl">', $html);
         self::assertStringContainsString('<title>Twoja wizyta w Studio Lumi: 01.12.2026 10:30</title>', $html);
         self::assertDoesNotMatchRegularExpression('/<(img|script|link|iframe)\b|url\(/i', $html);
+    }
+
+    #[Test]
+    public function thank_you_after_the_visit_invites_back_and_carries_extra_sections(): void
+    {
+        $section = new MailSection('Polecamy po tej wizycie', 'Marta poleca do domu:', [['Maska <b>z keratyną</b>', 'Raz w tygodniu, 69 zł']], ['Zobacz zestaw', 'https://lumi.test/sklep/?wizyta=odbudowa&x=1']);
+        $mail = VisitMail::thankYou($this->data(), [$section]);
+        self::assertSame('Dziękujemy za wizytę w Studio Lumi: 01.12.2026 10:30', $mail->subject);
+        foreach ([$mail->text, $mail->html] as $body) {
+            foreach (['Anna', 'Strzyżenie damskie', 'Jakub', 'Polecamy po tej wizycie', 'Marta poleca do domu:', 'Raz w tygodniu, 69 zł', 'https://lumi.test/rezerwacja/'] as $part) {
+                self::assertStringContainsString($part, $body);
+            }
+            self::assertStringNotContainsString('token=', $body, 'nothing to cancel after the visit');
+        }
+        self::assertStringContainsString('https://lumi.test/sklep/?wizyta=odbudowa&x=1', $mail->text);
+        self::assertStringContainsString('href="https://lumi.test/sklep/?wizyta=odbudowa&amp;x=1"', $mail->html);
+        self::assertStringContainsString('&lt;b&gt;z keratyną&lt;/b&gt;', $mail->html, 'section text is escaped');
+    }
+
+    #[Test]
+    public function thank_you_without_sections_still_reads_well(): void
+    {
+        $mail = VisitMail::thankYou($this->data(), []);
+        self::assertStringContainsString('Umów kolejną wizytę', $mail->html);
+        self::assertStringNotContainsString('Polecamy', $mail->text);
+    }
+
+    #[Test]
+    public function a_section_link_must_be_a_web_address(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new MailSection('X', '', [], ['Klik', 'javascript:alert(1)']);
     }
 }

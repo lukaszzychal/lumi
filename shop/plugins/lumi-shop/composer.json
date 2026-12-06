@@ -1,0 +1,12 @@
+{
+  "name": "lumi/shop",
+  "description": "Studio Lumi (demo): shop plugin for WooCommerce. src/Domain is plain PHP without WordPress functions.",
+  "type": "wordpress-plugin",
+  "license": "MIT",
+  "require": { "php": ">=8.4" },
+  "require-dev": { "phpunit/phpunit": "^12.0" },
+  "autoload": { "psr-4": { "Lumi\\Shop\\": "src/" } },
+  "autoload-dev": { "psr-4": { "Lumi\\Shop\\Tests\\": "tests/" } },
+  "scripts": { "test": "phpunit" },
+  "config": { "sort-packages": true }
+}

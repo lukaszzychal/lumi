@@ -1,0 +1,222 @@
+{
+  "date": "2026-12-06T16:00:29.674Z",
+  "base": "http://localhost:8081",
+  "results": [
+    {
+      "width": 320,
+      "path": "/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/sklep/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/produkt/matowa-pasta-do-wlosow/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/produkt/szampon-do-wlosow-farbowanych/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/karta-podarunkowa/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/odstapienie/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/regulamin/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/dostawa-i-zwroty/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/polityka-prywatnosci/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/rezerwacja/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/koszyk/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "path": "/zamowienie/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/sklep/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/produkt/matowa-pasta-do-wlosow/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/produkt/szampon-do-wlosow-farbowanych/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/karta-podarunkowa/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/odstapienie/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/regulamin/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/dostawa-i-zwroty/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/polityka-prywatnosci/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/rezerwacja/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/koszyk/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 390,
+      "path": "/zamowienie/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/sklep/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/produkt/matowa-pasta-do-wlosow/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/produkt/szampon-do-wlosow-farbowanych/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/karta-podarunkowa/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/odstapienie/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/regulamin/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/dostawa-i-zwroty/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/polityka-prywatnosci/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/rezerwacja/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/koszyk/",
+      "violations": [],
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "path": "/zamowienie/",
+      "violations": [],
+      "overflow": 0
+    }
+  ]
+}

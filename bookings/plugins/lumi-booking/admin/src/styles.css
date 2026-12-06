@@ -41,6 +41,10 @@
 .lp-table thead th { padding: 0; }
 .lp-day { width: 100%; min-height: 48px; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: var(--lp-line); text-underline-offset: 4px; }
 .lp-day:hover { background: var(--lp-primary-soft); }
+.lp-table td:has(> .lp-cell) { padding: 0; }
+.lp-cell { display: block; width: 100%; min-height: 48px; padding: .75rem .6rem; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.lp-cell:hover { background: var(--lp-primary-soft); }
+.lp-cell:focus-visible, .lp-day:focus-visible { outline: 3px solid var(--lp-primary); outline-offset: -3px; }
 .lp-num { display: block; font-family: "EB Garamond", Georgia, serif; font-size: 1.6rem; line-height: 1.1; }
 .lp-unit { display: block; font-size: .8rem; color: var(--lp-muted); margin-bottom: .4rem; }
 .lp-bar { display: block; height: 6px; border-radius: 3px; background: var(--lp-primary-soft); overflow: hidden; }

@@ -42,7 +42,9 @@ final class Hardening
             return;
         }
         $private = function_exists('is_page') && is_page('odwolanie'); // adres z tokenem: bez Referer i bez cache
-        foreach (self::headers($private) as $name => $value) {
+        // Extension point for other plugins on the same site (e.g. a payment provider's script and frame sources).
+        $headers = (array) apply_filters('lumi_security_headers', self::headers($private), $private);
+        foreach ($headers as $name => $value) {
             header($name . ': ' . $value);
         }
     }

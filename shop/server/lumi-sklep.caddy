@@ -1,0 +1,13 @@
+# A3 "Lumi Sklep" (Portfolio360). Goes to /srv/proxy/sites/lumi-sklep.caddy.
+lumi-sklep.lukaszzychal.dev {
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy lumi-sklep-wordpress-1:80
+}
