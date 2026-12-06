@@ -26,7 +26,7 @@ const axe = async (page, label) => {
   check(v.length === 0, `axe, ${label}: ${v.join(', ') || 0}`);
 };
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'pl-PL' });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));

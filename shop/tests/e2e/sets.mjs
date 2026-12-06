@@ -14,7 +14,7 @@ let failed = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) failed++; };
 const text = async (page, sel) => (await page.locator(sel).allInnerTexts()).join(' | ').replace(/\s+/g, ' ').trim();
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 
 // 1. Without JavaScript: the note still switches visits and adds a set.
 {

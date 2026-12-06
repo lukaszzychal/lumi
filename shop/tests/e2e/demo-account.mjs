@@ -12,7 +12,7 @@ mkdirSync(out, { recursive: true });
 let failed = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) failed++; };
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'pl-PL' });
 await page.goto(`${base}/wp-login.php`);
 await page.fill('#user_login', 'demo');

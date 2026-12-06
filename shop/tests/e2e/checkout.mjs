@@ -13,7 +13,7 @@ const payIndex = process.argv.indexOf('--pay');
 const pay = payIndex > 0 ? process.argv[payIndex + 1] : null;
 mkdirSync(out, { recursive: true });
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'pl-PL' });
 const page = await ctx.newPage();
 const problems = [];

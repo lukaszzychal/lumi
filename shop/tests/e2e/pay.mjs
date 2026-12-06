@@ -12,7 +12,7 @@ const out = process.argv[4] ?? 'shots';
 const mailpit = process.env.MAILPIT ?? 'http://localhost:8026';
 mkdirSync(out, { recursive: true });
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'pl-PL' });
 const page = await ctx.newPage();
 const errors = [];

@@ -73,7 +73,7 @@ const slot2 = await freeSlot(1);
 const again = await rest('/bookings', { method: 'POST', nonce, body: booking(slot2, { gift_code: code }, `again-${Date.now()}@example.com`) });
 check(again.status === 201 && /zarezerwowaliśmy 120,00 zł/.test(zl((again.data.notes ?? []).join(' '))), `after the cancellation the full 120 zł can be held again: ${again.status}`);
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'pl-PL' });
 await page.goto(`${base}/wp-login.php`);
 await page.fill('#user_login', process.env.WP_ADMIN_USER ?? 'lumi_admin');
