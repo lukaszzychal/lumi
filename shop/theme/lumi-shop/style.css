@@ -650,3 +650,32 @@ Text Domain: lumi-shop
 	margin: 0.5rem 0 1.5rem;
 	color: var(--wp--preset--color--ink-muted);
 }
+
+/* Online withdrawal (mock-up 08): form on the left, "what happens next" beside it from tablet up. */
+.lumi-withdraw {
+	display: grid;
+	gap: 2rem;
+	padding-block: 2rem 1rem;
+}
+@media (min-width: 768px) {
+	.lumi-withdraw { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 3rem; }
+}
+.lumi-withdraw h1 { margin: 0 0 0.75rem; font-family: var(--wp--preset--font-family--serif); font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; }
+.lumi-withdraw h2 { font-size: 1.125rem; margin: 1.5rem 0 0.75rem; }
+.lumi-withdraw-lead { font-size: 1.0625rem; }
+.lumi-withdraw-status { padding: 0.875rem 1rem; border-left: 3px solid var(--wp--preset--color--primary-container); background: var(--wp--preset--color--surface-low); }
+.lumi-withdraw-form fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.lumi-withdraw-form legend { font-weight: 600; margin-bottom: 0.5rem; }
+.lumi-withdraw-check label { display: flex; gap: 0.625rem; align-items: flex-start; min-height: 44px; padding-block: 0.5rem; cursor: pointer; }
+.lumi-withdraw-check input { width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; accent-color: var(--wp--preset--color--primary-container); }
+.lumi-withdraw-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 0 0 1.25rem; }
+.lumi-withdraw-facts div { padding: 0.75rem; background: var(--wp--preset--color--surface-low); border-radius: 4px; }
+.lumi-withdraw-facts dt { font-size: 0.8125rem; color: var(--wp--preset--color--ink-muted); }
+.lumi-withdraw-facts dd { margin: 0.125rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.lumi-withdraw-side { padding: 1.25rem; background: var(--wp--preset--color--surface-low); border-radius: 4px; align-self: start; }
+.lumi-withdraw-side h2 { margin-top: 0; }
+.lumi-withdraw-side ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+.lumi-withdraw-side li + li { margin-top: 0.5rem; }
+.lumi-withdraw-note { font-size: 0.8125rem; color: var(--wp--preset--color--ink-muted); margin: 0; }
+.lumi-footer-links a { display: inline-block; padding-block: 0.375rem; }
+.lumi-withdraw-check { margin: 0; }

@@ -40,6 +40,8 @@ final class Cli
         }
         $this->giftCard();
         $this->promotionAndCoupon();
+        $page = get_page_by_path('odstapienie');
+        wp_insert_post(['ID' => $page?->ID ?? 0, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'odstapienie', 'post_title' => 'Odstąp od umowy', 'post_content' => '<!-- wp:lumi-shop/withdrawal /-->']);
         \WP_CLI::success("Catalogue ready: {$count} products and the gift card, images: {$style}.");
     }
 
