@@ -32,7 +32,7 @@ Stan: **wdrożone 2026-12-06** (bez kluczy Stripe: płatności czekają na krok 
 - EN: “The cosmetics the salon recommends at the chair, with the stylist's note, sets, parcel lockers and a gift card for services. Card or BLIK payments in test mode only (card 4242 4242 4242 4242, BLIK 123456). A custom WooCommerce plugin. The data resets daily at 3:00. The site is in Polish.” Link: “View the shop”.
 
 ## Aktualizacja
-`server/demo-reset.sh` (czysty stan), `make release` lokalnie i skopiowanie plików, `docker compose up -d --wait`, `server/snapshot.sh`, sprawdzenie strony. Tabele wtyczki (karty podarunkowe, odstąpienia) i schemat A2 aktualizują się same przy pierwszym żądaniu (`maybeUpgrade`).
+`server/demo-reset.sh` (czysty stan), `make release` lokalnie i skopiowanie plików, `docker compose up -d --force-recreate --wait`, `server/snapshot.sh`, sprawdzenie strony. Po usunięciu i ponownym wgraniu katalogu w `build/` kontenery trzeba odtworzyć (`--force-recreate`), bo trzymają podpięty stary katalog. Tabele wtyczki (karty podarunkowe, odstąpienia) i schemat A2 aktualizują się same przy pierwszym żądaniu (`maybeUpgrade`).
 
 ## Wycofanie
 Usunąć plik Caddy i przeładować Caddy (sklep znika, inne dema działają), potem `docker compose stop` w katalogu projektu. Endpoint webhooka w Stripe wyłączyć.
