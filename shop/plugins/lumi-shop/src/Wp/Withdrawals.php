@@ -196,7 +196,13 @@ final class Withdrawals
             $body = '<p>Ktoś (zapewne Ty) poprosił o odstąpienie od umowy dla zamówienia ' . (int) $order->get_id() . '.</p>'
                 . '<p><a href="' . esc_url($url) . '" style="color:#9E4F2A;font-weight:bold">Przejdź do odstąpienia</a> (link działa 24 godziny).</p>'
                 . '<p>Jeśli to nie Ty, zignoruj tę wiadomość; nic się nie stanie.</p>';
-            $mailer->send($order->get_billing_email(), 'Odstąpienie od umowy: zamówienie ' . $order->get_id(), $mailer->wrap_message('Odstąpienie od umowy', $body), ['Content-Type: text/html; charset=UTF-8']);
+            $subject = 'Odstąpienie od umowy: zamówienie ' . $order->get_id();
+            $mailer->send($order->get_billing_email(), $subject, $mailer->wrap_message('Odstąpienie od umowy', $body), ['Content-Type: text/html; charset=UTF-8']);
+            if (DemoMailbox::enabled()) {
+                // Demo only: the mailbox is private, so the visitor sees the link here (a real shop answers the same either way).
+                self::$view = ['kind' => 'sent', 'preview' => DemoMailbox::render([['subject' => $subject, 'html' => $body]])];
+                return;
+            }
         }
         self::$view = ['kind' => 'sent'];
     }

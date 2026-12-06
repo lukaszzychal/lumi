@@ -680,3 +680,17 @@ Text Domain: lumi-shop
 .lumi-withdraw-note { font-size: 0.8125rem; color: var(--wp--preset--color--ink-muted); margin: 0; }
 .lumi-footer-links a { display: inline-block; padding-block: 0.375rem; }
 .lumi-withdraw-check { margin: 0; }
+
+/* Demo mail preview (the test mailbox is private on the public demo). */
+.lumi-demo-mail {
+	margin: 1.5rem 0;
+	padding: 1rem 1.25rem;
+	border: 1px dashed var(--wp--preset--color--primary-container);
+	border-radius: 4px;
+	background: var(--wp--preset--color--surface-low);
+}
+.lumi-demo-mail h2 { margin: 0 0 0.25rem; font-size: 1.125rem; }
+.lumi-demo-mail > p { margin: 0 0 0.75rem; color: var(--wp--preset--color--ink-muted); font-size: 0.9375rem; }
+.lumi-demo-mail summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.lumi-demo-mail-body { padding: 0.5rem 0 0; overflow-wrap: anywhere; }
+.lumi-demo-mail-body a { color: var(--wp--preset--color--primary-container); font-weight: 600; }

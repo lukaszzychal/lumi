@@ -41,7 +41,10 @@ const request = async (number, mail) => {
   await page.getByLabel('E-mail podany przy zamówieniu').fill(mail);
   await page.getByRole('button', { name: 'Wyślij link' }).click();
   await page.waitForLoadState('load');
-  return flat(await page.locator('.lumi-withdraw-main').innerText());
+  return {
+    status: flat(await page.locator('.lumi-withdraw-status').first().innerText()),
+    preview: await page.locator('.lumi-demo-mail a[href*="odstapienie"]').count(),
+  };
 };
 await page.goto(`${base}/odstapienie/`);
 await axe(page, 'step 1');
@@ -49,7 +52,10 @@ await page.screenshot({ path: `${out}/withdraw-1.png`, fullPage: true });
 const before = (await mails('Odstąpienie od umowy: zamówienie')).length;
 const wrong = await request(orderId, 'ktos-inny@example.com');
 const right = await request(orderId, email.toUpperCase());
-check(wrong === right && /Jeśli numer zamówienia i adres e-mail się zgadzają/.test(right), 'step 1 answers the same for wrong and right data');
+check(wrong.status === right.status && /Jeśli numer zamówienia i adres e-mail się zgadzają/.test(right.status), 'step 1 answers the same for wrong and right data');
+// Demo only (lumi_mail_preview): the visitor cannot open the test mailbox, so the link is shown for matching data.
+check(wrong.preview === 0 && right.preview === 1, `demo mail preview only for matching data (wrong ${wrong.preview}, right ${right.preview})`);
+await axe(page, 'step 1 with the demo mail preview');
 await page.waitForTimeout(1500);
 const sent = await mails('Odstąpienie od umowy: zamówienie');
 check(sent.length === before + 1, `exactly one link e-mail, to the order's address (${sent.length - before})`);

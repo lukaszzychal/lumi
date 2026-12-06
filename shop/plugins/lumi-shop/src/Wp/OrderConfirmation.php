@@ -29,6 +29,7 @@ final class OrderConfirmation
         if ($order === null || $order->get_total() <= 0) {
             return $html;
         }
+        $html .= DemoMailbox::forOrder($order);
         $method = $order->get_payment_method_title();
         if ($order->is_paid()) {
             $text = sprintf('Płatność (%s) jest potwierdzona.', $method);

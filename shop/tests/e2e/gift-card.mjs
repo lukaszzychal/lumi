@@ -88,6 +88,10 @@ for (let i = 0; i < 15 && !mail; i++) {
 const code = mail?.HTML.match(/LUMI-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}/)?.[0];
 check(Boolean(code) && /300 zł|300 zł/.test(mail.Subject), `recipient e-mail "${mail?.Subject}" with code ${code ? code.slice(0, 9) + '…' : 'none'}`);
 check(Boolean(mail) && mail.HTML.includes('Na nową fryzurę. Anna'), 'the message from the buyer is in the e-mail');
+// Demo only (lumi_mail_preview): the order page shows the same code, because visitors cannot open the test mailbox.
+await page.reload();
+const preview = await page.locator('.lumi-demo-mail').innerText().catch(() => '');
+check(Boolean(code) && preview.includes(code), 'the order confirmation shows the e-mailed code (demo mail preview)');
 console.log(`CODE ${code ?? ''}`);
 console.log(`ORDER ${new URL(page.url()).pathname.match(/order-received\/(\d+)/)?.[1] ?? ''}`);
 

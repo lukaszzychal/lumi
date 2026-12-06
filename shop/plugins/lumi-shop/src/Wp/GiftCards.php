@@ -219,6 +219,7 @@ final class GiftCards
             . '<p>Podaj go przy rezerwacji online albo w salonie. Kartę można wykorzystać na kilka wizyt, aż skończy się kwota.</p>'
             . '<p><a href="' . esc_url(home_url('/rezerwacja/')) . '" style="color:#9E4F2A;font-weight:bold">Umów wizytę</a></p>';
         $subject = 'Karta podarunkowa Studio Lumi: ' . $amount;
+        DemoMailbox::keep($order, $subject . ' (do: ' . $gift['email'] . ')', $body);
         return (bool) $mailer->send($gift['email'], $subject, $mailer->wrap_message('Karta na usługi', $body), ['Content-Type: text/html; charset=UTF-8']);
     }
 }

@@ -15,7 +15,7 @@ final class WithdrawalView
         ob_start();
         echo '<div class="lumi-withdraw"><div class="lumi-withdraw-main"><h1>Odstąp od umowy</h1>';
         match ($v['kind']) {
-            'sent' => print('<p class="lumi-withdraw-status" role="status">Jeśli numer zamówienia i adres e-mail się zgadzają, wysłaliśmy na ten adres link do odstąpienia. Działa 24 godziny.</p>'),
+            'sent' => print('<p class="lumi-withdraw-status" role="status">Jeśli numer zamówienia i adres e-mail się zgadzają, wysłaliśmy na ten adres link do odstąpienia. Działa 24 godziny.</p>' . ($v['preview'] ?? '')),
             'invalid' => print('<p class="lumi-withdraw-status" role="alert">Ten link jest nieważny albo wygasł. Poproś o nowy poniżej.</p>' . self::requestForm()),
             'late' => print('<p class="lumi-withdraw-status" role="alert">Termin na odstąpienie od tego zamówienia minął ' . esc_html(wp_date('j.m.Y', Withdrawals::deadline($v['order'])->end()->getTimestamp())) . '. Jeśli coś jest nie tak z produktem, napisz do salonu: reklamację rozpatrzymy osobno.</p>'),
             'done' => print(self::done($v['order'], $v['record'])),
