@@ -28,6 +28,7 @@ add_action('plugins_loaded', [\Lumi\Shop\Wp\GiftCardStore::class, 'maybeUpgrade'
 \Lumi\Shop\Wp\GiftCards::register();
 \Lumi\Shop\Wp\GiftCardBooking::register();
 \Lumi\Shop\Wp\GiftCardSettlement::register();
+\Lumi\Shop\Wp\PriceTracking::register();
 \Lumi\Shop\Wp\TestModeCopy::register();
 \Lumi\Shop\Wp\Security::register();
 \Lumi\Shop\Wp\Storefront::register();

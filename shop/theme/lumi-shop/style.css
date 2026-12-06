@@ -631,3 +631,22 @@ Text Domain: lumi-shop
 .lumi-gift-teaser a:focus-visible {
 	outline-color: var(--wp--preset--color--surface);
 }
+/* Omnibus line under a reduced price. */
+.lumi-omnibus {
+	display: block;
+	margin-top: 0.25rem;
+	font: 400 0.8125rem/1.35 var(--wp--preset--font-family--sans);
+	color: var(--wp--preset--color--ink-muted);
+}
+/* WooCommerce's sale badge in brand colours (its default olive fails contrast: 3.4:1). */
+.onsale,
+.wc-block-components-product-sale-badge {
+	background: var(--wp--preset--color--primary-container) !important;
+	color: #fff !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+}
+.lumi-coupon-hint {
+	margin: 0.5rem 0 1.5rem;
+	color: var(--wp--preset--color--ink-muted);
+}

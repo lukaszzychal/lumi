@@ -39,7 +39,38 @@ final class Cli
             $count++;
         }
         $this->giftCard();
+        $this->promotionAndCoupon();
         \WP_CLI::success("Catalogue ready: {$count} products and the gift card, images: {$style}.");
+    }
+
+    /**
+     * Demo promotion with a believable price history (the shampoo 250 ml: 49 zł, a short 45 zł offer 20 days ago,
+     * 15% off for the last 3 days), so the Omnibus line has something real to show, and a demo discount code.
+     */
+    private function promotionAndCoupon(): void
+    {
+        $variation = wc_get_product(wc_get_product_id_by_sku('LUMI-SH-COLOR-250'));
+        if ($variation instanceof \WC_Product_Variation) {
+            $variation->set_sale_price('41.65');
+            $variation->save();
+            $day = DAY_IN_SECONDS;
+            $now = time();
+            update_post_meta($variation->get_id(), PriceTracking::META, [[$now - 90 * $day, 4900], [$now - 20 * $day, 4500], [$now - 15 * $day, 4900], [$now - 3 * $day, 4165]]);
+            \WC_Product_Variable::sync($variation->get_parent_id());
+        }
+        $id = wc_get_coupon_id_by_code('WITAJ10');
+        $coupon = new \WC_Coupon($id ?: 0);
+        $coupon->set_code('WITAJ10');
+        $coupon->set_description('Demo: 10% na zakupy od 100 zł, raz na adres e-mail.');
+        $coupon->set_discount_type('percent');
+        $coupon->set_amount('10');
+        $coupon->set_minimum_amount('100');
+        $coupon->set_usage_limit_per_user(1);
+        $coupon->set_individual_use(false);
+        $coupon->set_exclude_sale_items(false);
+        $coupon->set_product_ids([]);
+        $coupon->set_excluded_product_ids(array_filter([wc_get_product_id_by_sku(GiftCards::SKU)]));
+        $coupon->save();
     }
 
     /** Gift card for services: virtual, one variation per value, bought only through its own page. */
