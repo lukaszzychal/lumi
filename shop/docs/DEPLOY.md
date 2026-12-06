@@ -1,6 +1,6 @@
 # Wdrożenie A3 (sklep) na serwer demo (runbook)
 
-Stan: **przygotowane, niewdrożone** (próba generalna lokalnie 2026-12-06). Serwer: wspólny serwer demo (alias `portfolio-demo`), ten sam co A2. Wdrożenie, DNS, Caddy i zmiany w Stripe tylko po wyraźnej zgodzie autora.
+Stan: **wdrożone 2026-12-06** (bez kluczy Stripe: płatności czekają na krok 6). A2 na serwerze zaktualizowane tego samego dnia (schemat 3, kopia poprzedniej wersji w `/srv/apps/lumi-rezerwacje.previous-*.2026-12-06`). Serwer: wspólny serwer demo (alias `portfolio-demo`), ten sam co A2. Wdrożenie, DNS, Caddy i zmiany w Stripe tylko po wyraźnej zgodzie autora.
 
 ## Co gdzie działa
 | Element | Rozwiązanie |
@@ -21,7 +21,7 @@ Stan: **przygotowane, niewdrożone** (próba generalna lokalnie 2026-12-06). Ser
 3. Na serwerze: katalogi `/srv/apps/lumi-sklep` i `/srv/demo-golden/lumi-sklep` (właściciel `deploy`). Sprawdzić wolny port `8026` na `127.0.0.1` i wolne miejsce na dysku (drugi WordPress z bazą, ok. 1 GB).
 4. Skopiować `docker-compose*.yml`, `scripts/`, `server/`, `theme/`, `build/` i pusty katalog `plugins/lumi-shop/`.
 5. `server/install.sh` (tworzy `.env`, instaluje WordPress, WooCommerce, Stripe w przypiętych wersjach, katalog, strony, konto demo, zapisuje złoty stan).
-6. Stripe (tryb testowy, konto LuzCode sandbox): endpoint webhooka na adres z tabeli, zdarzenia z `scripts/stripe-listen.sh`. Autor wpisuje do `.env` na serwerze: `STRIPE_TEST_PUBLISHABLE_KEY`, `STRIPE_TEST_SECRET_KEY`, `STRIPE_TEST_WEBHOOK_SECRET`. Potem `docker compose up -d` (nowe zmienne) i `server/snapshot.sh`.
+6. Stripe (tryb testowy, konto LuzCode sandbox): autor wpisuje do `.env` na serwerze `STRIPE_TEST_PUBLISHABLE_KEY` i `STRIPE_TEST_SECRET_KEY` (edytorem, nie w czacie). Potem `server/stripe-webhook.sh`: zakłada endpoint webhooka na adres z tabeli (zdarzenia jak w `scripts/stripe-listen.sh`), zapisuje jego sekret do `.env` bez wypisywania, restartuje kontenery i zapisuje złoty stan. Klucz idzie do Stripe przez stdin, nie w argumentach procesu.
 7. Plik Caddy do `/srv/proxy/sites/`, sprawdzenie konfiguracji, przeładowanie Caddy.
 8. Wpis w `/etc/demo-reset/projects.conf` (wzór z A2), próbny reset.
 9. Weryfikacja na żywo: 200 i certyfikat; `noindex` i nagłówek `X-Robots-Tag`; nagłówki bezpieczeństwa (CSP pozwala tylko na Stripe w koszyku i zamówieniu); płatność kartą 4242 i BLIKIEM 123456 kończy się stroną potwierdzenia i mailem w Mailpit; webhook w Stripe ma odpowiedzi 200; paczkomat; karta podarunkowa i jej użycie przy rezerwacji; odstąpienie online; konto demo; Lighthouse i axe na telefonie.
