@@ -34,6 +34,26 @@ await page.screenshot({ path: `${out}/demo-orders.png` });
 
 await page.goto(`${base}/wp-admin/admin.php?page=lumi-gift-cards`);
 check(page.url().includes('page=lumi-gift-cards'), 'gift cards screen is open to the demo account');
+// The demo account can settle a visit paid with a gift card (its form posts to admin-post.php).
+const settle = page.locator('form.lumi-settle').first();
+if (await settle.count()) {
+  const held = await settle.locator('input[name="price"]').getAttribute('placeholder');
+  await settle.locator('input[name="price"]').fill(String(held || '100'));
+  await settle.getByRole('button', { name: 'Rozlicz' }).click();
+  await page.waitForLoadState('load');
+  const flash = await page.locator('.lumi-flash').first().innerText().catch(() => '');
+  check(page.url().includes('page=lumi-gift-cards') && /Rozliczone/.test(flash), `the demo account settles a visit: "${flash.slice(0, 80)}"`);
+} else {
+  console.log('skip settling: no visit waits for a gift card settlement');
+}
+
+// Week view: a cell opens that day.
+await page.goto(`${base}/wp-admin/admin.php?page=lumi-panel`);
+await page.getByRole('button', { name: 'Tydzień', exact: true }).click();
+const cell = page.locator('.lp-cell').first();
+await cell.waitFor();
+await cell.click();
+check(await page.locator('.lp-cell').count() === 0 && await page.getByRole('button', { name: 'Wg osób' }).getAttribute('aria-pressed') !== 'false', 'a week cell opens the day view');
 
 for (const path of ['admin.php?page=wc-orders', 'edit.php?post_type=product', 'admin.php?page=wc-settings', 'profile.php', 'index.php']) {
   const response = await page.goto(`${base}/wp-admin/${path}`);

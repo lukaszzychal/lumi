@@ -82,6 +82,7 @@ final class GiftCardSettlement
         echo '<div class="wrap lumi-gift-admin"><h1>Karty podarunkowe</h1><div class="lumi-gift-content">';
         self::printFlash();
         echo '<h2>Wizyty do rozliczenia kartą</h2>';
+        echo '<p>Przy rezerwacji z karty blokujemy cenę „od” usługi. Po wizycie wpisz cenę końcową i kliknij „Rozlicz”: karta pokryje, ile może, resztę klientka płaci na miejscu, a niewykorzystane saldo zostaje na karcie.</p>';
         $visits = self::visitsWithHolds();
         if ($visits === []) {
             echo '<p>Żadna umówiona wizyta nie czeka na rozliczenie kartą.</p>';

@@ -28,18 +28,18 @@ const range = computed(() => weekRange(props.overview.days));
               <template v-if="c.off">
                 <span class="lp-offtext">wolne</span>
               </template>
-              <template v-else>
+              <button v-else type="button" class="lp-cell" :aria-label="`${row.name}, ${dayShort(c.date)}: ${c.count} ${pluralVisits(c.count)}, obłożenie ${Math.round((c.load ?? 0) * 100)}%. Pokaż dzień`" @click="emit('openDay', c.date)">
                 <span class="lp-num">{{ c.count }}</span>
                 <span class="lp-unit">{{ pluralVisits(c.count) }}</span>
-                <span class="lp-bar" role="img" :aria-label="`Obłożenie ${Math.round((c.load ?? 0) * 100)}%`">
+                <span class="lp-bar">
                   <i :style="{ width: `${Math.round((c.load ?? 0) * 100)}%` }" />
                 </span>
-              </template>
+              </button>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p class="lp-note">Kliknij dzień, aby zobaczyć wizyty. Pasek pokazuje obłożenie dnia (godziny zajęte do godzin pracy). Dzień bez godzin pracy lub z urlopem jest oznaczony „wolne”.</p>
+    <p class="lp-note">Kliknij dzień lub komórkę, aby zobaczyć wizyty tego dnia. Pasek pokazuje obłożenie dnia (godziny zajęte do godzin pracy). Dzień bez godzin pracy lub z urlopem jest oznaczony „wolne”.</p>
   </section>
 </template>

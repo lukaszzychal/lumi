@@ -19,6 +19,7 @@ final class DemoOrders
     public static function register(): void
     {
         add_filter('lumi_demo_admin_pages', static fn (array $pages): array => [...$pages, self::SLUG, 'lumi-gift-cards']);
+        add_filter('lumi_demo_admin_actions', static fn (array $actions): array => [...$actions, 'lumi_gift_settle']);
         // WooCommerce keeps customers out of wp-admin and sends them to "My account"; the salon panel role belongs in wp-admin.
         add_filter('woocommerce_prevent_admin_access', static fn (bool $prevent): bool => $prevent && !current_user_can('lumi_manage_bookings'));
         add_filter('woocommerce_login_redirect', static fn (string $to, $user): string => $user instanceof \WP_User && $user->has_cap('lumi_manage_bookings') ? admin_url('admin.php?page=lumi-panel') : $to, 10, 2);
