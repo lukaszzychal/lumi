@@ -96,7 +96,7 @@ final class GiftCardSettlement
                     esc_html(wp_date('D j.m, H:i', $start->getTimestamp())),
                     esc_html(get_the_title((int) $v['service_id'])),
                     esc_html(get_the_title((int) $v['staff_id'])),
-                    esc_html((string) $v['customer_name']),
+                    esc_html(DemoOrders::fullName((string) $v['customer_name'])),
                     esc_html((string) $v['last_four']),
                     esc_html(ServicePrice::format($ledger->available() + $ledger->heldFor(GiftCardBooking::visitRef((int) $v['id'])))),
                     esc_html(ServicePrice::format($ledger->heldFor(GiftCardBooking::visitRef((int) $v['id'])))),
@@ -132,9 +132,9 @@ final class GiftCardSettlement
         }
         $ledger = $store->ledger((int) $card['id']);
         $labels = [OperationType::Issue->value => 'wydana', OperationType::Hold->value => 'zarezerwowane na wizytę', OperationType::Release->value => 'zwolnione (odwołana wizyta)', OperationType::Settle->value => 'rozliczone'];
-        printf('<p role="status">Karta …%s dla: %s. Dostępne: <strong>%s</strong>.</p><ol>', esc_html((string) $card['last_four']), esc_html((string) $card['recipient_name']), esc_html(ServicePrice::format($ledger->available())));
+        printf('<p role="status">Karta …%s dla: %s. Dostępne: <strong>%s</strong>.</p><ol>', esc_html((string) $card['last_four']), esc_html(DemoOrders::fullName((string) $card['recipient_name'])), esc_html(ServicePrice::format($ledger->available())));
         foreach ($ledger->operations() as $op) {
-            printf('<li>%s: %s%s</li>', esc_html($labels[$op->type->value]), esc_html(ServicePrice::format($op->amount)), $op->visit !== null ? ' <small>(' . esc_html(str_replace('booking:', 'wizyta ', $op->visit)) . ')</small>' : '');
+            printf('<li>%s: %s%s</li>', esc_html($labels[$op->type->value]), esc_html(ServicePrice::format($op->amount)), $op->visit !== null ? ' <small>(' . esc_html(str_replace(['booking:', 'withdrawal:'], ['wizyta ', 'zwrócona, zamówienie '], $op->visit)) . ')</small>' : '');
         }
         echo '</ol>';
     }

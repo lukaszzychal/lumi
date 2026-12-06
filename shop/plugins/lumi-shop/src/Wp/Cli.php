@@ -40,8 +40,8 @@ final class Cli
         }
         $this->giftCard();
         $this->promotionAndCoupon();
-        $page = get_page_by_path('odstapienie');
-        wp_insert_post(['ID' => $page?->ID ?? 0, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'odstapienie', 'post_title' => 'Odstąp od umowy', 'post_content' => '<!-- wp:lumi-shop/withdrawal /-->']);
+        $this->page('odstapienie', 'Odstąp od umowy', '<!-- wp:lumi-shop/withdrawal /-->');
+        $this->legalPages();
         \WP_CLI::success("Catalogue ready: {$count} products and the gift card, images: {$style}.");
     }
 
@@ -73,6 +73,57 @@ final class Cli
         $coupon->set_product_ids([]);
         $coupon->set_excluded_product_ids(array_filter([wc_get_product_id_by_sku(GiftCards::SKU)]));
         $coupon->save();
+    }
+
+    private function page(string $slug, string $title, string $content): int
+    {
+        $page = get_page_by_path($slug);
+        return (int) wp_insert_post(['ID' => $page?->ID ?? 0, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => $slug, 'post_title' => $title, 'post_content' => $content]);
+    }
+
+    /**
+     * Sample terms and delivery/returns pages (Catalog/legal-pages.php), wired into WooCommerce so the checkout links
+     * the terms. WooCommerce's English sample returns page is replaced. The privacy page from the bookings demo gets a
+     * section about the shop.
+     */
+    private function legalPages(): void
+    {
+        /** @var array<string, array{title:string, paragraphs:list<string>}> $pages */
+        $pages = require dirname(__DIR__) . '/Catalog/legal-pages.php';
+        $ids = [];
+        foreach ($pages as $slug => $page) {
+            $ids[$slug] = $this->page($slug, $page['title'], self::blocks($page['paragraphs']));
+        }
+        $old = get_page_by_path('zwroty');
+        if ($old !== null && $old->ID !== $ids['dostawa-i-zwroty']) {
+            wp_delete_post($old->ID, true);
+        }
+        update_option('woocommerce_terms_page_id', $ids['regulamin']);
+        update_option('woocommerce_refund_returns_page_id', $ids['dostawa-i-zwroty']);
+
+        $privacy = get_page_by_path('polityka-prywatnosci');
+        if ($privacy !== null && !str_contains($privacy->post_content, 'lumi-shop-privacy')) {
+            $section = self::blocks([
+                '## Sklep',
+                'Zamówienie zapisuje imię, nazwisko, adres e-mail, telefon i adres dostawy albo wybrany paczkomat. Płatność obsługuje Stripe w trybie testowym: dane karty trafiają tylko do Stripe, sklep ich nie widzi. Skrypt Stripe ładuje się wyłącznie w koszyku i przy zamówieniu.',
+                'Listę paczkomatów pobiera serwer sklepu, więc przeglądarka nie łączy się z serwisami przewoźnika. Na publicznym demo zamówienia, karty podarunkowe i odstąpienia znikają codziennie o 3:00.',
+            ], 'lumi-shop-privacy');
+            wp_update_post(['ID' => $privacy->ID, 'post_content' => $privacy->post_content . "\n\n" . $section]);
+        }
+    }
+
+    /** Block markup from plain paragraphs ("## " starts a heading), optionally wrapped in a group with a class. @param list<string> $paragraphs */
+    private static function blocks(array $paragraphs, string $className = ''): string
+    {
+        $html = '';
+        foreach ($paragraphs as $text) {
+            $html .= str_starts_with($text, '## ')
+                ? "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . esc_html(substr($text, 3)) . "</h2>\n<!-- /wp:heading -->\n\n"
+                : "<!-- wp:paragraph -->\n<p>" . esc_html($text) . "</p>\n<!-- /wp:paragraph -->\n\n";
+        }
+        return $className === ''
+            ? $html
+            : '<!-- wp:group {"className":"' . $className . '"} -->' . "\n" . '<div class="wp-block-group ' . $className . '">' . $html . "</div>\n<!-- /wp:group -->";
     }
 
     /** Gift card for services: virtual, one variation per value, bought only through its own page. */

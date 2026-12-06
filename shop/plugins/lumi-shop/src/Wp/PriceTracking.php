@@ -6,6 +6,7 @@ namespace Lumi\Shop\Wp;
 
 use Lumi\Shop\Domain\GiftCard\ServicePrice;
 use Lumi\Shop\Domain\Pricing\PriceHistory;
+use Lumi\Shop\Domain\Pricing\UnitPrice;
 
 /**
  * Omnibus price information: every price change of a product or variation is recorded (also scheduled sales, which
@@ -20,7 +21,30 @@ final class PriceTracking
     public static function register(): void
     {
         add_action('woocommerce_after_product_object_save', [self::class, 'record']);
+        add_filter('woocommerce_get_price_html', [self::class, 'withUnitPrice'], 15, 2);
         add_filter('woocommerce_get_price_html', [self::class, 'withLowestPrice'], 20, 2);
+    }
+
+    /** "15,80 zł / 100 ml" under the price; a range for a variable product (e.g. in the shop grid). */
+    public static function withUnitPrice(string $html, \WC_Product $product): string
+    {
+        if ($html === '') {
+            return $html;
+        }
+        $products = $product instanceof \WC_Product_Variable ? array_filter(array_map('wc_get_product', $product->get_visible_children())) : [$product];
+        $units = [];
+        foreach ($products as $item) {
+            $ml = (int) $item->get_meta('_lumi_ml');
+            $unit = $item->get_price() === '' ? null : UnitPrice::per100Ml((int) round((float) $item->get_price() * 100), $ml);
+            if ($unit !== null) {
+                $units[] = $unit;
+            }
+        }
+        if ($units === []) {
+            return $html;
+        }
+        $text = min($units) === max($units) ? ServicePrice::format(min($units)) : ServicePrice::format(min($units)) . '–' . ServicePrice::format(max($units));
+        return $html . '<span class="lumi-unit-price">' . esc_html($text) . ' / 100 ml</span>';
     }
 
     public static function history(\WC_Product $product): PriceHistory

@@ -134,6 +134,7 @@ wp eval '
 '
 
 wp lumi-shop seed
+wp lumi demo-user  # public demo account (password in docs, data reset nightly)
 # Local http only: the gateway warns about the missing SSL certificate on every admin page. On a server with HTTPS
 # the warning never shows, and it should stay visible there if the certificate ever breaks.
 case "${SITE_URL}" in http://localhost*|http://127.0.0.1*) wp option update wc_stripe_show_ssl_notice no ;; esac
