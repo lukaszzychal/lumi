@@ -32,6 +32,8 @@ class SalonService extends Model
 
     protected $fillable = ['salon_id', 'service_id', 'price_grosz', 'duration_minutes', 'is_active'];
 
+    protected $attributes = ['is_active' => true];
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean', 'price_grosz' => 'integer', 'duration_minutes' => 'integer'];

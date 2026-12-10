@@ -33,6 +33,8 @@ class Client extends Model
 
     protected $fillable = ['salon_id', 'first_name', 'last_name', 'phone', 'email', 'sms_consent', 'notes'];
 
+    protected $attributes = ['sms_consent' => false];
+
     protected function casts(): array
     {
         return ['sms_consent' => 'boolean'];

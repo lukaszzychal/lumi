@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Domain\Access\Role;
 use App\Domain\Messaging\SmsGateway;
 use App\Features\Calendar\AppointmentPolicy;
+use App\Filament\TenantPolicy;
 use App\Features\Clients\ClientPolicy;
 use App\Features\Inventory\StockPolicy;
 use App\Features\Messaging\SandboxSmsGateway;
@@ -76,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function registerPolicies(): void
     {
+        Gate::policy(Tenant::class, TenantPolicy::class);
         Gate::policy(Appointment::class, AppointmentPolicy::class);
         Gate::policy(Client::class, ClientPolicy::class);
         Gate::policy(Salon::class, SalonPolicy::class);

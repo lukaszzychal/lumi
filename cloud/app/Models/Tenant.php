@@ -30,6 +30,8 @@ class Tenant extends Model
 
     protected $fillable = ['name', 'slug', 'plan', 'is_demo', 'trial_ends_at'];
 
+    protected $attributes = ['plan' => 'start', 'is_demo' => false];
+
     protected function casts(): array
     {
         return [

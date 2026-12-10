@@ -43,6 +43,9 @@ class User extends Authenticatable implements FilamentUser
 
     protected $hidden = ['password', 'remember_token'];
 
+    /** Defaults mirror the schema, so a freshly created model answers without a reload. */
+    protected $attributes = ['is_platform_admin' => false, 'is_demo' => false];
+
     protected static function booted(): void
     {
         static::addGlobalScope('tenant', function (Builder $builder): void {

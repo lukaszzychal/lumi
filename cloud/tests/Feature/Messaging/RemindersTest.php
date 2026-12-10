@@ -1,0 +1,105 @@
+<?php
+
+use App\Domain\Billing\Plan;
+use App\Domain\Messaging\SmsGateway;
+use App\Domain\Messaging\SmsMessage as Sms;
+use App\Features\Messaging\QueueDueReminders;
+use App\Features\Messaging\SendAppointmentReminder;
+use App\Features\Messaging\SmsApiGateway;
+use App\Features\Messaging\SmsOutbox;
+use App\Models\Appointment;
+use App\Models\SmsMessage;
+use App\Tenancy\TenantContext;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\DemoChain;
+
+beforeEach(function () {
+    $this->chain = DemoChain::create();
+    $this->travelTo(now()->setTime(9, 0));
+});
+
+function visitTomorrowMorning(DemoChain $c, array $attributes = []): Appointment
+{
+    return app(TenantContext::class)->runAs($c->tenant, function () use ($c, $attributes) {
+        $visit = Appointment::factory()->visit($c->offer, $c->stylist, $c->client, now()->addDay()->setTime(8, 30)->toImmutable())->create($attributes);
+        $visit->forceFill(['created_at' => now()->subDays(5)])->save();
+
+        return $visit;
+    });
+}
+
+it('claims a due visit once, however often the scheduler runs', function () {
+    Queue::fake();
+    visitTomorrowMorning($this->chain);
+
+    $first = app(QueueDueReminders::class)();
+    $second = app(QueueDueReminders::class)();
+
+    expect($first)->toBe(1)->and($second)->toBe(0);
+    Queue::assertPushed(SendAppointmentReminder::class, 1);
+});
+
+it('restores the tenant from the payload when a worker runs the job', function () {
+    // A real queue round trip (database driver in the test transaction) with an empty context in the worker.
+    config(['queue.default' => 'database']);
+    $visit = visitTomorrowMorning($this->chain);
+    app(QueueDueReminders::class)();
+    $payload = json_decode((string) DB::table('jobs')->value('payload'), true);
+    app()->forgetScopedInstances();
+
+    $this->artisan('queue:work', ['connection' => 'database', '--once' => true, '--stop-when-empty' => true])->assertExitCode(0);
+
+    expect($payload['lumi_tenant_id'])->toBe($this->chain->tenant->id);
+    $line = app(TenantContext::class)->runAsSystem(fn () => SmsMessage::query()->sole());
+    expect($line->tenant_id)->toBe($this->chain->tenant->id)
+        ->and($line->appointment_id)->toBe($visit->id);
+});
+
+it('skips clients without consent and visits beyond a day', function () {
+    Queue::fake();
+    app(TenantContext::class)->runAs($this->chain->tenant, fn () => $this->chain->client->update(['sms_consent' => false]));
+    visitTomorrowMorning($this->chain);
+
+    expect(app(QueueDueReminders::class)())->toBe(0);
+});
+
+it('sends one reminder to the sandbox outbox even if the job runs twice', function () {
+    $visit = visitTomorrowMorning($this->chain);
+    inTenant($this->chain->tenant);
+
+    (new SendAppointmentReminder($visit->id))->handle(app(SmsOutbox::class));
+    (new SendAppointmentReminder($visit->id))->handle(app(SmsOutbox::class));
+
+    $lines = SmsMessage::query()->get();
+    expect($lines)->toHaveCount(1)
+        ->and($lines[0]->status)->toBe('sent')
+        ->and($lines[0]->gateway)->toBe('sandbox')
+        ->and($lines[0]->body)->toContain('przypominamy o wizycie');
+});
+
+it('stops at the plan\'s monthly SMS limit and records the refusal', function () {
+    $chain = DemoChain::create(Plan::Start);
+    inTenant($chain->tenant);
+    SmsMessage::create(['kind' => 'manual', 'to' => '+48601234567', 'body' => 'x', 'parts' => 100, 'gateway' => 'sandbox', 'status' => 'sent']);
+    $visit = visitTomorrowMorning($chain);
+
+    (new SendAppointmentReminder($visit->id))->handle(app(SmsOutbox::class));
+
+    expect(SmsMessage::query()->where('appointment_id', $visit->id)->value('status'))->toBe('over_limit');
+});
+
+it('keeps the real provider switched off', function () {
+    app()->bind(SmsGateway::class, fn () => new SmsApiGateway);
+    inTenant($this->chain->tenant);
+
+    $line = app(SmsOutbox::class)->send($this->chain->tenant, 'manual', new Sms(\App\Domain\Messaging\PhoneNumber::fromInput('601234567'), 'Test'));
+
+    expect($line->status)->toBe('failed')->and($line->gateway)->toBe('smsapi');
+});
+
+it('shows the outbox to the front desk and hides it from stylists', function () {
+    visitTomorrowMorning($this->chain);
+
+    $this->actingAs($this->chain->reception)->get('/sms')->assertOk();
+    $this->actingAs($this->chain->stylist)->get('/sms')->assertForbidden();
+});

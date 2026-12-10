@@ -8,6 +8,7 @@ use App\Domain\Messaging\ReminderPolicy;
 use App\Domain\Scheduling\AppointmentStatus;
 use App\Models\Appointment;
 use App\Tenancy\TenantContext;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,7 +42,8 @@ final class QueueDueReminders
                     ->whereNull('reminder_claimed_at')
                     ->update(['reminder_claimed_at' => $now]);
                 if ($claimed === 1) {
-                    $this->context->runAs($visit->tenant_id, fn () => SendAppointmentReminder::dispatch($visit->id));
+                    // Bus::dispatch, not ::dispatch(): a PendingDispatch would only push after runAs() has restored the context.
+                    $this->context->runAs($visit->tenant_id, fn () => Bus::dispatch(new SendAppointmentReminder($visit->id)));
                     $queued++;
                 }
             }

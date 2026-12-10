@@ -39,6 +39,8 @@ class Appointment extends Model
     /** @use HasFactory<AppointmentFactory> */
     use HasFactory;
 
+    protected $attributes = ['status' => 'booked'];
+
     protected $fillable = ['salon_id', 'stylist_id', 'client_id', 'service_id', 'starts_at', 'ends_at', 'price_grosz', 'status', 'notes', 'created_by'];
 
     protected function casts(): array

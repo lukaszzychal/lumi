@@ -25,6 +25,8 @@ class StockLevel extends Model
 
     protected $fillable = ['salon_id', 'product_id', 'low_stock_threshold'];
 
+    protected $attributes = ['quantity' => 0, 'low_stock_threshold' => 0];
+
     protected function casts(): array
     {
         return ['quantity' => 'integer', 'low_stock_threshold' => 'integer'];

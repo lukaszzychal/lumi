@@ -82,8 +82,9 @@ return new class extends Migration
         SQL);
 
         // Append-only ledger: history is corrected with a new line (stock-take), never edited.
+        // OR REPLACE: migrate:fresh drops tables but keeps functions.
         DB::unprepared(<<<'SQL'
-            CREATE FUNCTION stock_movements_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+            CREATE OR REPLACE FUNCTION stock_movements_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
               RAISE EXCEPTION 'stock_movements is append-only (% refused)', TG_OP USING ERRCODE = 'P0001';
             END $$;

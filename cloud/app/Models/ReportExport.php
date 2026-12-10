@@ -27,6 +27,8 @@ class ReportExport extends Model
 {
     use BelongsToTenant;
 
+    protected $attributes = ['status' => 'queued'];
+
     protected $fillable = ['user_id', 'salon_id', 'kind', 'period_from', 'period_to', 'status', 'path', 'row_count', 'finished_at'];
 
     protected function casts(): array
