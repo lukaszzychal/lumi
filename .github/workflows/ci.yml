@@ -1,4 +1,4 @@
-# Lumi CI: A1 site, A2 booking plugin and panel, A3 shop plugin, hub. No deployment here: the author deploys after approval.
+# Lumi CI: A1 site, A2 booking plugin and panel, A3 shop plugin, A5 cloud app, hub. No deployment here: the author deploys after approval.
 name: CI
 
 on:
@@ -53,3 +53,51 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A5 runs against real PostgreSQL: the exclusion constraint and ledger triggers exist only there.
+  cloud:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: lumi_cloud_test
+          POSTGRES_USER: lumi
+          POSTGRES_PASSWORD: lumi-local
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lumi"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, intl, bcmath
+          tools: composer
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloud/package-lock.json
+
+      - name: Install
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env && php artisan key:generate
+          npm ci
+
+      - name: Style and static analysis (Pint, Larastan)
+        run: vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Tests (Pest unit, feature, concurrency)
+        run: vendor/bin/pest
+
+      - name: Front end (types, Vitest, build)
+        run: npm run typecheck && npm test && npm run build
+
+      - name: Dependency audit
+        run: composer audit && npm audit --omit=dev --audit-level=high
