@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "fakerphp/faker": "^1.24",
         "filament/filament": "^5.12",
         "inertiajs/inertia-laravel": "^3.8",
         "laravel/cashier": "^16.12",
@@ -14,7 +15,6 @@
         "laravel/tinker": "^3.0"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.16",
         "laravel/pail": "^1.2.5",
         "laravel/pint": "^1.27",

@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // exports are streamed by ReportController after a policy check, never by signed URL
             'throw' => false,
             'report' => false,
         ],
