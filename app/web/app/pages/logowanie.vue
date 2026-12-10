@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import type { Account, DemoMail } from '~/utils/types'
+import { ApiError } from '~/utils/api-error'
+
+definePageMeta({ layout: 'plain' })
+
+const account = useAccount()
+const config = useClientConfig()
+const step = ref<'email' | 'code'>('email')
+const email = ref('')
+const code = ref('')
+const sending = ref(false)
+const message = ref('')
+const error = ref('')
+const demoMail = ref<DemoMail | null>(null)
+const codeField = ref<HTMLInputElement | null>(null)
+
+onMounted(async () => {
+  await loadConfig()
+  if (await loadAccount()) await navigateTo('/')
+})
+
+async function requestCode() {
+  error.value = ''
+  if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) {
+    error.value = 'Podaj adres e-mail, na który umawiasz wizyty.'
+    return
+  }
+  sending.value = true
+  try {
+    const res = await api<{ message: string, demo_mail?: DemoMail }>('/auth/code', { method: 'POST', body: { email: email.value.trim() } })
+    message.value = res.message
+    demoMail.value = res.demo_mail ?? null
+    step.value = 'code'
+    await nextTick()
+    codeField.value?.focus()
+  }
+  catch (e) {
+    error.value = e instanceof ApiError ? e.message : 'Nie udało się wysłać kodu.'
+  }
+  finally {
+    sending.value = false
+  }
+}
+
+async function verify() {
+  error.value = ''
+  if (!/^\d{6}$/.test(code.value.replace(/\s/g, ''))) {
+    error.value = 'Kod ma 6 cyfr.'
+    return
+  }
+  sending.value = true
+  try {
+    const res = await api<{ account: Account }>('/auth/verify', { method: 'POST', body: { email: email.value.trim(), code: code.value } })
+    account.value = res.account
+    await navigateTo('/')
+  }
+  catch (e) {
+    error.value = e instanceof ApiError ? e.message : 'Nie udało się zalogować.'
+  }
+  finally {
+    sending.value = false
+  }
+}
+
+async function demo(role: 'client' | 'owner') {
+  error.value = ''
+  sending.value = true
+  try {
+    const res = await api<{ account: Account }>('/auth/demo', { method: 'POST', body: { role } })
+    account.value = res.account
+    await navigateTo(role === 'owner' ? '/statystyki' : '/')
+  }
+  catch (e) {
+    error.value = e instanceof ApiError ? e.message : 'Nie udało się zalogować.'
+  }
+  finally {
+    sending.value = false
+  }
+}
+
+function restart() {
+  step.value = 'email'
+  code.value = ''
+  demoMail.value = null
+  message.value = ''
+  error.value = ''
+}
+</script>
+
+<template>
+  <div>
+    <NuxtLink to="/logowanie" class="brand">
+      <img class="brand__mark" src="/favicon.svg" alt="" width="28" height="28">
+      <span class="brand__name">Studio Lumi</span>
+    </NuxtLink>
+    <PageHeading title="Twoje wizyty i punkty" lead="Zaloguj się adresem e-mail, którego używasz przy rezerwacji. Bez hasła: wyślemy kod." />
+
+    <form v-if="step === 'email'" novalidate @submit.prevent="requestCode">
+      <label class="field">
+        <span class="field__label">E-mail</span>
+        <input v-model="email" type="email" name="email" autocomplete="email" inputmode="email" required :aria-invalid="error ? 'true' : undefined" aria-describedby="login-error">
+      </label>
+      <p id="login-error" class="field__error" role="alert">{{ error }}</p>
+      <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Wysyłamy…' : 'Wyślij kod' }}</button>
+    </form>
+
+    <form v-else novalidate @submit.prevent="verify">
+      <p class="notice" role="status">{{ message }}</p>
+      <label class="field">
+        <span class="field__label">Kod z wiadomości</span>
+        <span id="code-hint" class="field__hint">6 cyfr, wysłany na {{ email }}</span>
+        <input ref="codeField" v-model="code" class="code-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required :aria-invalid="error ? 'true' : undefined" aria-describedby="code-hint code-error">
+      </label>
+      <p id="code-error" class="field__error" role="alert">{{ error }}</p>
+      <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Sprawdzamy…' : 'Zaloguj się' }}</button>
+      <div class="row"><button type="button" class="btn btn--ghost" @click="restart">Zmień adres lub wyślij kod ponownie</button></div>
+
+      <section v-if="demoMail" class="card gap-section" aria-labelledby="mail-title">
+        <h2 id="mail-title">Wiadomość, którą właśnie wysłaliśmy</h2>
+        <p class="card__meta">W demo maile trafiają do skrzynki testowej salonu, więc pokazujemy ją tutaj.</p>
+        <p class="gap-top"><strong>{{ demoMail.subject }}</strong></p>
+        <p class="mail-preview">{{ demoMail.text }}</p>
+      </section>
+    </form>
+
+    <section v-if="config?.demo" class="card gap-section" aria-labelledby="demo-title">
+      <h2 id="demo-title">Demo bez skrzynki</h2>
+      <p class="card__meta">Konta z przykładowymi wizytami i punktami. Zmiany znikają w nocy.</p>
+      <div class="row">
+        <button type="button" class="btn btn--ghost" :disabled="sending" @click="demo('client')">Wejdź jako klientka (demo)</button>
+        <button type="button" class="btn btn--ghost" :disabled="sending" @click="demo('owner')">Wejdź jako właścicielka (demo)</button>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Studio Lumi to salon fikcyjny, a ta aplikacja jest częścią portfolio. Bez cookies śledzących i analityki; jedno ciasteczko trzyma sesję logowania.
+      <a href="https://lumi.lukaszzychal.dev/">Wszystkie etapy projektu Lumi</a>
+    </p>
+  </div>
+</template>

@@ -10,6 +10,11 @@ export A4_PLUGIN_DIR := $(CURDIR)/plugins/lumi-client
 export WP_PORT ?= 8082
 export MAIL_UI_PORT ?= 8027
 
+# Nuxt 4 needs Node 22.21+ or 24: prefer Homebrew's current Node when the default one on PATH is older.
+ifneq (,$(wildcard /usr/local/opt/node/bin/node))
+export PATH := /usr/local/opt/node/bin:$(PATH)
+endif
+
 # Local settings (secret, VAPID keys) from the git-ignored file written by make env.
 ifneq (,$(wildcard .env))
 include .env
