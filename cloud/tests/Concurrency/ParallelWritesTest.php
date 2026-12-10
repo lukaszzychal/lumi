@@ -1,10 +1,9 @@
 <?php
 
-use App\Domain\Access\Role;
+use App\Features\Inventory\Stockroom;
 use App\Models\Appointment;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
-use App\Models\Tenant;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Process;
@@ -53,7 +52,7 @@ it('lets exactly one of eight parallel bookings of the same slot win', function 
 
 it('sells the last ten bottles exactly once across eight parallel sales of three', function () {
     $c = $this->chain;
-    app(TenantContext::class)->runAs($c->tenant, fn () => app(\App\Features\Inventory\Stockroom::class)->deliver($c->salon->id, $c->product, 10, $c->owner));
+    app(TenantContext::class)->runAs($c->tenant, fn () => app(Stockroom::class)->deliver($c->salon->id, $c->product, 10, $c->owner));
 
     $results = runWorkers(8, 'sell', [$c->tenant->id, $c->salon->id, $c->product->id, $c->owner->id, 3]);
 

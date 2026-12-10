@@ -70,7 +70,7 @@ final class BillingController extends Controller
             'customer_update' => ['name' => 'auto'],
         ]);
 
-        return Inertia::location($checkout->url);
+        return Inertia::location((string) $checkout->asStripeCheckoutSession()->url);
     }
 
     public function portal(Request $request): HttpResponse|RedirectResponse

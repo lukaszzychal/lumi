@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Attributes\AsCommand;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
@@ -14,10 +13,11 @@ use Throwable;
  * Nightly reset of the public demo to its golden state (Portfolio360 DEMO-RESET contract):
  * fresh schema and seed, empty Redis (queue, cache, sessions), no export files. Refuses to run outside demo mode.
  */
-#[AsCommand(name: 'lumi:demo-reset', description: 'Reset the public demo to its golden state')]
 final class DemoReset extends Command
 {
     protected $signature = 'lumi:demo-reset';
+
+    protected $description = 'Reset the public demo to its golden state';
 
     public function handle(): int
     {

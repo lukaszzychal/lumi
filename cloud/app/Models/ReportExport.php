@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -14,13 +15,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property int|null $salon_id
  * @property string $kind
- * @property \Illuminate\Support\Carbon $period_from
- * @property \Illuminate\Support\Carbon $period_to
+ * @property Carbon $period_from
+ * @property Carbon $period_to
  * @property string $status
  * @property string|null $path
  * @property int|null $row_count
- * @property \Illuminate\Support\Carbon|null $finished_at
- * @property \Illuminate\Support\Carbon $created_at
+ * @property Carbon|null $finished_at
+ * @property Carbon $created_at
  * @property-read Salon|null $salon
  */
 class ReportExport extends Model

@@ -105,6 +105,7 @@ final class InventoryController extends Controller
                 'sale' => $this->stockroom->sell($salonId, $product, $quantity, $user, $note),
                 'count' => $this->stockroom->count($salonId, $product, $quantity, $user, $note),
                 'transfer' => $this->stockroom->transfer($salonId, $request->integer('to_salon_id'), $product, $quantity, $user, $note),
+                default => throw new \LogicException('StockMovementRequest admits only the four kinds above.'),
             };
         } catch (InsufficientStock $e) {
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);

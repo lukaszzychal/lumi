@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Billing\Plan;
+use App\Domain\Messaging\PhoneNumber;
 use App\Domain\Messaging\SmsGateway;
 use App\Domain\Messaging\SmsMessage as Sms;
 use App\Features\Messaging\QueueDueReminders;
@@ -92,7 +93,7 @@ it('keeps the real provider switched off', function () {
     app()->bind(SmsGateway::class, fn () => new SmsApiGateway);
     inTenant($this->chain->tenant);
 
-    $line = app(SmsOutbox::class)->send($this->chain->tenant, 'manual', new Sms(\App\Domain\Messaging\PhoneNumber::fromInput('601234567'), 'Test'));
+    $line = app(SmsOutbox::class)->send($this->chain->tenant, 'manual', new Sms(PhoneNumber::fromInput('601234567'), 'Test'));
 
     expect($line->status)->toBe('failed')->and($line->gateway)->toBe('smsapi');
 });

@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Domain\Access\Role;
 use App\Models\Salon;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -26,7 +27,7 @@ class UserFactory extends Factory
         return $this->state(fn () => ['tenant_id' => $salon->tenant_id, 'salon_id' => $salon->id, 'role' => $role]);
     }
 
-    public function ownerOf(\App\Models\Tenant $tenant): static
+    public function ownerOf(Tenant $tenant): static
     {
         return $this->state(fn () => ['tenant_id' => $tenant->id, 'salon_id' => null, 'role' => Role::Owner]);
     }

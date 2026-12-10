@@ -1,6 +1,10 @@
 <?php
 
 use App\Domain\Access\Role;
+use App\Models\Appointment;
+use App\Models\SalonService;
+use App\Models\User;
+use App\Tenancy\TenantContext;
 use Tests\Support\DemoChain;
 
 /**
@@ -39,9 +43,9 @@ it('sends guests to the login page', function () {
 
 it('keeps a manager in her own salon', function () {
     $c = DemoChain::create();
-    $visit = \App\Tenancy\TenantContext::class;
-    $foreignVisit = app($visit)->runAs($c->tenant, fn () => \App\Models\Appointment::factory()
-        ->visit(\App\Models\SalonService::query()->where('salon_id', $c->otherSalon->id)->firstOrFail(), $c->otherStylist, $c->client, now()->addDays(2)->setTime(10, 0)->toImmutable())->create());
+    $visit = TenantContext::class;
+    $foreignVisit = app($visit)->runAs($c->tenant, fn () => Appointment::factory()
+        ->visit(SalonService::query()->where('salon_id', $c->otherSalon->id)->firstOrFail(), $c->otherStylist, $c->client, now()->addDays(2)->setTime(10, 0)->toImmutable())->create());
 
     $this->actingAs($c->manager)->get("/wizyty/{$foreignVisit->id}")->assertForbidden();
     $this->actingAs($c->reception)->post("/wizyty/{$foreignVisit->id}/wynik", ['status' => 'cancelled'])->assertForbidden();
@@ -50,13 +54,13 @@ it('keeps a manager in her own salon', function () {
 
 it('lets a stylist see and close only her own visits', function () {
     $c = DemoChain::create();
-    [$own, $other] = app(\App\Tenancy\TenantContext::class)->runAs($c->tenant, function () use ($c) {
-        $colleague = \App\Models\User::factory()->inSalon($c->salon, Role::Stylist)->create();
+    [$own, $other] = app(TenantContext::class)->runAs($c->tenant, function () use ($c) {
+        $colleague = User::factory()->inSalon($c->salon, Role::Stylist)->create();
         $start = now()->addHour()->startOfHour()->toImmutable();
 
         return [
-            \App\Models\Appointment::factory()->visit($c->offer, $c->stylist, $c->client, $start)->create(),
-            \App\Models\Appointment::factory()->visit($c->offer, $colleague, $c->client, $start)->create(),
+            Appointment::factory()->visit($c->offer, $c->stylist, $c->client, $start)->create(),
+            Appointment::factory()->visit($c->offer, $colleague, $c->client, $start)->create(),
         ];
     });
 
@@ -76,12 +80,12 @@ it('lets a manager add a stylist to her salon but not a manager or someone elsew
 
 it('limits price changes to the owner and the salon\'s manager', function () {
     $c = DemoChain::create();
-    $foreignOffer = app(\App\Tenancy\TenantContext::class)->runAs($c->tenant, fn () => \App\Models\SalonService::query()->where('salon_id', $c->otherSalon->id)->firstOrFail());
+    $foreignOffer = app(TenantContext::class)->runAs($c->tenant, fn () => SalonService::query()->where('salon_id', $c->otherSalon->id)->firstOrFail());
 
     $this->actingAs($c->manager)->put("/uslugi/{$c->offer->id}", ['price_zl' => 180, 'minutes' => 75])->assertSessionHas('success');
     $this->actingAs($c->manager)->put("/uslugi/{$foreignOffer->id}", ['price_zl' => 1, 'minutes' => 15])->assertForbidden();
     $this->actingAs($c->reception)->put("/uslugi/{$c->offer->id}", ['price_zl' => 1, 'minutes' => 15])->assertForbidden();
 
-    $offer = app(\App\Tenancy\TenantContext::class)->runAs($c->tenant, fn () => $c->offer->fresh());
+    $offer = app(TenantContext::class)->runAs($c->tenant, fn () => $c->offer->fresh());
     expect($offer->price_grosz)->toBe(18000)->and($offer->duration_minutes)->toBe(75);
 });

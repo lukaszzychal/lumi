@@ -9,6 +9,7 @@ use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Laravel\Cashier\Billable;
 
 /**
@@ -19,7 +20,7 @@ use Laravel\Cashier\Billable;
  * @property string $slug
  * @property Plan $plan
  * @property bool $is_demo
- * @property \Illuminate\Support\Carbon|null $trial_ends_at
+ * @property Carbon|null $trial_ends_at
  */
 class Tenant extends Model
 {

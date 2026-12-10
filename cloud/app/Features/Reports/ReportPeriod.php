@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Reports;
 
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Carbon\CarbonPeriod;
 
 /** Inclusive range of whole days in the salon's time zone. */
@@ -40,7 +41,7 @@ final readonly class ReportPeriod
         return $this->to->addDay()->startOfDay();
     }
 
-    /** @return iterable<\Carbon\CarbonInterface> */
+    /** @return iterable<CarbonInterface> */
     public function days(): iterable
     {
         return CarbonPeriod::create($this->from, $this->to);

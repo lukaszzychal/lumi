@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Scheduling\AppointmentStatus;
 use App\Domain\Scheduling\TimeRange;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Database\Factories\AppointmentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property int $stylist_id
  * @property int $client_id
  * @property int $service_id
- * @property \Carbon\CarbonImmutable $starts_at
- * @property \Carbon\CarbonImmutable $ends_at
+ * @property CarbonImmutable $starts_at
+ * @property CarbonImmutable $ends_at
  * @property int $price_grosz
  * @property AppointmentStatus $status
  * @property string|null $notes

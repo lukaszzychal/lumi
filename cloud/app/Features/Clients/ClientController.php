@@ -10,6 +10,7 @@ use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\Salon;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -110,7 +111,7 @@ final class ClientController extends Controller
         return back()->with('success', 'Zapisano zmiany.');
     }
 
-    /** @return \Illuminate\Database\Eloquent\Builder<Client> */
+    /** @return Builder<Client> */
     private function visibleClients(User $user, string $search)
     {
         $query = $user->limitToVisibleSalons(Client::query());
@@ -126,7 +127,7 @@ final class ClientController extends Controller
             });
         }
 
-        /** @var \Illuminate\Database\Eloquent\Builder<Client> $query */
+        /** @var Builder<Client> $query */
         return $query;
     }
 

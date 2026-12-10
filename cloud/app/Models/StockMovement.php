@@ -8,6 +8,7 @@ use App\Domain\Inventory\MovementType;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * One line of the append-only stock ledger. A database trigger refuses UPDATE and DELETE.
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $appointment_id
  * @property int|null $user_id
  * @property string|null $note
- * @property \Illuminate\Support\Carbon $created_at
+ * @property Carbon $created_at
  * @property-read Product $product
  * @property-read Salon $salon
  * @property-read User|null $user

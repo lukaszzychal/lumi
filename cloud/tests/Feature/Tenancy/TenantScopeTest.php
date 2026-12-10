@@ -1,5 +1,6 @@
 <?php
 
+use App\Features\Inventory\Stockroom;
 use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\Product;
@@ -7,6 +8,7 @@ use App\Models\ReportExport;
 use App\Models\Salon;
 use App\Models\SalonService;
 use App\Models\Service;
+use App\Models\ServiceConsumable;
 use App\Models\SmsMessage;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
@@ -23,16 +25,16 @@ function fillChain(DemoChain $c): void
     app(TenantContext::class)->runAs($c->tenant, function () use ($c): void {
         $start = now()->addDay()->setTime(10, 0)->toImmutable();
         $visit = Appointment::factory()->visit($c->offer, $c->stylist, $c->client, $start)->create();
-        app(\App\Features\Inventory\Stockroom::class)->deliver($c->salon->id, $c->product, 500, $c->owner);
+        app(Stockroom::class)->deliver($c->salon->id, $c->product, 500, $c->owner);
         SmsMessage::create(['salon_id' => $c->salon->id, 'appointment_id' => $visit->id, 'kind' => 'reminder', 'to' => '+48601234567', 'body' => 'x', 'parts' => 1, 'gateway' => 'sandbox', 'status' => 'sent']);
         ReportExport::create(['user_id' => $c->owner->id, 'kind' => 'visits', 'period_from' => '2026-12-01', 'period_to' => '2026-12-07']);
-        \App\Models\ServiceConsumable::create(['service_id' => $c->offer->service_id, 'product_id' => $c->product->id, 'quantity' => 10]);
+        ServiceConsumable::create(['service_id' => $c->offer->service_id, 'product_id' => $c->product->id, 'quantity' => 10]);
     });
 }
 
 dataset('tenant models', [
     Salon::class, Service::class, SalonService::class, Client::class, Appointment::class, Product::class,
-    StockLevel::class, StockMovement::class, SmsMessage::class, ReportExport::class, \App\Models\ServiceConsumable::class, User::class,
+    StockLevel::class, StockMovement::class, SmsMessage::class, ReportExport::class, ServiceConsumable::class, User::class,
 ]);
 
 it('shows each chain only its own rows of every model', function (string $model) {

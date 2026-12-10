@@ -6,10 +6,12 @@ use App\Domain\Access\Role;
 use App\Domain\Billing\Plan;
 use App\Domain\Messaging\ReminderPolicy;
 use App\Features\Auth\DemoPersona;
+use App\Features\Inventory\LowStockNotification;
 use App\Models\Tenant;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -314,11 +316,21 @@ class DemoChainSeeder extends Seeder
         ];
     }
 
-    /** @param list<object> $offers */
+    /**
+     * @param  list<object>  $offers
+     * @param  array<string, int>  $weights  category => share of visits
+     */
     private function pickOffer(array $offers, array $weights): object
     {
-        $roll = mt_rand(1, 100);
-        $category = $roll <= 40 ? 'Strzyżenie' : ($roll <= 70 ? 'Koloryzacja' : ($roll <= 85 ? 'Stylizacja' : 'Pielęgnacja'));
+        $roll = mt_rand(1, array_sum($weights));
+        $category = array_key_last($weights);
+        foreach ($weights as $name => $weight) {
+            if ($roll <= $weight) {
+                $category = $name;
+                break;
+            }
+            $roll -= $weight;
+        }
         $pool = array_values(array_filter($offers, fn ($o) => $o->category === $category && $o->price_grosz > 0));
 
         return $pool[array_rand($pool)];
@@ -329,8 +341,10 @@ class DemoChainSeeder extends Seeder
      * visit, and retail sales. Balances are carried in memory and never go below zero, like Stockroom does.
      *
      * @param  list<array<string, mixed>>  $visits
+     * @param  Collection<int|string, Collection<int, \stdClass>>  $consumables  keyed by service id
+     * @param  Collection<int|string, \stdClass>  $products  keyed by product id
      */
-    private function stock(Tenant $tenant, int $salonId, array $visits, $consumables, $products, int $owner): void
+    private function stock(Tenant $tenant, int $salonId, array $visits, Collection $consumables, Collection $products, int $owner): void
     {
         $events = [];
         $start = $this->now->startOfDay()->subWeeks(self::WEEKS_BACK)->subDay()->setTime(8, 0);
@@ -437,7 +451,7 @@ class DemoChainSeeder extends Seeder
             ->get(['products.name', 'products.unit', 'salons.name as salon', 'stock_levels.quantity', 'stock_levels.salon_id']);
         foreach ($low as $item) {
             DB::table('notifications')->insert([
-                'id' => (string) Str::uuid(), 'type' => \App\Features\Inventory\LowStockNotification::class,
+                'id' => (string) Str::uuid(), 'type' => LowStockNotification::class,
                 'notifiable_type' => User::class, 'notifiable_id' => $owner?->id,
                 'data' => json_encode(['kind' => 'low_stock', 'text' => "Kończy się {$item->name} w salonie {$item->salon}: zostało {$item->quantity} {$item->unit}.", 'url' => '/magazyn?salon='.$item->salon_id]),
                 'read_at' => null, 'created_at' => $this->now->subHours(mt_rand(1, 20)), 'updated_at' => $this->now,

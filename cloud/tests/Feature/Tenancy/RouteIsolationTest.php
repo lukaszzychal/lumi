@@ -2,6 +2,7 @@
 
 use App\Models\Appointment;
 use App\Models\ReportExport;
+use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\DemoChain;
@@ -78,7 +79,7 @@ it('filters salon query parameters by chain too', function () {
 
 it('does not let a platform admin into the tenant app, nor a member into /admin', function () {
     $a = DemoChain::create();
-    $admin = \App\Models\User::factory()->platformAdmin()->create();
+    $admin = User::factory()->platformAdmin()->create();
 
     $this->actingAs($admin)->get('/kalendarz')->assertForbidden();
     $this->actingAs($a->owner)->get('/admin')->assertForbidden();
@@ -86,7 +87,7 @@ it('does not let a platform admin into the tenant app, nor a member into /admin'
 
 it('shows the platform panel to a read-only demo admin who cannot edit a demo chain', function () {
     $a = DemoChain::create();
-    $admin = \App\Models\User::factory()->platformAdmin()->create(['is_demo' => true]);
+    $admin = User::factory()->platformAdmin()->create(['is_demo' => true]);
 
     $this->actingAs($admin)->get('/admin/tenants')->assertOk()->assertSee($a->tenant->name);
     $this->actingAs($admin)->get("/admin/tenants/{$a->tenant->id}")->assertOk();

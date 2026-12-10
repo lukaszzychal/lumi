@@ -3,7 +3,6 @@
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ScopeToTenant;
 use App\Http\Middleware\SecurityHeaders;
-use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

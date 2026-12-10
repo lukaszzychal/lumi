@@ -36,7 +36,7 @@ final class TeamController extends Controller
                 'name' => $p->name,
                 'email' => $p->email,
                 'role' => $p->role?->label(),
-                'salon' => $p->salon?->name ?? 'Cała sieć',
+                'salon' => $p->salon_id === null ? 'Cała sieć' : $p->salon->name,
             ]),
             'salons' => $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']),
             'roles' => collect($user->role === Role::Owner ? [Role::Manager, Role::Stylist, Role::Reception] : [Role::Stylist, Role::Reception])

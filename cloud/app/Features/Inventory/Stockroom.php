@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -94,7 +95,7 @@ final class Stockroom
     {
         // Create the row on first use without racing another first use, then lock it.
         DB::table('stock_levels')->insertOrIgnore([
-            'tenant_id' => app(\App\Tenancy\TenantContext::class)->requireId(),
+            'tenant_id' => app(TenantContext::class)->requireId(),
             'salon_id' => $salonId,
             'product_id' => $productId,
             'quantity' => 0,

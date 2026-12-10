@@ -3,20 +3,21 @@
 // One contender in a race test (tests/Concurrency). Boots the app, waits for the shared start time, writes once.
 // Prints one word: booked|taken for bookings, sold|short for sales.
 
+use App\Domain\Inventory\InsufficientStock;
 use App\Features\Calendar\AppointmentBook;
 use App\Features\Calendar\SlotTaken;
 use App\Features\Inventory\Stockroom;
-use App\Domain\Inventory\InsufficientStock;
 use App\Models\Client;
 use App\Models\Product;
 use App\Models\SalonService;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Console\Kernel;
 
 require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 
 [$script, $action, $startAt] = array_slice($argv, 0, 3);
 $args = array_slice($argv, 3);

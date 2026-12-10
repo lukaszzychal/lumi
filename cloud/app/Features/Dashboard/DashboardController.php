@@ -65,7 +65,7 @@ final class DashboardController extends Controller
                 'todayVisits' => $todayVisits,
                 'weekRevenue' => Money::format(array_sum(array_column($weekRevenue, 'revenue_grosz'))),
                 'todayUtilisation' => $available > 0 ? (int) round($booked * 100 / $available) : 0,
-                'lowStock' => is_countable($lowStock) ? count($lowStock) : 0,
+                'lowStock' => count($lowStock),
             ],
             'revenueBySalon' => array_map(fn ($r) => $r + ['revenue' => Money::format($r['revenue_grosz'])], $weekRevenue),
             'revenueByDay' => $this->queries->revenueByDay($week, $salonIds),

@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Outbox of every text message a chain sent (or tried to). In the demo the sandbox gateway delivers nowhere.
@@ -22,8 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $gateway
  * @property string $status
  * @property string|null $provider_id
- * @property \Illuminate\Support\Carbon|null $sent_at
- * @property \Illuminate\Support\Carbon $created_at
+ * @property Carbon|null $sent_at
+ * @property Carbon $created_at
  * @property-read Salon|null $salon
  */
 class SmsMessage extends Model

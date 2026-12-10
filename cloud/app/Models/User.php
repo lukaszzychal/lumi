@@ -101,8 +101,10 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
-     * @return Builder<covariant \Illuminate\Database\Eloquent\Model>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public function limitToVisibleSalons(Builder $query, string $column = 'salon_id'): Builder
     {

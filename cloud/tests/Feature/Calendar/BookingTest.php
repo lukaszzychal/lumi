@@ -3,6 +3,7 @@
 use App\Domain\Scheduling\AppointmentStatus;
 use App\Features\Calendar\AppointmentBookedMail;
 use App\Models\Appointment;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Mail;
 use Tests\Support\DemoChain;
 
@@ -72,7 +73,7 @@ it('lets the database stop a double booking even without the application check',
     Appointment::factory()->visit($this->chain->offer, $this->chain->stylist, $this->chain->client, $start)->create();
 
     Appointment::factory()->visit($this->chain->offer, $this->chain->stylist, $this->chain->client, $start->addMinutes(15))->create();
-})->throws(\Illuminate\Database\QueryException::class, 'appointments_no_double_booking');
+})->throws(QueryException::class, 'appointments_no_double_booking');
 
 it('moves a visit and refuses to move it onto another one', function () {
     inTenant($this->chain->tenant);
