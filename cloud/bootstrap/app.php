@@ -32,7 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Friendly error screens in the app's own look; never a stack trace (APP_DEBUG=false on the server).
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
             $status = $response->getStatusCode();
-            if (app()->hasDebugModeEnabled() || $request->is('admin*', 'livewire*', 'stripe/*', 'up') || $request->expectsJson()) {
+            if (($status >= 500 && app()->hasDebugModeEnabled()) || $request->is('admin*', 'livewire*', 'stripe/*', 'up') || ($request->expectsJson() && ! $request->header('X-Inertia'))) {
                 return $response;
             }
             if ($status === 419) {

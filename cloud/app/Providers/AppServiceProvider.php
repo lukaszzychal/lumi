@@ -97,6 +97,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
             Limit::perMinute(20)->by($request->ip()),
         ]);
+        // One-click demo logins have no e-mail to key on; a per-IP budget keeps them usable for a demo tour.
+        RateLimiter::for('demo-login', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('writes', fn (Request $request) => Limit::perMinute(60)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('exports', fn (Request $request) => Limit::perHour(10)->by((string) $request->user()?->getAuthIdentifier()));
     }

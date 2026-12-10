@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function (): void {
     Route::get('/logowanie', [LoginController::class, 'show'])->name('login');
     Route::post('/logowanie', [LoginController::class, 'store'])->middleware('throttle:login');
-    Route::post('/demo/{persona}', [LoginController::class, 'demo'])->middleware('throttle:login');
+    Route::post('/demo/{persona}', [LoginController::class, 'demo'])->middleware('throttle:demo-login');
 });
 
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->middleware('throttle:120,1');
