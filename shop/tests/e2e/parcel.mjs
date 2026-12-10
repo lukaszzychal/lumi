@@ -51,8 +51,12 @@ for (const [f, v] of [['first_name', 'Anna'], ['last_name', 'Przykładowa'], ['a
   const input = page.locator(`#shipping-${f}, #billing-${f}`).first();
   if (await input.count()) await input.fill(v);
 }
-await page.waitForTimeout(2500);
-const options = await shippingOptions();
+// Rates come from the server after the address changes; wait for them (slower on the live server than locally).
+let options = [];
+for (let i = 0; i < 20 && options.length < 3; i++) {
+  await page.waitForTimeout(500);
+  options = await shippingOptions();
+}
 console.log('options:', options.join(' | '));
 check(/^Paczkomat InPost 13,99/.test(options[0] ?? ''), 'locker is first and costs 13,99 zł');
 check(options.some(o => /^Kurier 16,99/.test(o)), 'courier costs 16,99 zł');
@@ -61,7 +65,7 @@ check(/Brakuje 140,00 zł/.test(hint), `free delivery hint: "${hint}"`);
 
 // 2. Locker chosen without a point: the order is refused.
 await chooseShipping('Paczkomat InPost');
-check(await page.locator('.lumi-parcel').count() === 1, 'picker appears for the locker');
+check(await page.locator('.lumi-parcel').waitFor({ timeout: 10000 }).then(() => true, () => false) && await page.locator('.lumi-parcel').count() === 1, 'picker appears for the locker');
 await page.locator('.wc-block-components-checkout-place-order-button').click();
 await page.waitForTimeout(3000);
 const refused = (await page.locator('.lumi-parcel__error, .wc-block-components-notice-banner').allInnerTexts()).join(' ').replace(/\s+/g, ' ');

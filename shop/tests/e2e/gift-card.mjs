@@ -79,19 +79,27 @@ await page.waitForURL(/order-received/, { timeout: 60000 }).catch(() => {});
 check(/order-received/.test(page.url()), `paid, ${new URL(page.url()).pathname}`);
 
 // 4. The recipient gets the code.
+// Locally the test mailbox (Mailpit) is open; on the public demo only the order page's demo mail preview is.
 let mail = null;
-for (let i = 0; i < 15 && !mail; i++) {
+const mailboxOpen = await fetch(`${mailpit}/api/v1/info`).then(r => r.ok, () => false);
+for (let i = 0; mailboxOpen && i < 15 && !mail; i++) {
   await page.waitForTimeout(2000);
   const list = await (await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent('to:' + recipient)}`)).json();
   if (list.messages?.length) mail = await (await fetch(`${mailpit}/api/v1/message/${list.messages[0].ID}`)).json();
 }
-const code = mail?.HTML.match(/LUMI-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}/)?.[0];
-check(Boolean(code) && /300 zł|300 zł/.test(mail.Subject), `recipient e-mail "${mail?.Subject}" with code ${code ? code.slice(0, 9) + '…' : 'none'}`);
-check(Boolean(mail) && mail.HTML.includes('Na nową fryzurę. Anna'), 'the message from the buyer is in the e-mail');
-// Demo only (lumi_mail_preview): the order page shows the same code, because visitors cannot open the test mailbox.
+// Demo only (lumi_mail_preview): the order page shows the e-mail, because visitors cannot open the test mailbox.
+await page.waitForTimeout(mailboxOpen ? 0 : 3000);
 await page.reload();
 const preview = await page.locator('.lumi-demo-mail').innerText().catch(() => '');
-check(Boolean(code) && preview.includes(code), 'the order confirmation shows the e-mailed code (demo mail preview)');
+const codePattern = /LUMI-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}/;
+const code = (mail?.HTML ?? preview).match(codePattern)?.[0];
+if (mailboxOpen) {
+  check(Boolean(code) && /300 zł|300 zł/.test(mail.Subject), `recipient e-mail "${mail?.Subject}" with code ${code ? code.slice(0, 9) + '…' : 'none'}`);
+  check(Boolean(mail) && mail.HTML.includes('Na nową fryzurę. Anna'), 'the message from the buyer is in the e-mail');
+} else {
+  console.log('skip mailbox checks: the test mailbox is not reachable (public demo)');
+}
+check(Boolean(code) && preview.includes(code) && preview.includes('Na nową fryzurę. Anna'), `the order confirmation shows the e-mailed code and message (demo mail preview): ${code ? code.slice(0, 9) + '…' : 'none'}`)
 console.log(`CODE ${code ?? ''}`);
 console.log(`ORDER ${new URL(page.url()).pathname.match(/order-received\/(\d+)/)?.[1] ?? ''}`);
 
