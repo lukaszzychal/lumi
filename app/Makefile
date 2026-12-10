@@ -1,4 +1,4 @@
-.PHONY: env up down stop wp install demo-data dev build preview test plugin-test plugin-integration web-test typecheck lint e2e a11y lighthouse audit release
+.PHONY: env up down stop wp install demo-data dev build preview test plugin-test plugin-integration reminders web-test typecheck lint e2e a11y lighthouse audit release
 
 # Local A4 = the A2 bookings stack (WordPress, MariaDB, Mailpit) with the lumi-client plugin mounted, under its own
 # Compose project name and ports, so it never touches a running A2 checkout (8080/8025) or the shop (8081/8026).
@@ -63,6 +63,10 @@ plugin-test:
 plugin-integration:
 	docker compose run --rm -T wpcli transient delete --all
 	cd plugins/lumi-client && composer test-integration; status=$$?; cd ../.. && docker compose run --rm -T wpcli transient delete --all && docker compose run --rm -T wpcli lumi-client demo-data; exit $$status
+
+# A2 reminder job -> lumi_booking_reminded -> push attempt for the demo client (restores demo data after).
+reminders:
+	docker compose run --rm -T -v "$(CURDIR)/scripts/check-reminder-push.php":/tmp/c.php wpcli eval-file /tmp/c.php $(WPFLAGS)
 
 web-test:
 	cd web && npm test

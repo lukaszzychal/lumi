@@ -7,5 +7,186 @@
     "wcag22aa",
     "best-practice"
   ],
-  "results": []
+  "results": [
+    {
+      "state": "logowanie",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "logowanie: kod i podgląd maila",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "logowanie: błąd",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "start",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "start: okno odwołania",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "wizyty",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "punkty",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "konto",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "konto: okno usunięcia",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "powiadomienia",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "offline",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "statystyki z tabelami",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "logowanie",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "logowanie: kod i podgląd maila",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "logowanie: błąd",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "start",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "start: okno odwołania",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "wizyty",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "punkty",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "konto",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "konto: okno usunięcia",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "powiadomienia",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "offline",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "statystyki z tabelami",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "logowanie",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "logowanie: kod i podgląd maila",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "logowanie: błąd",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "start",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "start: okno odwołania",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "wizyty",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "punkty",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "konto",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "konto: okno usunięcia",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "powiadomienia",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "offline",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "statystyki z tabelami",
+      "width": 1440,
+      "violations": 0
+    }
+  ]
 }
