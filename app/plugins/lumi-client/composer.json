@@ -1,0 +1,12 @@
+{
+  "name": "lumi/client",
+  "description": "Studio Lumi (demo): customer app API (accounts, visit history, loyalty points, push, owner statistics). src/Domain is plain PHP without WordPress functions.",
+  "type": "wordpress-plugin",
+  "license": "MIT",
+  "require": { "php": ">=8.4", "minishlink/web-push": "^9.0" },
+  "require-dev": { "phpunit/phpunit": "^12.0" },
+  "autoload": { "psr-4": { "Lumi\\Client\\": "src/" } },
+  "autoload-dev": { "psr-4": { "Lumi\\Client\\Tests\\": "tests/" } },
+  "scripts": { "test": "phpunit" },
+  "config": { "sort-packages": true }
+}
