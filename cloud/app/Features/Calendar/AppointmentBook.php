@@ -24,6 +24,11 @@ final class AppointmentBook
 {
     private const EXCLUSION_VIOLATION = '23P01';
 
+    // Two inserts that wait on each other's exclusion check can deadlock; PostgreSQL then aborts one of them.
+    private const DEADLOCK = '40P01';
+
+    private const ATTEMPTS = 3;
+
     public function book(SalonService $offer, User $stylist, Client $client, CarbonImmutable $start, ?string $notes, User $actor): Appointment
     {
         $range = TimeRange::startingAt($start->toDateTimeImmutable(), $offer->duration_minutes);
@@ -95,9 +100,11 @@ final class AppointmentBook
     {
         try {
             // Savepoint, so a violation inside an outer transaction (tests, callers) does not poison it.
-            return DB::transaction($write);
+            // A deadlocked attempt is retried; the retry then meets the winner's row and fails with 23P01.
+            return DB::transaction($write, self::ATTEMPTS);
         } catch (QueryException $e) {
-            if ($e->getCode() === self::EXCLUSION_VIOLATION) {
+            // A deadlock that outlives the retries still means another booking holds the slot.
+            if (in_array($e->getCode(), [self::EXCLUSION_VIOLATION, self::DEADLOCK], true)) {
                 throw new SlotTaken;
             }
             throw $e;
