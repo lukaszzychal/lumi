@@ -1,32 +1,113 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Domain\Access\Role;
+use App\Tenancy\CrossTenantWrite;
+use App\Tenancy\TenantContext;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * A person who logs in: a member of one chain (with a role) or a platform admin (no chain).
+ * Unlike other models, users are not hidden when no tenant is set, because login has to find them first;
+ * inside a tenant context they are filtered like everything else.
+ *
+ * @property int $id
+ * @property int|null $tenant_id
+ * @property int|null $salon_id
+ * @property Role|null $role
+ * @property string $name
+ * @property string $email
+ * @property bool $is_platform_admin
+ * @property bool $is_demo
+ * @property-read Tenant|null $tenant
+ * @property-read Salon|null $salon
+ */
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    use Notifiable;
+
+    protected $fillable = ['name', 'email', 'password', 'role', 'salon_id'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('tenant', function (Builder $builder): void {
+            $tenantId = app(TenantContext::class)->id();
+            if ($tenantId !== null) {
+                $builder->where($builder->getModel()->qualifyColumn('tenant_id'), $tenantId);
+            }
+        });
+        static::creating(function (User $user): void {
+            $tenantId = app(TenantContext::class)->id();
+            if ($tenantId === null) {
+                return;
+            }
+            if ($user->tenant_id === null && ! $user->is_platform_admin) {
+                $user->tenant_id = $tenantId;
+            } elseif ($user->tenant_id !== $tenantId) {
+                throw new CrossTenantWrite('Refused to create a user of another tenant.');
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => Role::class,
+            'is_platform_admin' => 'boolean',
+            'is_demo' => 'boolean',
         ];
+    }
+
+    /** @return BelongsTo<Tenant, $this> */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return BelongsTo<Salon, $this> */
+    public function salon(): BelongsTo
+    {
+        return $this->belongsTo(Salon::class);
+    }
+
+    public function hasRole(Role ...$roles): bool
+    {
+        return $this->role !== null && in_array($this->role, $roles, true);
+    }
+
+    /** Owners see every salon of the chain; everybody else only their own. */
+    public function canSeeSalon(int $salonId): bool
+    {
+        return $this->role?->isChainWide() === true || $this->salon_id === $salonId;
+    }
+
+    /**
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @return Builder<covariant \Illuminate\Database\Eloquent\Model>
+     */
+    public function limitToVisibleSalons(Builder $query, string $column = 'salon_id'): Builder
+    {
+        return $this->role?->isChainWide() === true ? $query : $query->where($column, $this->salon_id);
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_platform_admin;
     }
 }

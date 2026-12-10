@@ -1,9 +1,16 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ScopeToTenant;
+use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,10 +19,29 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->web(append: [HandleInertiaRequests::class, SecurityHeaders::class]);
+        $middleware->alias(['tenant' => ScopeToTenant::class]);
+        // The tenant must be known before {model} parameters are resolved, otherwise the scope hides everything.
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ScopeToTenant::class);
+        $middleware->redirectGuestsTo('/logowanie');
+        $middleware->redirectUsersTo('/');
+        $middleware->validateCsrfTokens(except: ['stripe/webhook']);
+        $middleware->trustProxies(at: ['127.0.0.1', '172.16.0.0/12', '10.0.0.0/8']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        // Friendly error screens in the app's own look; never a stack trace (APP_DEBUG=false on the server).
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            $status = $response->getStatusCode();
+            if (app()->hasDebugModeEnabled() || $request->is('admin*', 'livewire*', 'stripe/*', 'up') || $request->expectsJson()) {
+                return $response;
+            }
+            if ($status === 419) {
+                return back()->with('error', 'Sesja wygasła. Spróbuj jeszcze raz.');
+            }
+            if (in_array($status, [403, 404, 429, 500, 503], true)) {
+                return Inertia::render('Error', ['status' => $status])->toResponse($request)->setStatusCode($status);
+            }
+
+            return $response;
+        });
     })->create();

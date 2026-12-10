@@ -2,44 +2,37 @@
 
 namespace Database\Factories;
 
+use App\Domain\Access\Role;
+use App\Models\Salon;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
+/** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected static ?string $password = null;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'name' => fake()->firstNameFemale().' '.fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'password' => static::$password ??= 'password',
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function inSalon(Salon $salon, Role $role): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['tenant_id' => $salon->tenant_id, 'salon_id' => $salon->id, 'role' => $role]);
+    }
+
+    public function ownerOf(\App\Models\Tenant $tenant): static
+    {
+        return $this->state(fn () => ['tenant_id' => $tenant->id, 'salon_id' => null, 'role' => Role::Owner]);
+    }
+
+    public function platformAdmin(): static
+    {
+        return $this->state(fn () => ['tenant_id' => null, 'salon_id' => null, 'role' => null, 'is_platform_admin' => true]);
     }
 }
