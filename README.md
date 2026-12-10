@@ -8,14 +8,16 @@ A fictional Warsaw hair salon built in stages, from a static site to a system fo
 |---|---|---|---|
 | A1 | **Brochure site** in Polish and English: prices, gallery, click-to-load map with route planning | [lumi-wizytowka](https://lumi-wizytowka.lukaszzychal.dev/) | Astro, TypeScript, Tailwind CSS, Cloudflare Pages |
 | A2 | **Online bookings**: service, person, free slot, confirmation and reminder e-mails, calendar file, cancellation by link, salon panel, blog | [lumi-rezerwacje](https://lumi-rezerwacje.lukaszzychal.dev/) | WordPress block theme, own plugin (PHP 8.4), Interactivity API, Vue 3 + TypeScript panel, MariaDB, Docker |
-| A3 | **Cosmetics shop**: the stylist's after-visit note as product sets, parcel lockers, card and BLIK payments in test mode, gift card for services usable when booking, discount code, online withdrawal | not deployed yet | WooCommerce, own plugin (PHP 8.4), Stripe (test mode), Interactivity API, Docker |
+| A3 | **Cosmetics shop**: the stylist's after-visit note as product sets, parcel lockers, card and BLIK payments in test mode, gift card for services usable when booking, discount code, online withdrawal | [lumi-sklep](https://lumi-sklep.lukaszzychal.dev/sklep/) | WooCommerce, own plugin (PHP 8.4), Stripe (test mode), Interactivity API, Docker |
 | A4–A5 | Customer app, SaaS for salon chains | planned | |
 
-## Try it in two minutes
+## Try it in five minutes
 
 1. Open [the booking page](https://lumi-rezerwacje.lukaszzychal.dev/rezerwacja/), pick a service, a person and a free slot. Use invented details.
 2. On the last screen add the visit to your calendar, read the e-mails a client would get, or cancel it.
 3. Log in to the [salon panel](https://lumi-rezerwacje.lukaszzychal.dev/wp-login.php) with `demo` / `lumi-demo`. Phone numbers are masked. Everything resets daily at 3:00 (Europe/Warsaw).
+4. In [the shop](https://lumi-sklep.lukaszzychal.dev/sklep/) pick the note for a visit, add its set, choose a parcel locker and pay with the test card `4242 4242 4242 4242` (any future date, any CVC) or BLIK `123456`. No real money moves.
+5. Buy a gift card from the last tile: the order page shows its code, which works when [booking a visit](https://lumi-sklep.lukaszzychal.dev/rezerwacja/). Then [withdraw](https://lumi-sklep.lukaszzychal.dev/odstapienie/) from an order and refund it in the [shop panel](https://lumi-sklep.lukaszzychal.dev/wp-login.php) (`demo` / `lumi-demo`, "Zamówienia sklepu").
 
 ## Engineering highlights (A2)
 
@@ -34,7 +36,7 @@ A fictional Warsaw hair salon built in stages, from a static site to a system fo
 - **Prices by the rules.** The lowest price of the 30 days before a reduction (a deeper cut keeps the first reference) and the price per 100 ml, both as tested domain code.
 - **Withdrawal online.** Two steps: the same answer whether or not an order exists, a signed 24-hour link sent only to the order's e-mail, refunds that share order discounts to the grosz, and a dated proof by e-mail.
 - **Payments in test mode only.** The gateway is switched off for any non-test key; Stripe scripts load only in the cart and checkout, and the parcel locker list comes through the shop's server.
-- **Checks.** 124 unit tests, browser tests for every flow, axe on 12 pages at 320, 390 and 1440 px without violations ([shop/docs/audit](shop/docs/audit/AUDIT-2026-12-06.md)).
+- **Checks.** 129 unit tests, browser tests for every flow (also run against the live demo), axe on 12 pages at 320, 390 and 1440 px without violations ([shop/docs/audit](shop/docs/audit/AUDIT-2026-12-06.md)).
 
 ```mermaid
 flowchart LR
