@@ -27,7 +27,11 @@ final class DemoData
     private const CLIENT_NAME = 'Ewa Demo';
     private const HISTORY_LIKE = 'history%@example.invalid';
     private const HISTORY_WEEKS = 12;
-    private const HISTORY_CLIENTS = 45;
+    private const HISTORY_CLIENTS = 90;
+    /** Extra visits a day per week back from today, so the weekly chart is not flat. */
+    private const WEEK_LOAD = [3, 1, 2, 0, 4, 2, 1, 3, 0, 2, 1, 2];
+    /** Start hours, afternoons repeated: the salon is busiest after work. */
+    private const HOURS = [9, 10, 10, 11, 12, 13, 14, 15, 16, 16, 17, 17, 17, 18];
 
     /** Days before today and service position in the A2 catalogue (Seeder order). The first one is older than a year: its points have expired. */
     private const CLIENT_PAST = [[400, 4], [120, 0], [90, 5], [60, 2], [35, 0], [14, 7]];
@@ -183,12 +187,11 @@ final class DemoData
             if ((int) $date->format('N') === 7) {
                 continue; // closed on Sundays
             }
-            $perDay = 5 + ($day * 7) % 6; // 5..10 visits a day
+            $perDay = 3 + $day % 5 + self::WEEK_LOAD[intdiv($day - 1, 7) % count(self::WEEK_LOAD)]; // busier and quieter weeks
             for ($k = 0; $k < $perDay; $k++) {
                 $n++;
                 $client = ($n * 7 + $k) % self::HISTORY_CLIENTS;
-                $hour = 9 + (($n * 5 + $day) % 10); // 9..18, more in the afternoon below
-                $hour = $k % 3 === 0 ? min(18, $hour + 3) : $hour;
+                $hour = self::HOURS[($n * 5 + $day) % count(self::HOURS)];
                 self::insertPast($services[$weights[$n % count($weights)]], $date->setTime($hour, ($n % 2) * 30), 'Klientka ' . ($client + 1), "history{$client}@example.invalid", $n % 12 === 0, $n);
                 $made++;
             }

@@ -1,0 +1,7 @@
+.nuxt/
+.output/
+.data/
+build/
+test-results/
+playwright-report/
+docs/audit/lighthouse-*.html

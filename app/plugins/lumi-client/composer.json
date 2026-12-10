@@ -7,6 +7,6 @@
   "require-dev": { "phpunit/phpunit": "^12.0" },
   "autoload": { "psr-4": { "Lumi\\Client\\": "src/" } },
   "autoload-dev": { "psr-4": { "Lumi\\Client\\Tests\\": "tests/" } },
-  "scripts": { "test": "phpunit" },
+  "scripts": { "test": "phpunit --testsuite domain", "test-integration": "phpunit --testsuite integration" },
   "config": { "sort-packages": true }
 }
