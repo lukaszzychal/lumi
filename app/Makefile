@@ -98,5 +98,5 @@ release: build
 	rm -rf build && mkdir -p build/lumi-client
 	tar -C plugins/lumi-client --exclude=./tests --exclude=./vendor --exclude='./phpunit.xml*' --exclude=./.phpunit.cache -cf - . | tar -C build/lumi-client -xf -
 	cd build/lumi-client && composer install --no-dev --optimize-autoloader --no-interaction --quiet
-	cp -R web/.output/public build/site
+	cp -R web/.output/public build/site && cp web/.output/csp.caddy build/csp.caddy
 	@test -f build/lumi-client/vendor/autoload.php && test ! -d build/lumi-client/vendor/phpunit && test -f build/site/index.html && echo "release OK"

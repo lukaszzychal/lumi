@@ -27,7 +27,7 @@ Nowych wariantów nie generujemy. Aplikacja stosuje system designu A1/A2 bez zmi
 
 ## Stany
 - Ładowanie: szkielet o stałej wysokości (bez skoków układu), tekst dla czytnika w `role="status"`.
-- Offline: powłoka działa, ekrany z danymi pokazują „Brak połączenia. Dane pokażą się, gdy wrócisz do sieci.” i ostatnio pobrane dane, jeśli są.
+- Offline: powłoka działa (service worker), ekrany z danymi pokazują „Brak połączenia. Dane pokażą się, gdy wrócisz do sieci.” z przyciskiem „Spróbuj ponownie”. Danych z API nie trzymamy w urządzeniu (prywatność), więc offline nie ma starych danych.
 - Nowa wersja: pasek nad zakładkami „Jest nowa wersja aplikacji” + „Odśwież”.
 - Błąd: komunikat po polsku, bez szczegółów technicznych.
 

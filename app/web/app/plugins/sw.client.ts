@@ -3,9 +3,11 @@ export default defineNuxtPlugin(() => {
   const waiting = useState<ServiceWorker | null>('sw-waiting', () => null)
   if (import.meta.dev || !('serviceWorker' in navigator)) return
 
+  // The first install also changes the controller (clients.claim); only a replaced version needs a reload.
+  const hadController = Boolean(navigator.serviceWorker.controller)
   let reloading = false
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return
+    if (reloading || !hadController) return
     reloading = true
     window.location.reload()
   })

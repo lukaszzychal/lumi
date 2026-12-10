@@ -7,7 +7,7 @@ const wide = computed(() => route.path === '/statystyki')
 <template>
   <div>
     <a class="skip-link" href="#tresc">Przejdź do treści</a>
-    <DemoBanner />
+    <header><DemoBanner /></header>
     <main id="tresc" class="app-main" :class="{ 'app-main--wide': wide }" tabindex="-1">
       <OfflineNotice />
       <slot />

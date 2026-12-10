@@ -31,6 +31,7 @@ async function requestCode() {
     const res = await api<{ message: string, demo_mail?: DemoMail }>('/auth/code', { method: 'POST', body: { email: email.value.trim() } })
     message.value = res.message
     demoMail.value = res.demo_mail ?? null
+    sending.value = false // before the switch: the new button must not fade in from the disabled colours
     step.value = 'code'
     await nextTick()
     codeField.value?.focus()
