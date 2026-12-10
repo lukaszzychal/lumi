@@ -61,16 +61,21 @@ final class Push
             ]), $payload);
         }
         $delivered = 0;
-        foreach ($push->flush() as $report) {
-            if ($report->isSuccess()) {
-                $delivered++;
-                continue;
+        try {
+            foreach ($push->flush() as $report) {
+                if ($report->isSuccess()) {
+                    $delivered++;
+                    continue;
+                }
+                if ($report->isSubscriptionExpired()) {
+                    $wpdb->delete(Schema::table('push'), ['endpoint_hash' => hash('sha256', $report->getEndpoint())], ['%s']);
+                    continue;
+                }
+                error_log('lumi-client: push failed: ' . $report->getReason());
             }
-            if ($report->isSubscriptionExpired()) {
-                $wpdb->delete(Schema::table('push'), ['endpoint_hash' => hash('sha256', $report->getEndpoint())], ['%s']);
-                continue;
-            }
-            error_log('lumi-client: push failed: ' . $report->getReason());
+        } catch (\Throwable $e) {
+            // A broken subscription (e.g. keys a browser never issued) must not turn into a 500 for the visitor.
+            error_log('lumi-client: push could not be sent: ' . $e->getMessage());
         }
         return $delivered;
     }

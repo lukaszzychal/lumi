@@ -28,7 +28,7 @@ export async function loadAccount(): Promise<Account | null | undefined> {
   const account = useAccount()
   if (account.value !== undefined) return account.value
   try {
-    account.value = (await api<{ account: Account }>('/me')).account
+    account.value = (await api<{ account: Account | null }>('/me')).account
   }
   catch (e) {
     if (e instanceof ApiError && e.offline) return undefined

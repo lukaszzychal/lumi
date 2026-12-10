@@ -8,6 +8,7 @@ use Lumi\Client\Domain\Auth\CodeCheck;
 use Lumi\Client\Domain\Auth\EmailAddress;
 use Lumi\Client\Domain\Loyalty\EntryType;
 use Lumi\Client\Domain\Loyalty\NotEnoughPoints;
+use Lumi\Client\Domain\Loyalty\PointsLedger;
 use Lumi\Client\Domain\Loyalty\RewardCatalogue;
 use Lumi\Client\Domain\Notifications\PushMessage;
 
@@ -45,7 +46,7 @@ final class Rest
             $c->route('/auth/verify', 'POST', 'verifyCode', $public);
             $c->route('/auth/demo', 'POST', 'demoLogin', $public);
             $c->route('/auth/logout', 'POST', 'logout', $public);
-            $c->route('/me', 'GET', 'me', $customer);
+            $c->route('/me', 'GET', 'me', $public); // 200 with account null when signed out: no console error on every app start
             $c->route('/visits', 'GET', 'visitList', $customer);
             $c->route('/visits/(?P<id>\d+)/cancel', 'POST', 'cancelVisit', $customer);
             $c->route('/points', 'GET', 'pointsView', $customer);
@@ -217,7 +218,8 @@ final class Rest
 
     public function me(): \WP_REST_Response
     {
-        return new \WP_REST_Response(['account' => self::accountView($this->current())]);
+        $account = $this->account();
+        return new \WP_REST_Response(['account' => $account ? self::accountView($account) : null]);
     }
 
     public function visitList(): \WP_REST_Response
@@ -268,6 +270,7 @@ final class Rest
                 'points' => (int) $row['points'],
                 'at' => Clock::iso(Clock::fromDb((string) $row['at_utc'])),
                 'label' => (string) $row['label'],
+                'expired' => $row['type'] === EntryType::Earn->value && PointsLedger::expiresAt(Clock::fromDb((string) $row['at_utc'])) <= $now,
                 'code' => $row['type'] === EntryType::Redeem->value ? (string) $row['reward_code'] : null,
             ], $rows),
         ];

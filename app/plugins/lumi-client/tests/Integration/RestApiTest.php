@@ -104,7 +104,7 @@ final class RestApiTest extends TestCase
         // Assert
         self::assertSame(400, $right['status']);
         self::assertSame('lumi_client_code_locked', $right['body']['code']);
-        self::assertSame(401, $api->call('GET', '/me')['status']);
+        self::assertNull($api->call('GET', '/me')['body']['account']);
     }
 
     public function test_a_code_is_single_use(): void
@@ -244,7 +244,7 @@ final class RestApiTest extends TestCase
         $replay = new ApiClient($client->base);
         $replay->cookies = $stolen;
 
-        self::assertSame(401, $replay->call('GET', '/me')['status']);
+        self::assertNull($replay->call('GET', '/me')['body']['account']);
     }
 
     public function test_export_and_delete_account(): void
@@ -263,7 +263,7 @@ final class RestApiTest extends TestCase
         self::assertSame($email, $export['body']['account']['email']);
         self::assertArrayHasKey('visits', $export['body']);
         self::assertSame(200, $deleted['status']);
-        self::assertSame(401, $api->call('GET', '/me')['status']);
+        self::assertNull($api->call('GET', '/me')['body']['account']);
     }
 
     public function test_an_account_with_an_upcoming_visit_cannot_be_deleted(): void

@@ -5,12 +5,12 @@ import { createServer, request } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 
 const root = new URL('../.output/public/', import.meta.url).pathname
-const csp = readFileSync(new URL('../.output/csp.txt', import.meta.url), 'utf8').trim()
+// Read per request: a rebuild changes the inline script hashes while the preview keeps running.
+const csp = () => readFileSync(new URL('../.output/csp.txt', import.meta.url), 'utf8').trim()
 const api = new URL(process.env.LUMI_API_TARGET ?? 'http://localhost:8082')
 const port = Number(process.env.PORT ?? 3005)
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' }
 const security = {
-  'Content-Security-Policy': csp,
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -42,6 +42,7 @@ createServer((req, res) => {
   const immutable = url.pathname.startsWith('/_nuxt/')
   res.writeHead(200, {
     ...security,
+    'Content-Security-Policy': csp(),
     'Content-Type': types[extname(path)] ?? 'application/octet-stream',
     'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
   })

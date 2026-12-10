@@ -20,7 +20,7 @@ export interface Visit {
 }
 
 export interface Reward { id: string, name: string, cost: number, note: string, available: boolean }
-export interface PointsEntry { type: 'earn' | 'redeem', points: number, at: string, label: string, code: string | null }
+export interface PointsEntry { type: 'earn' | 'redeem', points: number, at: string, label: string, expired: boolean, code: string | null }
 export interface PointsView {
   balance: number
   next_expiry: { points: number, at: string } | null
