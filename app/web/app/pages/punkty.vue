@@ -59,8 +59,8 @@ async function redeem(reward: Reward) {
             <p class="card__meta">{{ reward.note }}</p>
             <p class="reward__cost">{{ points(reward.cost) }}</p>
           </div>
-          <button v-if="reward.available" type="button" class="btn" :disabled="busy !== ''" @click="redeem(reward)">
-            {{ busy === reward.id ? 'Wymieniamy…' : 'Wymień' }}<span class="sr-only">: {{ reward.name }}</span>
+          <button v-if="reward.available" type="button" class="btn" :disabled="busy !== ''" :aria-label="`Wymień: ${reward.name}`" @click="redeem(reward)">
+            {{ busy === reward.id ? 'Wymieniamy…' : 'Wymień' }}
           </button>
           <p v-else class="card__meta">Brakuje {{ points(reward.cost - data.balance) }}</p>
         </li>

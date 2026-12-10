@@ -21,7 +21,7 @@ const past = computed(() => (data.value?.visits ?? []).filter(v => v.state === '
       <ul v-if="past.length" class="list card">
         <li v-for="v in past" :key="v.id">
           <VisitCard :visit="v" />
-          <a v-if="v.state === 'completed'" class="btn btn--ghost gap-top" :href="v.rebook_url">Umów ponownie<span class="sr-only">: {{ v.service }}</span></a>
+          <a v-if="v.state === 'completed'" class="btn btn--ghost gap-top" :href="v.rebook_url" :aria-label="`Umów ponownie: ${v.service}`">Umów ponownie</a>
         </li>
       </ul>
       <p v-else class="card__meta">Tu pojawią się Twoje odbyte wizyty.</p>
