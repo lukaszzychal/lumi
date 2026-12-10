@@ -12,6 +12,8 @@ x-server-env: &server-env
     define('DISALLOW_FILE_EDIT', true);
     define('WP_DEBUG_DISPLAY', false);
     define('DISABLE_WP_CRON', true);
+    // Versions are pinned (ADR 0002, 0004): the cron container runs WP-CLI, where the demo plugin's file lock does not apply.
+    define('AUTOMATIC_UPDATER_DISABLED', true);
 
 x-server-volumes: &server-volumes
   # production builds from `make release`: no tests, no dev dependencies
