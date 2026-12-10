@@ -14,7 +14,7 @@ const widths = [320, 390, 1440];
 const results = [];
 let failed = 0;
 
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 for (const width of widths) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'pl-PL' });
   // A product in the cart, so the cart and checkout show their real content.

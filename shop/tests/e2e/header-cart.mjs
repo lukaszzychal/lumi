@@ -9,7 +9,7 @@ const axeSource = require.resolve('axe-core/axe.min.js');
 const base = process.argv[2] ?? 'http://localhost:8081';
 const out = process.argv[3] ?? 'shots';
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 let failed = 0;
 
 for (const [label, viewport, mobile] of [['mobile', { width: 390, height: 844 }, true], ['desktop', { width: 1440, height: 900 }, false]]) {

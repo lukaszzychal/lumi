@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 
 const base = process.argv[2] ?? 'http://localhost:8081';
 const pages = ['/', '/sklep/', '/produkt/maska-z-keratyna-i-lipidami/', '/produkt/szampon-do-wlosow-farbowanych/', '/rezerwacja/'];
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch({ channel: 'chrome', args: process.env.RESOLVE ? [`--host-resolver-rules=MAP ${process.env.RESOLVE}`] : [] });
 let failed = 0;
 for (const path of pages) {
   const ctx = await browser.newContext();

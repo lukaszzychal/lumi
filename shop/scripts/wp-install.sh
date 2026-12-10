@@ -138,6 +138,8 @@ wp lumi demo-user  # public demo account (password in docs, data reset nightly)
 # Local http only: the gateway warns about the missing SSL certificate on every admin page. On a server with HTTPS
 # the warning never shows, and it should stay visible there if the certificate ever breaks.
 case "${SITE_URL}" in http://localhost*|http://127.0.0.1*) wp option update wc_stripe_show_ssl_notice no ;; esac
+# Settings above change shipping zones and options that WooCommerce caches; start without stale caches.
+wp transient delete --all
 wp rewrite flush --hard
 echo "Ready: ${SITE_URL}/sklep/  admin: ${SITE_URL}/wp-admin  (user: ${ADMIN_USER})"
 echo "Mail: http://localhost:${MAIL_UI_PORT:-8026}"

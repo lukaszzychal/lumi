@@ -48,6 +48,14 @@ final class GiftCards
                 exit;
             }
         });
+        // In the shop grid the card is a tile like the products, but its title, image and button open the form.
+        add_filter('post_type_link', static function (string $url, \WP_Post $post): string {
+            return $post->post_type === 'product' && get_post_meta($post->ID, '_sku', true) === self::SKU ? self::pageUrl() : $url;
+        }, 10, 2);
+        add_filter('woocommerce_product_add_to_cart_url', static fn (string $url, \WC_Product $p): string => self::isGiftProduct($p) ? self::pageUrl() : $url, 10, 2);
+        add_filter('woocommerce_product_add_to_cart_text', static fn (string $text, \WC_Product $p): string => self::isGiftProduct($p) ? 'Wybierz kartę' : $text, 10, 2);
+        add_filter('woocommerce_product_add_to_cart_aria_describedby', static fn (string $text, \WC_Product $p): string => self::isGiftProduct($p) ? '' : $text, 10, 2);
+        add_filter('woocommerce_product_add_to_cart_description', static fn (string $text, \WC_Product $p): string => self::isGiftProduct($p) ? 'Wybierz kartę na usługi' : $text, 10, 2);
         add_action('woocommerce_store_api_validate_add_to_cart', static function (\WC_Product $product): void {
             if (self::isGiftProduct($product)) {
                 throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('lumi_gift_use_form', 'Kartę podarunkową kupisz na stronie „Karta na usługi”.', 400);

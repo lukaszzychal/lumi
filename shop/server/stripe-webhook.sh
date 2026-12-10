@@ -32,5 +32,7 @@ printf 'STRIPE_TEST_WEBHOOK_SECRET=%s\n' "$secret" >> .env.new
 mv .env.new .env
 unset secret response
 echo "webhook endpoint $id created for $url; secret stored in .env"
+# common.sh exported the old (empty) value; a shell variable would win over .env, so drop it before Compose reads .env.
+unset STRIPE_TEST_WEBHOOK_SECRET
 docker compose up -d --wait > /dev/null 2>&1
 server/snapshot.sh
