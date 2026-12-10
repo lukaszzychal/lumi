@@ -11,15 +11,15 @@ describe('BarChart', () => {
     it('hides the picture from screen readers and offers the same numbers as a table', () => {
         const wrapper = mount(BarChart, { props: { title: 'Przychód', rows, valueLabel: 'Przychód' } });
 
-        expect(wrapper.find('svg').attributes('aria-hidden')).toBe('true');
+        expect(wrapper.find('.hbars').attributes('aria-hidden')).toBe('true');
         expect(wrapper.find('summary').text()).toBe('Pokaż dane w tabeli');
         expect(wrapper.findAll('tbody tr').map((r) => r.text())).toEqual(['Lumi Mokotów3 zł', 'Lumi Praga1 zł']);
     });
 
     it('scales bars to the largest value', () => {
         const wrapper = mount(BarChart, { props: { title: 'Przychód', rows } });
-        const widths = wrapper.findAll('rect.bar').map((r) => Number(r.attributes('width')));
+        const widths = wrapper.findAll('.hbar-fill').map((r) => r.attributes('style'));
 
-        expect(widths[0]).toBeCloseTo((widths[1] ?? 0) * 3, 0);
+        expect(widths).toEqual(['width: 100%;', 'width: 33.33%;']);
     });
 });

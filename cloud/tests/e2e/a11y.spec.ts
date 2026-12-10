@@ -68,7 +68,6 @@ async function firstVisitHref(page: Page): Promise<string> {
 for (const width of [320, 390, 1440]) {
     test.describe(`${width} px`, () => {
         test.use({ viewport: { width, height: width === 1440 ? 900 : 800 } });
-        let current: Persona | null | undefined;
 
         for (const [name, persona, path, step] of screens) {
             test(name, async ({ page }) => {
@@ -85,9 +84,7 @@ for (const width of [320, 390, 1440]) {
                     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
                     expect(overflow, `${name} horizontal overflow @ ${width}px`).toBeLessThanOrEqual(0);
                 }
-                current = persona;
             });
         }
-        void current;
     });
 }

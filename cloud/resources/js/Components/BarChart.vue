@@ -16,34 +16,29 @@ const props = withDefaults(
 );
 
 const max = computed(() => Math.max(1, ...props.rows.map((r) => r.value)));
-const rowHeight = 30;
 const width = 600;
-const labelWidth = 170;
 const verticalHeight = 180;
 const barGap = computed(() => (props.rows.length > 20 ? 2 : 6));
 const columnWidth = computed(() => (width - 40) / Math.max(1, props.rows.length));
 
-function shortLabel(label: string): string {
-    return label.length > 22 ? `${label.slice(0, 21)}…` : label;
+/** Share of the longest bar, in percent; at least a sliver so a zero still shows where the row is. */
+function share(value: number): string {
+    return `${Math.max(1, (100 * value) / max.value).toFixed(2)}%`;
 }
 </script>
 
 <template>
     <figure class="chart" style="margin: 0">
         <figcaption class="label" style="margin-bottom: 8px">{{ title }}</figcaption>
-        <svg
-            v-if="orientation === 'horizontal'"
-            :viewBox="`0 0 ${width} ${rows.length * rowHeight + 4}`"
-            aria-hidden="true"
-            focusable="false"
-        >
-            <g v-for="(row, i) in rows" :key="row.label" :transform="`translate(0 ${i * rowHeight})`">
-                <text x="0" y="19">{{ shortLabel(row.label) }}</text>
-                <rect class="bar" :x="labelWidth" y="6" rx="2" :width="Math.max(2, ((width - labelWidth - 90) * row.value) / max)" height="16" />
-                <text :x="labelWidth + Math.max(2, ((width - labelWidth - 90) * row.value) / max) + 6" y="19">{{ row.display }}</text>
-            </g>
-        </svg>
-        <svg v-else :viewBox="`0 0 ${width} ${verticalHeight + 24}`" aria-hidden="true" focusable="false">
+        <!-- Horizontal bars are HTML, so labels keep their real size on a phone (SVG text would scale down). -->
+        <div v-if="orientation === 'horizontal'" class="hbars" aria-hidden="true">
+            <div v-for="row in rows" :key="row.label" class="hbar">
+                <span class="hbar-label">{{ row.label }}</span>
+                <span class="hbar-track"><span class="hbar-fill" :style="{ width: share(row.value) }" /></span>
+                <span class="hbar-value">{{ row.display }}</span>
+            </div>
+        </div>
+        <svg v-else :viewBox="`0 0 ${width} ${verticalHeight}`" aria-hidden="true" focusable="false">
             <g v-for="(row, i) in rows" :key="row.label">
                 <rect
                     :class="row.value > 0 ? 'bar' : 'bar-muted'"
@@ -54,9 +49,11 @@ function shortLabel(label: string): string {
                     rx="1"
                 />
             </g>
-            <text x="20" :y="verticalHeight + 18">{{ rows[0]?.label }}</text>
-            <text :x="width - 20" :y="verticalHeight + 18" text-anchor="end">{{ rows[rows.length - 1]?.label }}</text>
         </svg>
+        <div v-if="orientation === 'vertical'" class="vbar-axis" aria-hidden="true">
+            <span>{{ rows[0]?.label }}</span>
+            <span>{{ rows[rows.length - 1]?.label }}</span>
+        </div>
         <details>
             <summary>Pokaż dane w tabeli</summary>
             <div class="table-wrap">

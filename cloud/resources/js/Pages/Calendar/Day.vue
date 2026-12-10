@@ -77,7 +77,7 @@ const byStylist = computed(() =>
                     </div>
                 </div>
                 <template v-for="slot in grid.slots" :key="slot.row">
-                    <div v-if="slot.label" class="cal-time" :style="{ gridColumn: 1, gridRow: slot.row + 2 }" aria-hidden="true">{{ slot.label }}</div>
+                    <div v-if="slot.label" class="cal-time" :class="{ first: slot.row === 0 }" :style="{ gridColumn: 1, gridRow: slot.row + 2 }" aria-hidden="true">{{ slot.label }}</div>
                     <div
                         v-for="(s, i) in stylists"
                         :key="`${slot.row}-${s.id}`"

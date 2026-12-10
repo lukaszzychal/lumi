@@ -73,9 +73,10 @@ img, svg { max-width: 100%; }
 .layout { display: block; }
 .main { padding: 20px 16px 48px; max-width: 1280px; width: 100%; min-width: 0; }
 @media (min-width: 1024px) {
-    .menu-button { display: none; }
-    .layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
-    .nav, .nav[data-open='true'] { display: block; position: sticky; top: 57px; inset: auto; height: calc(100vh - 57px); border-right: 1px solid var(--line); padding: 20px 12px; background: var(--surface-low); }
+    .topbar .menu-button { display: none; }
+    /* The column colour comes from the layout, so it reaches the bottom of long pages under the sticky nav. */
+    .layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); background: linear-gradient(to right, var(--surface-low) 231px, var(--line) 231px 232px, transparent 232px); }
+    .nav, .nav[data-open='true'] { display: block; position: sticky; top: 57px; inset: auto; max-height: calc(100vh - 57px); align-self: start; padding: 20px 12px; background: transparent; }
     .main { padding: 28px 32px 64px; }
 }
 .user-chip { font-size: 13px; line-height: 18px; text-align: right; color: var(--text-2); display: none; }
@@ -163,6 +164,8 @@ tbody tr:hover { background: var(--surface); }
 .cal-head { display: contents; }
 .cal-head > div { position: sticky; top: 0; background: var(--surface-low); border-bottom: 1px solid var(--line); padding: 8px; font-weight: 600; font-size: 14px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .cal-time { font-size: 12px; color: var(--text-2); padding: 0 8px; border-right: 1px solid var(--line); text-align: right; line-height: 1; transform: translateY(-6px); }
+/* The first label would slide under the sticky stylist header. */
+.cal-time.first { transform: none; padding-top: 4px; }
 .cal-slot { border-bottom: 1px dashed #F0DDD5; border-right: 1px solid var(--line); }
 .cal-slot.hour { border-bottom: 1px solid var(--line); }
 .cal-visit { margin: 1px 3px; padding: 4px 8px; border-radius: var(--r-sm); background: var(--surface-high); border-left: 3px solid var(--accent); font-size: 13px; line-height: 17px; overflow: hidden; color: var(--text); text-decoration: none; z-index: 1; }
@@ -187,7 +190,13 @@ tbody tr:hover { background: var(--surface); }
 .chart svg { display: block; width: 100%; height: auto; }
 .chart .bar { fill: var(--accent); }
 .chart .bar-muted { fill: var(--line); }
-.chart text { font: 12px var(--sans); fill: var(--text-2); }
+.hbars { display: grid; gap: 8px; }
+.hbar { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 14px; }
+.hbar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar-track { display: block; height: 16px; }
+.hbar-fill { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+.hbar-value { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vbar-axis { display: flex; justify-content: space-between; padding: 4px 3% 0; font-size: 13px; color: var(--text-2); }
 .chart details { margin-top: 8px; }
 .chart summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent-text); font-weight: 500; }
 .meter { height: 8px; background: var(--surface-mid); border-radius: var(--r-sm); overflow: hidden; min-width: 80px; }
