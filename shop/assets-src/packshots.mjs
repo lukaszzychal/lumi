@@ -13,11 +13,14 @@ const SHAPES = {
   jar: { cap: ['M38 138h124v38H38z'], body: 'M42 176h116v82q0 14-14 14H56q-14 0-14-14z', label: [42, 190, 116, 62] },
   drop: { cap: ['M86 108h28v32H86z', 'M90 108q-4-34 10-44 14 10 10 44z'], body: 'M60 168q0-28 28-28h24q28 0 28 28v92q0 12-12 12H72q-12 0-12-12z', label: [60, 180, 80, 66] },
   spray: { cap: ['M80 60h40v30H80z', 'M70 36h44q12 0 12 12v14H74q-8-4-4-26z'], body: 'M62 118q0-28 24-28h28q24 0 24 28v142q0 12-12 12H74q-12 0-12-12z', label: [62, 144, 76, 84] },
+  // Gift card standing on its edge, with a bow on the top edge.
+  card: { cap: ['M100 108q-30-42-52-22q-8 18 52 22z', 'M100 108q30-42 52-22q8 18-52 22z', 'M100 108l-26 22l8 4l18-24z', 'M100 108l26 22l-8 4l-18-24z', 'M92 98h16v14H92z'], body: 'M26 112q0-8 8-8h132q8 0 8 8v150q0 8-8 8H34q-8 0-8-8z', label: [40, 150, 120, 84] },
 };
 
 const catalogue = readFileSync(new URL('../plugins/lumi-shop/src/Catalog/demo-products.php', here), 'utf8');
 const products = [...catalogue.matchAll(/\['sku' => '([^']+)', 'label' => '([^|']+)\|([^']+)', 'name' => '([^']+)'.*?'shape' => '(\w+)', 'tone' => '(#[0-9a-f]{6})'/gs)]
-  .map(([, sku, word, sub, name, shape, tone]) => ({ sku, name, shape, tone, word, sub }));
+  .map(([, sku, word, sub, name, shape, tone]) => ({ sku, name, shape, tone, word, sub }))
+  .concat([{ sku: 'LUMI-GIFT', name: 'Karta na usługi', shape: 'card', tone: '#9e4f2a', word: 'Karta', sub: 'na usługi' }]);
 
 // Deterministic pseudo-random numbers, so a rebuild gives the same picture.
 function rng(seed) { let s = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }

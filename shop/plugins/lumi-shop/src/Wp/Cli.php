@@ -14,7 +14,7 @@ final class Cli
     public const STYLES = ['flat', 'sketch', 'lowpoly'];
 
     /** Polish names of the drawn pack shapes, for the image description. */
-    private const SHAPES = ['pump' => 'butelka z pompką', 'tube' => 'tubka', 'jar' => 'słoik', 'drop' => 'buteleczka z zakraplaczem', 'spray' => 'butelka z atomizerem'];
+    private const SHAPES = ['pump' => 'butelka z pompką', 'tube' => 'tubka', 'jar' => 'słoik', 'drop' => 'buteleczka z zakraplaczem', 'spray' => 'butelka z atomizerem', 'card' => 'karta podarunkowa z kokardą'];
 
     /**
      * ## OPTIONS
@@ -38,7 +38,7 @@ final class Cli
             $this->attachImage($id, (string) $item['sku'], (string) $item['name'], $style, (string) $item['shape'], explode('|', (string) $item['label'])[0]);
             $count++;
         }
-        $this->giftCard();
+        $this->giftCard($style);
         $this->promotionAndCoupon();
         $this->page('odstapienie', 'Odstąp od umowy', '<!-- wp:lumi-shop/withdrawal /-->');
         $this->legalPages();
@@ -127,12 +127,14 @@ final class Cli
     }
 
     /** Gift card for services: virtual, one variation per value, bought only through its own page. */
-    private function giftCard(): void
+    private function giftCard(string $style): void
     {
         $product = $this->find(GiftCards::SKU, \WC_Product_Variable::class);
         $product->set_name('Karta na usługi');
         $product->set_status('publish');
-        $product->set_catalog_visibility('hidden');
+        // Shown in the shop grid as the last tile; its link and button lead to the form (GiftCards::toForm).
+        $product->set_catalog_visibility('catalog');
+        $product->set_menu_order(1000);
         $product->set_short_description('Karta podarunkowa na dowolne usługi Studio Lumi. Kod przychodzi mailem po płatności.');
         $product->set_tax_status('none');
         $product->set_virtual(true);
@@ -155,6 +157,7 @@ final class Cli
             $variation->save();
         }
         \WC_Product_Variable::sync($parentId);
+        $this->attachImage($parentId, GiftCards::SKU, 'Karta na usługi', $style, 'card', 'Karta');
         $page = get_page_by_path('karta-podarunkowa');
         $content = '<!-- wp:lumi-shop/gift-card /-->';
         wp_insert_post(['ID' => $page?->ID ?? 0, 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'karta-podarunkowa', 'post_title' => 'Karta podarunkowa', 'post_content' => $content]);
