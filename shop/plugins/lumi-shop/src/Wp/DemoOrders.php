@@ -150,6 +150,9 @@ final class DemoOrders
             $item = $order->get_item((int) $line['id']);
             if ($item instanceof \WC_Order_Item_Product) {
                 $lines[(int) $line['id']] = ['qty' => $item->get_quantity(), 'refund_total' => wc_format_decimal((int) $line['paid'] / 100, 2), 'refund_tax' => []];
+            } elseif ($item instanceof \WC_Order_Item_Shipping) {
+                // Delivery given back when the whole order was returned (see Withdrawals::deliveryLine).
+                $lines[(int) $line['id']] = ['refund_total' => wc_format_decimal((int) $line['paid'] / 100, 2), 'refund_tax' => []];
             }
         }
         $refund = wc_create_refund([

@@ -51,7 +51,7 @@ final class WithdrawalView
         return '<h2>Krok 2 z 2: sprawdź i potwierdź</h2>' . $facts
             . (isset($v['message']) ? '<p class="lumi-withdraw-status" role="alert">' . esc_html($v['message']) . '</p>' : '')
             . '<form method="post" class="lumi-withdraw-form"><fieldset><legend>Co zwracasz</legend>' . ($items !== '' ? $items : '<p>Nie ma tu nic do zwrotu (wykorzystana karta podarunkowa nie podlega zwrotowi).</p>') . '</fieldset>'
-            . '<p class="lumi-gift-help">Kwoty uwzględniają rabaty z zamówienia. Kosmetyku po zerwaniu zabezpieczenia nie można zwrócić ze względów higienicznych.</p>'
+            . '<p class="lumi-gift-help">Kwoty uwzględniają rabaty z zamówienia. Gdy zwracasz wszystko, oddajemy też koszt dostawy, do ceny najtańszej dostawy w sklepie (' . esc_html(ServicePrice::format(\Lumi\Shop\Domain\Delivery\DeliveryPrice::cheapestShipped())) . '). Kosmetyku po zerwaniu zabezpieczenia nie można zwrócić ze względów higienicznych.</p>'
             . '<input type="hidden" name="zamowienie" value="' . (int) $order->get_id() . '"><input type="hidden" name="do" value="' . (int) $v['expires'] . '"><input type="hidden" name="podpis" value="' . esc_attr((string) $v['signature']) . '">'
             . '<input type="hidden" name="lumi_withdraw_confirm" value="1">' . wp_nonce_field('lumi_withdraw_confirm' . $order->get_id(), '_lumi_nonce', false, false)
             . ($items !== '' ? '<button type="submit" class="wp-element-button">Potwierdzam odstąpienie</button>' : '') . '</form>';

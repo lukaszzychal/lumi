@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Lumi\Shop\Wp;
 
 use Lumi\Shop\Domain\GiftCard\ServicePrice;
+use Lumi\Shop\Domain\Delivery\DeliveryPrice;
+use Lumi\Shop\Domain\Withdrawal\DeliveryRefund;
 use Lumi\Shop\Domain\Withdrawal\RefundSplit;
 use Lumi\Shop\Domain\Withdrawal\WithdrawalDeadline;
 use Lumi\Shop\Domain\Withdrawal\WithdrawalLink;
@@ -208,6 +210,27 @@ final class Withdrawals
     }
 
     /** Step 2: stores the withdrawal once, notes it on the order and sends the proof by e-mail. */
+    /** @return list<int> */
+    private static function productLineIds(\WC_Order $order): array
+    {
+        return array_map('intval', array_keys(array_filter($order->get_items(), static fn ($i): bool => $i instanceof \WC_Order_Item_Product)));
+    }
+
+    /**
+     * The delivery cost, when everything is returned: up to the cheapest standard delivery (DeliveryRefund).
+     * @return array{id:int,name:string,paid:int}|null
+     */
+    private static function deliveryLine(\WC_Order $order, bool $wholeOrder): ?array
+    {
+        $shipping = current($order->get_items('shipping'));
+        if (!$shipping instanceof \WC_Order_Item_Shipping) {
+            return null;
+        }
+        $paid = (int) round(((float) $shipping->get_total() + (float) $shipping->get_total_tax()) * 100);
+        $amount = DeliveryRefund::amount($wholeOrder, $paid, DeliveryPrice::cheapestShipped());
+        return $amount > 0 ? ['id' => (int) $shipping->get_id(), 'name' => 'Dostawa: ' . $shipping->get_name(), 'paid' => $amount] : null;
+    }
+
     private static function handleConfirm(\WC_Order $order, int $expires, string $signature): void
     {
         if (!wp_verify_nonce((string) ($_POST['_lumi_nonce'] ?? ''), self::CONFIRM . $order->get_id())) {
@@ -219,6 +242,10 @@ final class Withdrawals
         if ($lines === []) {
             self::$view = ['kind' => 'confirm', 'order' => $order, 'expires' => $expires, 'signature' => $signature, 'message' => 'Zaznacz, co zwracasz.'];
             return;
+        }
+        $delivery = self::deliveryLine($order, count($lines) === count(self::productLineIds($order)));
+        if ($delivery !== null) {
+            $lines[] = $delivery;
         }
         global $wpdb;
         $amount = array_sum(array_column($lines, 'paid'));

@@ -24,6 +24,12 @@ final class DeliveryPrice
         return $goodsTotal >= self::FREE_FROM ? 0 : self::REGULAR[$method->value];
     }
 
+    /** The cheapest standard delivery the shop ships with (pick-up at the salon is not a delivery). */
+    public static function cheapestShipped(): int
+    {
+        return min(array_filter(self::REGULAR));
+    }
+
     public static function missingForFree(int $goodsTotal): int
     {
         self::assertAmount($goodsTotal);
