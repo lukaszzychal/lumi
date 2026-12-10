@@ -53,6 +53,7 @@ final class ReminderJob
             }
             if ($this->mailer->reminder($row)) {
                 $sent++;
+                do_action('lumi_booking_reminded', $row); // other plugins add their channel at the same moment (e.g. a push)
                 continue;
             }
             $this->store->releaseReminder($id); // the next run tries again

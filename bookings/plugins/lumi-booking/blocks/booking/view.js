@@ -330,12 +330,29 @@ const { state, actions } = store('lumi/booking', {
 	callbacks: {
 		init() {
 			state.status = 'Krok 1 z 5: usługa';
+			preselect();
 			// Zdejmujemy rezerwację wysokości (patrz style.css), gdy lista usług jest już narysowana.
 			const { ref } = getElement();
 			setTimeout(() => ref.classList.add("is-ready"), 0);
 		},
 	},
 });
+
+// Links like /rezerwacja/?usluga=12&osoba=34 ("book again" in the customer app) start at the right step.
+// Unknown ids are ignored and the wizard starts from the first step.
+async function preselect() {
+	const params = new URLSearchParams(window.location.search);
+	const serviceId = Number(params.get('usluga'));
+	if (!serviceId || !state.services.some((s) => s.id === serviceId)) return;
+	state.serviceId = serviceId;
+	await actions.loadStaff();
+	const staffId = Number(params.get('osoba'));
+	if (state.step === 2 && state.staffOptions.some((o) => o.id === staffId)) {
+		state.staffChoice = staffId;
+		actions.goTo(3);
+		await actions.loadWeek(true);
+	}
+}
 
 async function api(path) {
 	const res = await fetch(`${state.rest}${path}`, { headers: { Accept: 'application/json' } });
