@@ -41,6 +41,7 @@ final class InventoryController extends Controller
             'salon' => ['id' => $salon->id, 'name' => $salon->name],
             'salons' => $salons,
             'allSalons' => Salon::query()->orderBy('name')->get(['id', 'name']),
+            'kinds' => StockEntryKind::options(),
             'items' => $products->map(function (Product $p) use ($levels): array {
                 /** @var StockLevel|null $level */
                 $level = $levels[$p->id] ?? null;
@@ -101,12 +102,12 @@ final class InventoryController extends Controller
         $note = $request->input('note');
 
         try {
-            match ($request->input('kind')) {
-                'delivery' => $this->stockroom->deliver($salonId, $product, $quantity, $user, $note),
-                'sale' => $this->stockroom->sell($salonId, $product, $quantity, $user, $note),
-                'count' => $this->stockroom->count($salonId, $product, $quantity, $user, $note),
-                'transfer' => $this->stockroom->transfer($salonId, $request->integer('to_salon_id'), $product, $quantity, $user, $note),
-                default => throw new \LogicException('StockMovementRequest admits only the four kinds above.'),
+            match ($request->kind()) {
+                StockEntryKind::Delivery => $this->stockroom->deliver($salonId, $product, $quantity, $user, $note),
+                StockEntryKind::Sale => $this->stockroom->sell($salonId, $product, $quantity, $user, $note),
+                StockEntryKind::Count => $this->stockroom->count($salonId, $product, $quantity, $user, $note),
+                StockEntryKind::Transfer => $this->stockroom->transfer($salonId, $request->integer('to_salon_id'), $product, $quantity, $user, $note),
+                null => throw new \LogicException('StockMovementRequest validates the kind.'),
             };
         } catch (InsufficientStock $e) {
             throw ValidationException::withMessages(['quantity' => $e->getMessage()]);

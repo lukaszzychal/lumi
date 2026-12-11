@@ -24,13 +24,18 @@ final class StockMovementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'kind' => ['required', Rule::in(['delivery', 'sale', 'count', 'transfer'])],
+            'kind' => ['required', Rule::enum(StockEntryKind::class)],
             'salon_id' => ['required', 'integer', new ExistsInTenant(Salon::class, 'Wybierz salon.')],
             'product_id' => ['required', 'integer', new ExistsInTenant(Product::class, 'Wybierz produkt.')],
-            'quantity' => ['required', 'integer', $this->input('kind') === 'count' ? 'min:0' : 'min:1', 'max:1000000'],
+            'quantity' => ['required', 'integer', $this->kind() === StockEntryKind::Count ? 'min:0' : 'min:1', 'max:1000000'],
             'to_salon_id' => ['required_if:kind,transfer', 'nullable', 'integer', 'different:salon_id', new ExistsInTenant(Salon::class, 'Wybierz salon docelowy.')],
             'note' => ['nullable', 'string', 'max:200'],
         ];
+    }
+
+    public function kind(): ?StockEntryKind
+    {
+        return StockEntryKind::tryFrom((string) $this->input('kind'));
     }
 
     /** @return array<string, string> */

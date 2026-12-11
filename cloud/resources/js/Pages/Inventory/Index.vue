@@ -10,14 +10,8 @@ defineOptions({ layout: AppLayout });
 
 interface Item { productId: number; name: string; brand: string; sku: string; unit: string; quantity: number; threshold: number; isLow: boolean; value: string; forSale: boolean }
 
-const props = defineProps<{ salon: Option; salons: Option[]; allSalons: Option[]; items: Item[]; canRecord: boolean }>();
+const props = defineProps<{ salon: Option; salons: Option[]; allSalons: Option[]; items: Item[]; kinds: { value: string; label: string }[]; canRecord: boolean }>();
 
-const kinds = [
-    { value: 'delivery', label: 'Dostawa' },
-    { value: 'sale', label: 'Sprzedaż' },
-    { value: 'transfer', label: 'Przesunięcie do innego salonu' },
-    { value: 'count', label: 'Inwentaryzacja (stan policzony)' },
-] as const;
 
 const onlyLow = ref(false);
 const shown = computed(() => (onlyLow.value ? props.items.filter((i) => i.isLow) : props.items));
