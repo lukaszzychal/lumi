@@ -48,7 +48,12 @@ final class StripeWebhookController extends WebhookController
         if (! str_starts_with($type, 'customer.subscription.')) {
             return;
         }
-        $tenant = Tenant::query()->where('stripe_id', $payload['data']['object']['customer'] ?? null)->first();
+        $customer = $payload['data']['object']['customer'] ?? null;
+        // A null customer would match every chain without a Stripe account (WHERE stripe_id IS NULL).
+        if (! is_string($customer) || $customer === '') {
+            return;
+        }
+        $tenant = Tenant::query()->where('stripe_id', $customer)->first();
         if ($tenant === null) {
             return;
         }

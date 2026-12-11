@@ -51,6 +51,18 @@ it('stores the subscription and switches the plan on a signed event', function (
         ->and($tenant->subscriptions()->count())->toBe(1);
 });
 
+it('ignores a subscription event without a customer instead of matching chains that have none', function () {
+    $other = DemoChain::create(Plan::Start);
+    $event = subscriptionEvent('customer.subscription.updated', 'cus_test_1', 'price_test_siec');
+    $event['data']['object']['customer'] = null;
+    [$body, $headers] = signedWebhook($event);
+
+    $this->call('POST', '/stripe/webhook', [], [], [], $headers, $body)->assertOk();
+
+    expect($other->tenant->fresh()->plan)->toBe(Plan::Start)
+        ->and($this->chain->tenant->fresh()->plan)->toBe(Plan::Start);
+});
+
 it('rejects an event with a wrong signature and changes nothing', function () {
     [$body, $headers] = signedWebhook(subscriptionEvent('customer.subscription.created', 'cus_test_1', 'price_test_siec'), 'whsec_forged');
 
