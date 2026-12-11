@@ -19,7 +19,8 @@ final class PlanAllowance
 
     public function staff(Tenant $tenant): int
     {
-        return User::query()->where('tenant_id', $tenant->id)->count();
+        // Inactive people keep their history but do not use a seat of the plan.
+        return User::query()->where('tenant_id', $tenant->id)->where('is_active', true)->count();
     }
 
     public function canAddSalon(Tenant $tenant): bool
