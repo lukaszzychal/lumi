@@ -27,7 +27,6 @@ final class Rest
     private const NS = 'lumi/v1';
     private const RATE_LIMIT = 10;      // prób rezerwacji na godzinę z jednego adresu
     private const TOKEN_LIMIT = 60; // odczyty i odwołania po tokenie na godzinę z jednego adresu
-    private const MIN_NOTICE_MINUTES = 60;
 
     public static function register(): void
     {
@@ -83,7 +82,7 @@ final class Rest
         $dayStart = new \DateTimeImmutable($date . ' 00:00', $zone);
         try {
             $occupied = (new WpdbSlotRepository())->occupiedSlots($staff->id, new TimeRange($dayStart, $dayStart->modify('+1 day')));
-            $starts = (new AvailabilityCalculator(new SystemClock(), self::MIN_NOTICE_MINUTES))->freeStarts($service, $staff, $schedule, $date, $occupied);
+            $starts = (new AvailabilityCalculator(new SystemClock()))->freeStarts($service, $staff, $schedule, $date, $occupied);
         } catch (\LogicException) {
             return $this->notReady();
         }
@@ -119,7 +118,7 @@ final class Rest
             return new \WP_Error('lumi_invalid', 'Popraw zaznaczone pola.', ['status' => 422, 'errors' => $extraErrors]);
         }
         $slots = new WpdbSlotRepository();
-        $domain = new BookingService(new AvailabilityCalculator(new SystemClock(), self::MIN_NOTICE_MINUTES), $slots);
+        $domain = new BookingService(new AvailabilityCalculator(new SystemClock()), $slots);
 
         try {
             $booking = $domain->book(new BookingRequest($staff->id, $service->id, $input->start), $service, $staff, $catalog->schedule($staff->id));
@@ -194,7 +193,7 @@ final class Rest
             'service' => $service?->name,
             'staff' => $staff?->name,
             'start' => $start->format('Y-m-d\TH:i:s\Z'),
-            'can_cancel' => $row['status'] === BookingStore::CONFIRMED && $this->hoursUntil($start) >= CancellationPolicy::MIN_HOURS,
+            'can_cancel' => $row['status'] === BookingStore::CONFIRMED && CancellationPolicy::allows($start, (new SystemClock())->now()),
         ]);
     }
 
@@ -265,18 +264,13 @@ final class Rest
             return new \WP_Error('lumi_already_cancelled', 'Ta wizyta jest już odwołana.', ['status' => 409]);
         }
         $start = new \DateTimeImmutable((string) $row['start_utc'], new \DateTimeZone('UTC'));
-        if ($this->hoursUntil($start) < CancellationPolicy::MIN_HOURS) {
+        if (!CancellationPolicy::allows($start, (new SystemClock())->now())) {
             return new \WP_Error('lumi_too_late', 'Wizytę można odwołać najpóźniej ' . CancellationPolicy::MIN_HOURS . ' godzin przed terminem. Zadzwoń do salonu.', ['status' => 409]);
         }
         (new WpdbSlotRepository())->releaseByBooking((int) $row['id']);
         $store->markCancelled((int) $row['id']);
         do_action('lumi_booking_cancelled', $row);
         return new \WP_REST_Response(['status' => BookingStore::CANCELLED]);
-    }
-
-    private function hoursUntil(\DateTimeImmutable $start): float
-    {
-        return ($start->getTimestamp() - (new SystemClock())->now()->getTimestamp()) / 3600;
     }
 
     /**

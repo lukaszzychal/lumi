@@ -22,9 +22,12 @@ namespace Lumi\Booking\Domain;
  */
 final class AvailabilityCalculator
 {
+    /** The salon's minimum notice for a booking; the REST API and the customer app (A4) use it. */
+    public const DEFAULT_NOTICE_MINUTES = 60;
+
     public function __construct(
         private readonly Clock $clock,
-        private readonly int $minNoticeMinutes = 60,
+        private readonly int $minNoticeMinutes = self::DEFAULT_NOTICE_MINUTES,
     ) {
     }
 
