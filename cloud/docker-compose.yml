@@ -38,6 +38,8 @@ services:
   queue:
     <<: *app
     command: ["php", "/var/www/html/artisan", "queue:work", "--sleep=2", "--tries=3", "--max-time=3600"]
+    # The worker exits cleanly every hour to free memory; Docker starts a fresh one.
+    restart: unless-stopped
     stop_signal: SIGTERM
     healthcheck: { disable: true }
     profiles: [workers]
@@ -45,6 +47,7 @@ services:
   scheduler:
     <<: *app
     command: ["php", "/var/www/html/artisan", "schedule:work"]
+    restart: unless-stopped
     stop_signal: SIGTERM
     healthcheck: { disable: true }
     profiles: [workers]
