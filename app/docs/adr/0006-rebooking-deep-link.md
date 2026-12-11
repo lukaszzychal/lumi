@@ -1,6 +1,6 @@
 # 0006. „Umów ponownie”: link do rezerwacji A2 z wybraną usługą i osobą
 
-- Status: accepted (2026-12-10, koordynator za zgodą autora; wybór opcji przez sesję A4)
+- Status: superseded przez [0007](0007-in-app-booking.md) (2026-12-11). Wcześniej: accepted (2026-12-10, koordynator za zgodą autora; wybór opcji przez sesję A4)
 - Data: 2026-12-10
 
 ## Kontekst

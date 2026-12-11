@@ -30,6 +30,7 @@ await session('klientka', [
   ['03-wizyty', '/wizyty', 'Wcześniej'],
   ['04-punkty', '/punkty', 'Masz teraz'],
   ['05-powiadomienia', '/konto/powiadomienia', 'O czym powiadamiać'],
+  ['07-umow', '/umow', 'Wybierz usługę'],
 ])
 await session('właścicielka', [['06-statystyki', '/statystyki', 'Wracające klientki']])
 await browser.close()

@@ -11,7 +11,7 @@
 
 ## Zakres MVP
 - Logowanie kodem z e-maila (bez hasła), demo: dwa przyciski wejścia i podgląd wysłanego maila.
-- Start: najbliższa wizyta (dodanie do kalendarza, odwołanie zgodnie z zasadami A2), saldo punktów, „Umów ponownie”.
+- Start: najbliższa wizyta (dodanie do kalendarza, odwołanie zgodnie z zasadami A2), saldo punktów, „Umów ponownie” i „Umów nową wizytę” (rezerwacja w aplikacji na silniku A2).
 - Historia wizyt z A2, punkty i nagrody (wymiana na kod do pokazania w salonie).
 - Powiadomienia Web Push: przypomnienie o wizycie i powiadomienie testowe, ustawienia.
 - Konto: eksport danych (JSON), usunięcie konta (anonimizacja), wylogowanie.

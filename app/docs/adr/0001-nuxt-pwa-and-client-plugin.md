@@ -13,8 +13,9 @@ A4 to aplikacja klientki salonu: konto, historia wizyt, punkty, powiadomienia i 
 
 ## Decyzja
 Opcja 1. Nuxt 4.x z TypeScriptem w trybie ścisłym (Nuxt 4 jest wspieraną linią następującą po Nuxt 3; API Vue i plików jest to samo). Wtyczka PHP 8.4, przestrzeń nazw `Lumi\Client`, PHPUnit. Kod A2 zmieniamy tylko małymi, ogólnymi zaczepami:
-- akcja `lumi_booking_reminded` po wysłanym przypomnieniu (A4 dokłada powiadomienie push),
-- wstępny wybór usługi i osoby w bloku rezerwacji z adresu `?usluga=&osoba=` (ADR 0006).
+- akcja `lumi_booking_reminded` po wysłanym przypomnieniu (A4 dokłada powiadomienie push).
+
+Wstępny wybór usługi i osoby w kreatorze A2 (ADR 0006) wycofaliśmy razem z linkiem: rezerwacja jest w aplikacji (ADR 0007).
 
 ## Konsekwencje
 - Zyskujemy: prawdziwa historia z A2, jedna baza i jeden reset, ta sama konwencja kodu co A2/A3.

@@ -20,7 +20,7 @@ Stan: **przygotowane, niewdrożone** (2026-12-10). Wdrożenie, DNS i zmiany na s
 1. `.env` A2: `COMPOSE_FILE` dostaje na końcu `:/srv/apps/lumi-aplikacja/docker-compose.a2.yml` oraz linie `A4_PLUGIN_DIR`, `LUMI_CLIENT_SECRET`, `LUMI_CLIENT_DEMO=1`, `LUMI_VAPID_*` (skrypt robi kopię `.env.bak-<data>`).
 2. Kontener `lumi-rezerwacje-wordpress-1` zostaje odtworzony (`docker compose up -d`): dochodzi montowanie wtyczki i zmienne. Przerwa kilka sekund.
 3. Wtyczka `lumi-client` aktywna; nowe tabele; konta demo `klientka@lumi.example` i `wlascicielka@lumi.example`; ok. 500 przeszłych wizyt `history*@example.invalid` z ostatnich 12 tygodni (statystyki) i 7 wizyt klientki demo. W panelu A2 przeszłe tygodnie przestają być puste; bieżący tydzień bez zmian (dalej `wp lumi demo-bookings`).
-4. Kod A2 (już w tej gałęzi): akcja `lumi_booking_reminded` po wysłanym przypomnieniu i wstępny wybór usługi i osoby w kreatorze z `?usluga=&osoba=`. Wymaga wdrożenia nowej wersji wtyczki A2 (`make release` w `bookings/`, kroki z `bookings/docs/DEPLOY.md`, sekcja „Aktualizacja”).
+4. Kod A2 (już w tej gałęzi): akcja `lumi_booking_reminded` po wysłanym przypomnieniu. Rezerwacja z aplikacji korzysta z istniejącego `POST /lumi/v1/bookings` A2 wewnątrz WordPressa, bez zmian w A2. Wymaga wdrożenia nowej wersji wtyczki A2 (`make release` w `bookings/`, kroki z `bookings/docs/DEPLOY.md`, sekcja „Aktualizacja”).
 5. Złoty stan A2 robimy od nowa po instalacji A4 (`server/snapshot.sh` w katalogu A2), żeby zawierał tabele A4.
 
 ## DNS
