@@ -1,7 +1,7 @@
 // Shapes of the lumi-client/v1 API (app/plugins/lumi-client/src/Wp/Rest.php).
 
 export interface Account { email: string, is_owner: boolean }
-export interface AppConfig { demo: boolean, vapid_public_key: string | null, booking_url: string }
+export interface AppConfig { demo: boolean, vapid_public_key: string | null }
 export interface DemoMail { subject: string, text: string }
 
 export type VisitState = 'upcoming' | 'in_progress' | 'completed' | 'cancelled'
@@ -15,7 +15,8 @@ export interface Visit {
   price: string
   points: number
   can_cancel: boolean
-  rebook_url: string
+  service_id: number
+  staff_id: number
   calendar?: { google: string, outlook: string, ics: string }
 }
 
@@ -42,3 +43,10 @@ export interface OwnerStats {
   top_services: Array<{ service: string, visits: number }>
   hours: Array<{ hour: number, visits: number }>
 }
+
+export interface BookingService { id: number, name: string, duration: number, price: string, group: string }
+export interface BookingProfile { name: string, phone: string, email: string }
+export interface BookingStaff { id: number, name: string, role: string }
+export interface FreeStart { start: string, local: string, staff: number[] }
+export interface BookingDay { date: string, starts: FreeStart[] }
+export interface BookingWeekView { week: number, last_week: number, days: BookingDay[] }

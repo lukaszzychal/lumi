@@ -10,6 +10,7 @@ const past = computed(() => (data.value?.visits ?? []).filter(v => v.state === '
   <div>
     <PageHeading title="Wizyty" lead="Zaplanowane i wcześniejsze wizyty umówione na Twój adres e-mail." />
     <LoadState :loading="loading" :error="error" :offline="offline" @retry="reload" />
+    <NuxtLink class="btn btn--block" to="/umow">Umów nową wizytę</NuxtLink>
     <template v-if="data">
       <h2 class="section-title">Zaplanowane</h2>
       <ul v-if="upcoming.length" class="list card">
@@ -21,7 +22,7 @@ const past = computed(() => (data.value?.visits ?? []).filter(v => v.state === '
       <ul v-if="past.length" class="list card">
         <li v-for="v in past" :key="v.id">
           <VisitCard :visit="v" />
-          <a v-if="v.state === 'completed'" class="btn btn--ghost gap-top" :href="v.rebook_url" :aria-label="`Umów ponownie: ${v.service}`">Umów ponownie</a>
+          <NuxtLink v-if="v.state === 'completed'" class="btn btn--ghost gap-top" :to="{ path: '/umow', query: { usluga: v.service_id, osoba: v.staff_id } }" :aria-label="`Umów ponownie: ${v.service}`">Umów ponownie</NuxtLink>
         </li>
       </ul>
       <p v-else class="card__meta">Tu pojawią się Twoje odbyte wizyty.</p>

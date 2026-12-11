@@ -22,4 +22,10 @@ describe('API errors for people', () => {
     expect(errorFor(401, 'oops').message).toBe('Zaloguj się ponownie.')
     expect(errorFor(422, null).message).toBe('Nie udało się. Spróbuj jeszcze raz.')
   })
+
+  it('keeps per-field messages of a rejected form', () => {
+    const error = errorFor(422, { code: 'lumi_invalid', message: 'Popraw zaznaczone pola.', data: { status: 422, errors: { phone: 'Wpisz 9 cyfr.', bad: 5 } } })
+
+    expect(error.fields).toEqual({ phone: 'Wpisz 9 cyfr.' })
+  })
 })

@@ -63,11 +63,13 @@ async function cancel() {
       </section>
       <section v-else class="card" aria-labelledby="none-title">
         <h2 id="none-title">Nie masz zaplanowanej wizyty</h2>
-        <p class="card__meta">Umów się, kiedy Ci pasuje. Wolne terminy są w kalendarzu salonu.</p>
+        <p class="card__meta">Wybierz usługę i wolną godzinę, potwierdzenie przyjdzie mailem.</p>
       </section>
 
-      <a v-if="last" class="btn btn--block" :href="last.rebook_url">Umów ponownie: {{ last.service }}, {{ last.staff }}</a>
-      <p v-if="last" class="card__meta gap-top">Otworzy się kalendarz salonu z wybraną usługą i osobą.</p>
+      <div class="stack">
+        <NuxtLink v-if="last" class="btn btn--block" :to="{ path: '/umow', query: { usluga: last.service_id, osoba: last.staff_id } }">Umów ponownie: {{ last.service }}, {{ last.staff }}</NuxtLink>
+        <NuxtLink class="btn btn--block" :class="{ 'btn--ghost': last }" to="/umow">Umów nową wizytę</NuxtLink>
+      </div>
     </template>
 
     <section class="card gap-section" aria-labelledby="points-title">
