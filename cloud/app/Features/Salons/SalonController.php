@@ -46,7 +46,6 @@ final class SalonController extends Controller
 
     public function store(SalonRequest $request): RedirectResponse
     {
-        Gate::authorize('create', Salon::class);
         $salon = Salon::create($request->details() + ['opening_hours' => $request->openingHours()]);
 
         return back()->with('success', 'Dodano salon '.$salon->name.'. Teraz dodaj zespół i usługi.');
@@ -54,7 +53,6 @@ final class SalonController extends Controller
 
     public function update(SalonRequest $request, Salon $salon): RedirectResponse
     {
-        Gate::authorize('update', $salon);
         $salon->update($request->details() + ['opening_hours' => $request->openingHours()]);
 
         return back()->with('success', 'Zapisano salon '.$salon->name.'. Umówione wizyty zostają bez zmian.');

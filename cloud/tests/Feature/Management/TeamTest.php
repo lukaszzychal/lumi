@@ -79,3 +79,13 @@ it('adds a person within the plan limit and explains the limit when it is reache
         ->assertSessionHasNoErrors();
     expect(User::query()->withoutGlobalScopes()->where('email', 'nowa@example.com')->sole()->phone)->toBe('+48600100200');
 });
+
+it('authorizes before validating, so the team form cannot be used to probe e-mails', function () {
+    $c = $this->chain;
+    $other = DemoChain::create();
+
+    $this->actingAs($c->stylist)->post('/zespol', ['email' => $other->owner->email])->assertForbidden();
+    $this->actingAs($c->reception)->put("/zespol/{$c->stylist->id}", ['email' => $other->owner->email])->assertForbidden();
+    $this->actingAs($c->owner)->post('/zespol', ['name' => 'X', 'email' => $other->owner->email, 'role' => 'stylist', 'salon_id' => $c->salon->id])
+        ->assertSessionHasErrors(['email' => 'Nie można użyć tego adresu e-mail.']);
+});

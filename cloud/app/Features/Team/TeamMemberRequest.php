@@ -11,11 +11,22 @@ use App\Models\Salon;
 use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
-/** Adding or editing a person in the team. Who may assign which role is decided by TeamPolicy in the controller. */
+/** Adding or editing a person in the team. Which role in which salon is a TeamRoster rule, checked after validation. */
 final class TeamMemberRequest extends FormRequest
 {
+    /** Before validation: otherwise anyone could probe which e-mails have an account. */
+    public function authorize(): bool
+    {
+        $member = $this->route('member');
+
+        return $member instanceof User
+            ? Gate::allows('update', $member)
+            : Gate::inspect('create', User::class)->authorize()->allowed();
+    }
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
@@ -43,22 +54,35 @@ final class TeamMemberRequest extends FormRequest
             'name.required' => 'Podaj imię i nazwisko.',
             'email.required' => 'Podaj e-mail.',
             'email.email' => 'Podaj poprawny e-mail.',
-            'email.unique' => 'Ten e-mail ma już konto.',
+            // Neutral on purpose: e-mails are unique across chains, so the message must not confirm an account elsewhere.
+            'email.unique' => 'Nie można użyć tego adresu e-mail.',
             'salon_id.required' => 'Wybierz salon.',
         ];
     }
 
-    public function role(): Role
+    public function member(): TeamMemberData
+    {
+        return new TeamMemberData(
+            name: $this->string('name')->trim()->toString(),
+            email: mb_strtolower($this->string('email')->trim()->toString()),
+            phone: $this->phone(),
+            role: $this->role(),
+            salonId: $this->salonId(),
+            active: $this->has('is_active') ? $this->boolean('is_active') : null,
+        );
+    }
+
+    private function role(): Role
     {
         return Role::from($this->string('role')->toString());
     }
 
-    public function salonId(): ?int
+    private function salonId(): ?int
     {
         return $this->role() === Role::Owner ? null : $this->integer('salon_id');
     }
 
-    public function phone(): ?string
+    private function phone(): ?string
     {
         $raw = trim($this->string('phone')->toString());
 

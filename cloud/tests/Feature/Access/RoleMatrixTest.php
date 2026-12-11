@@ -74,8 +74,8 @@ it('lets a manager add a stylist to her salon but not a manager or someone elsew
     $c = DemoChain::create();
 
     $this->actingAs($c->manager)->post('/zespol', ['name' => 'Ola Nowa', 'email' => 'ola@example.test', 'role' => 'stylist', 'salon_id' => $c->salon->id])->assertSessionHas('success');
-    $this->actingAs($c->manager)->post('/zespol', ['name' => 'Ewa Nowa', 'email' => 'ewa@example.test', 'role' => 'manager', 'salon_id' => $c->salon->id])->assertForbidden();
-    $this->actingAs($c->manager)->post('/zespol', ['name' => 'Iza Nowa', 'email' => 'iza@example.test', 'role' => 'stylist', 'salon_id' => $c->otherSalon->id])->assertForbidden();
+    $this->actingAs($c->manager)->post('/zespol', ['name' => 'Ewa Nowa', 'email' => 'ewa@example.test', 'role' => 'manager', 'salon_id' => $c->salon->id])->assertSessionHasErrors('role');
+    $this->actingAs($c->manager)->post('/zespol', ['name' => 'Iza Nowa', 'email' => 'iza@example.test', 'role' => 'stylist', 'salon_id' => $c->otherSalon->id])->assertSessionHasErrors('role');
 });
 
 it('limits price changes to the owner and the salon\'s manager', function () {

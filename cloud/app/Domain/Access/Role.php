@@ -35,14 +35,20 @@ enum Role: string
         return $this !== self::Stylist;
     }
 
-    public function managesStock(): bool
+    /** The back office of a salon: services, team, salon details, stock and reports. Owners and managers. */
+    public function runsSalon(): bool
     {
         return $this === self::Owner || $this === self::Manager;
     }
 
+    public function managesStock(): bool
+    {
+        return $this->runsSalon();
+    }
+
     public function seesReports(): bool
     {
-        return $this === self::Owner || $this === self::Manager;
+        return $this->runsSalon();
     }
 
     /** Only stylists take appointments in the calendar. */

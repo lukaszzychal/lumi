@@ -15,19 +15,19 @@ final class TeamPolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Role::Owner, Role::Manager);
+        return $user->role?->runsSalon() === true;
     }
 
-    /** Owners add anyone; managers add stylists and reception to their own salon. */
-    public function create(User $user, Role $role, ?int $salonId): Response
+    /** May she add people at all right now (role, then a free seat in the plan)? Which role and salon is mayAssign. */
+    public function create(User $user): Response
     {
-        if (! $this->mayAssign($user, $role, $salonId) || $user->tenant === null) {
-            return Response::deny('Nie możesz dodać tej osoby.');
+        if ($user->role?->runsSalon() !== true || $user->tenant === null) {
+            return Response::deny('Nie możesz dodawać osób do zespołu.');
         }
 
         return $this->allowance->canAddStaff($user->tenant)
             ? Response::allow()
-            : Response::deny($this->limitMessage($user));
+            : Response::deny($user->tenant->plan->staffLimitMessage());
     }
 
     /** Owners edit everybody in the chain; managers the stylists and reception of their own salon. */
@@ -41,7 +41,7 @@ final class TeamPolicy
     }
 
     /** May this person give someone that role in that salon (on create and on edit)? */
-    public function mayAssign(User $user, Role $role, ?int $salonId): bool
+    public static function mayAssign(User $user, Role $role, ?int $salonId): bool
     {
         return match ($user->role) {
             Role::Owner => true,
@@ -50,10 +50,9 @@ final class TeamPolicy
         };
     }
 
-    public function limitMessage(User $user): string
+    /** @return list<Role> the roles she can hand out, in her own salon for a manager */
+    public static function assignableRoles(User $user): array
     {
-        $plan = $user->tenant?->plan;
-
-        return $plan === null ? 'Limit planu.' : "Plan {$plan->label()} pozwala na {$plan->limits()->staff} aktywnych kont w zespole. Zmień plan albo wyłącz konto osoby, która już nie pracuje.";
+        return array_values(array_filter(Role::cases(), fn (Role $role) => self::mayAssign($user, $role, $role === Role::Owner ? null : $user->salon_id)));
     }
 }

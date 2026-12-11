@@ -13,7 +13,7 @@ final class ServicePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Role::Owner, Role::Manager);
+        return $user->role?->runsSalon() === true;
     }
 
     /** The owner adds services anywhere; a manager to her own salon. */

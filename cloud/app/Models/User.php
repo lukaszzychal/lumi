@@ -102,11 +102,6 @@ class User extends Authenticatable implements FilamentUser
         return self::query()->where('salon_id', $salonId)->where('role', Role::Stylist)->where('is_active', true)->orderBy('name');
     }
 
-    public function hasRole(Role ...$roles): bool
-    {
-        return $this->role !== null && in_array($this->role, $roles, true);
-    }
-
     /** Owners see every salon of the chain; everybody else only their own. */
     public function canSeeSalon(int $salonId): bool
     {

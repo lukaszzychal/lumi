@@ -40,4 +40,15 @@ enum Plan: string
             self::Chain => 69000,
         };
     }
+
+    /** The refusal shown when the plan has no seat left; the copy lives next to the limits it explains. */
+    public function staffLimitMessage(): string
+    {
+        return "Plan {$this->label()} pozwala na {$this->limits()->staff} aktywnych kont w zespole. Zmień plan albo wyłącz konto osoby, która już nie pracuje.";
+    }
+
+    public function salonLimitMessage(): string
+    {
+        return "Plan {$this->label()} pozwala na liczbę salonów: {$this->limits()->salons}, i ten limit jest już wykorzystany. Aby dodać kolejny salon, zmień plan w zakładce Abonament.";
+    }
 }

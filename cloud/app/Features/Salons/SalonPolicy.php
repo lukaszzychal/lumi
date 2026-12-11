@@ -17,7 +17,7 @@ final class SalonPolicy
     /** The owner sees every salon; a manager sees (and edits) her own. */
     public function viewAny(User $user): bool
     {
-        return $user->hasRole(Role::Owner, Role::Manager);
+        return $user->role?->runsSalon() === true;
     }
 
     public function create(User $user): Response
@@ -28,7 +28,7 @@ final class SalonPolicy
 
         return $this->allowance->canAddSalon($user->tenant)
             ? Response::allow()
-            : Response::deny("Plan {$user->tenant->plan->label()} pozwala na liczbę salonów: {$user->tenant->plan->limits()->salons}, i ten limit jest już wykorzystany. Aby dodać kolejny salon, zmień plan w zakładce Abonament.");
+            : Response::deny($user->tenant->plan->salonLimitMessage());
     }
 
     public function update(User $user, Salon $salon): bool
