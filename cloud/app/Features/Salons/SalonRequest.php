@@ -111,7 +111,7 @@ final class SalonRequest extends FormRequest
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             if (is_string($value) && preg_match('/^\d{2}:(\d{2})$/', $value, $m) === 1 && ((int) $m[1]) % BookingRules::GRID_MINUTES !== 0) {
-                $fail('Godziny co 15 minut (np. 9:00, 9:15).');
+                $fail(sprintf('Godziny co %1$d minut (np. 9:00, 9:%1$02d).', BookingRules::GRID_MINUTES));
             }
         };
     }

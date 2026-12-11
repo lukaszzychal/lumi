@@ -6,16 +6,15 @@ namespace App\Features\Services;
 
 use App\Domain\Shared\Money;
 use App\Http\Controllers\Controller;
-use App\Http\Rules\ExistsInTenant;
 use App\Models\Salon;
 use App\Models\SalonService;
 use App\Models\Service;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,23 +25,6 @@ use Inertia\Response;
  */
 final class ServiceController extends Controller
 {
-    private const PRICE_RULES = ['required', 'numeric', 'min:0', 'max:5000'];
-
-    private const MINUTES_RULES = ['required', 'integer', 'min:15', 'max:480', 'multiple_of:15'];
-
-    private const MESSAGES = [
-        'minutes.multiple_of' => 'Czas trwania co 15 minut.',
-        'minutes.min' => 'Usługa trwa co najmniej 15 minut.',
-        'minutes.max' => 'Usługa trwa najwyżej 8 godzin.',
-        'price_zl.max' => 'Cena do 5000 zł.',
-        'price_zl.min' => 'Cena nie może być ujemna.',
-        'price_zl.required' => 'Podaj cenę.',
-        'minutes.required' => 'Podaj czas trwania.',
-        'name.required' => 'Podaj nazwę usługi.',
-        'name.unique' => 'Usługa o tej nazwie już jest w katalogu.',
-        'category.required' => 'Podaj kategorię.',
-    ];
-
     public function index(Request $request): Response
     {
         /** @var User $user */
@@ -74,76 +56,69 @@ final class ServiceController extends Controller
     }
 
     /** Adds a service to one salon: an existing catalogue entry, or a new one created on the way. */
-    public function store(Request $request): RedirectResponse
+    public function store(AddServiceRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'salon_id' => ['required', 'integer', new ExistsInTenant(Salon::class, 'Wybierz salon.')],
-            'service_id' => ['nullable', 'integer', new ExistsInTenant(Service::class, 'Wybierz usługę.')],
-            'name' => ['required_without:service_id', 'nullable', 'string', 'max:80', Rule::unique('services', 'name')->where('tenant_id', $request->user()?->tenant_id)],
-            'category' => ['required_without:service_id', 'nullable', 'string', 'max:40'],
-            'price_zl' => self::PRICE_RULES,
-            'minutes' => self::MINUTES_RULES,
-        ], self::MESSAGES + ['name.required_without' => 'Podaj nazwę nowej usługi.', 'category.required_without' => 'Podaj kategorię.']);
-        $salonId = (int) $data['salon_id'];
+        $salonId = $request->salonId();
         Gate::authorize('create', [SalonService::class, $salonId]);
 
-        $offer = DB::transaction(function () use ($data, $salonId): SalonService {
-            $service = isset($data['service_id'])
-                ? Service::query()->findOrFail((int) $data['service_id'])
-                : Service::create(['name' => trim((string) $data['name']), 'category' => trim((string) $data['category'])]);
-            if ($service->isArchived()) {
-                throw ValidationException::withMessages(['service_id' => 'Ta usługa jest w archiwum. Przywróć ją w katalogu sieci.']);
-            }
-            if (SalonService::query()->where('salon_id', $salonId)->where('service_id', $service->id)->exists()) {
-                throw ValidationException::withMessages(['service_id' => 'Ten salon ma już tę usługę.']);
-            }
-
-            return SalonService::create([
+        try {
+            $offer = DB::transaction(fn (): SalonService => SalonService::create([
                 'salon_id' => $salonId,
-                'service_id' => $service->id,
-                'price_grosz' => self::grosze($data['price_zl']),
-                'duration_minutes' => (int) $data['minutes'],
-            ]);
-        });
+                'service_id' => $this->catalogueEntry($request)->id,
+                'price_grosz' => $request->priceGrosze(),
+                'duration_minutes' => $request->integer('minutes'),
+            ]));
+        } catch (UniqueConstraintViolationException) {
+            // Two people adding the same service at once: the unique index decides, the form explains.
+            throw ValidationException::withMessages(['service_id' => 'Ten salon ma już tę usługę.']);
+        }
 
         return redirect('/uslugi?salon='.$salonId)->with('success', 'Dodano usługę: '.$offer->service->name.'.');
     }
 
-    public function update(Request $request, SalonService $offer): RedirectResponse
+    public function update(OfferRequest $request, SalonService $offer): RedirectResponse
     {
-        Gate::authorize('update', $offer);
-        $data = $request->validate([
-            'price_zl' => self::PRICE_RULES,
-            'minutes' => self::MINUTES_RULES,
-            'active' => ['boolean'],
-        ], self::MESSAGES);
         $offer->update([
-            'price_grosz' => self::grosze($data['price_zl']),
-            'duration_minutes' => (int) $data['minutes'],
-            'is_active' => (bool) ($data['active'] ?? $offer->is_active),
+            'price_grosz' => ServiceRules::grosze($request->input('price_zl')),
+            'duration_minutes' => $request->integer('minutes'),
+            'is_active' => $request->boolean('active', $offer->is_active),
         ]);
 
         return back()->with('success', 'Zapisano: '.$offer->service->name.'.');
     }
 
     /** Owner only: rename, recategorise, archive or bring back a catalogue service for the whole chain. */
-    public function updateCatalogue(Request $request, Service $service): RedirectResponse
+    public function updateCatalogue(CatalogueServiceRequest $request, Service $service): RedirectResponse
     {
-        Gate::authorize('manageCatalogue', Service::class);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80', Rule::unique('services', 'name')->where('tenant_id', $service->tenant_id)->ignore($service->id)],
-            'category' => ['required', 'string', 'max:40'],
-            'archived' => ['required', 'boolean'],
-        ], self::MESSAGES);
-        $service->update(['name' => trim($data['name']), 'category' => trim($data['category'])]);
-        $service->archived_at = $data['archived'] ? ($service->archived_at ?? now()->toImmutable()) : null;
+        $archived = $request->boolean('archived');
+        $service->fill(['name' => $request->string('name')->trim()->toString(), 'category' => $request->string('category')->trim()->toString()]);
+        $service->archived_at = $archived ? ($service->archived_at ?? now()->toImmutable()) : null;
         $service->save();
 
-        $message = $data['archived']
+        return back()->with('success', $archived
             ? 'Usługa „'.$service->name.'” jest w archiwum: nie da się jej już umówić, historia wizyt zostaje.'
-            : 'Zapisano usługę „'.$service->name.'”.';
+            : 'Zapisano usługę „'.$service->name.'”.');
+    }
 
-        return back()->with('success', $message);
+    /**
+     * The catalogue entry the salon adds. A manager may create a new entry this way (her salon needs the
+     * service); renaming and archiving entries stays with the owner (ServicePolicy::manageCatalogue).
+     */
+    private function catalogueEntry(AddServiceRequest $request): Service
+    {
+        $serviceId = $request->serviceId();
+        if ($serviceId === null) {
+            return Service::create(['name' => $request->string('name')->trim()->toString(), 'category' => $request->string('category')->trim()->toString()]);
+        }
+        $service = Service::query()->findOrFail($serviceId);
+        if ($service->isArchived()) {
+            throw ValidationException::withMessages(['service_id' => 'Ta usługa jest w archiwum. Przywróć ją w katalogu sieci.']);
+        }
+        if (SalonService::query()->where('salon_id', $request->salonId())->where('service_id', $service->id)->exists()) {
+            throw ValidationException::withMessages(['service_id' => 'Ten salon ma już tę usługę.']);
+        }
+
+        return $service;
     }
 
     /** @return array<string, mixed> */
@@ -159,10 +134,5 @@ final class ServiceController extends Controller
             'active' => $o->is_active,
             'canEdit' => Gate::allows('update', $o),
         ];
-    }
-
-    private static function grosze(mixed $zloty): int
-    {
-        return (int) round(((float) $zloty) * 100);
     }
 }

@@ -3,8 +3,11 @@ import { nextTick, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
+import { useCalendarRules } from '@/calendarRules';
 
 defineOptions({ layout: AppLayout });
+
+const { gridMinutes } = useCalendarRules();
 
 type Week = Record<string, [string, string] | null>;
 interface SalonRow { id: number; name: string; street: string; city: string; phone: string; staff: number; hours: Week; canEdit: boolean }
@@ -82,16 +85,16 @@ function hourError(day: number): string | undefined {
         </div>
         <fieldset class="hours-edit">
             <legend>Godziny otwarcia</legend>
-            <p class="hint">Co 15 minut. Zmiana nie przesuwa już umówionych wizyt.</p>
+            <p class="hint">Co {{ gridMinutes }} minut. Zmiana nie przesuwa już umówionych wizyt.</p>
             <div v-for="d in days" :key="d" class="hours-row">
                 <span class="hours-day" :id="`day-${d}`">{{ dayNames[d] }}</span>
                 <label class="check" style="padding-top: 0"><input v-model="form.hours[d]!.closed" type="checkbox" /><span>Zamknięte<span class="sr-only">: {{ dayNames[d] }}</span></span></label>
                 <template v-if="!form.hours[d]!.closed">
                     <label class="sr-only" :for="`o-${d}`">Otwarcie: {{ dayNames[d] }}</label>
-                    <input :id="`o-${d}`" v-model="form.hours[d]!.open" type="time" step="900" />
+                    <input :id="`o-${d}`" v-model="form.hours[d]!.open" :step="gridMinutes * 60" type="time" />
                     <span aria-hidden="true">–</span>
                     <label class="sr-only" :for="`c-${d}`">Zamknięcie: {{ dayNames[d] }}</label>
-                    <input :id="`c-${d}`" v-model="form.hours[d]!.close" type="time" step="900" />
+                    <input :id="`c-${d}`" v-model="form.hours[d]!.close" :step="gridMinutes * 60" type="time" />
                 </template>
                 <p v-if="hourError(d)" class="error hours-error">{{ dayNames[d] }}: {{ hourError(d) }}</p>
             </div>

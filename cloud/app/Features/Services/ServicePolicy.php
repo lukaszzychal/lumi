@@ -16,7 +16,7 @@ final class ServicePolicy
         return $user->role?->runsSalon() === true;
     }
 
-    /** The owner adds services anywhere; a manager to her own salon. */
+    /** The owner adds services anywhere; a manager to her own salon (creating a new catalogue entry if needed). */
     public function create(User $user, int $salonId): bool
     {
         return $user->role === Role::Owner || ($user->role === Role::Manager && $user->salon_id === $salonId);
