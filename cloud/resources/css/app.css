@@ -104,7 +104,7 @@ img, svg { max-width: 100%; }
 .field { display: grid; gap: 6px; }
 .field label, .field legend { font-weight: 500; font-size: 14px; }
 .field .hint { font-size: 13px; color: var(--text-2); }
-.field .error { font-size: 13px; color: var(--danger); font-weight: 500; }
+.error, .field .error { font-size: 13px; color: var(--danger); font-weight: 500; }
 input[type='text'], input[type='email'], input[type='password'], input[type='tel'], input[type='date'], input[type='time'], input[type='number'], input[type='search'], select, textarea {
     width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--outline); border-radius: var(--r-sm); background: #fff; color: var(--text); font: 400 15px/22px var(--sans);
 }
@@ -140,8 +140,9 @@ tbody tr:hover { background: var(--surface); }
     table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     table.stack tr { display: block; border-bottom: 1px solid var(--line); padding: 8px 0; }
     table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 4px; text-align: right; overflow-wrap: anywhere; min-width: 0; }
-    table.stack td::before { content: attr(data-label); color: var(--text-2); font-size: 13px; text-align: left; }
+    table.stack td::before { content: attr(data-label); flex: none; max-width: 45%; color: var(--text-2); font-size: 13px; text-align: left; }
     table.stack td.num { text-align: right; }
+    table.stack td input[type='number'] { width: 7rem; flex: none; }
 }
 
 /* Badges (status always as text, colour only supports it) */

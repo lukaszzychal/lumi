@@ -106,7 +106,7 @@ function submit(): void {
             <thead><tr><th scope="col">Osoba</th><th scope="col">Rola</th><th scope="col">Salon</th><th scope="col">Konto</th><th scope="col"><span class="sr-only">Akcja</span></th></tr></thead>
             <tbody>
                 <tr v-for="p in people" :key="p.id" :class="{ inactive: !p.active }">
-                    <td data-label="Osoba">{{ p.name }}<br /><span class="muted">{{ p.email }}<template v-if="p.phone"> · {{ p.phone }}</template></span></td>
+                    <td data-label="Osoba"><span>{{ p.name }}<br /><span class="muted">{{ p.email }}<template v-if="p.phone"> · {{ p.phone }}</template></span></span></td>
                     <td data-label="Rola">{{ p.roleLabel }}</td>
                     <td data-label="Salon">{{ p.salon }}</td>
                     <td data-label="Konto">{{ p.active ? 'aktywne' : 'wyłączone' }}<template v-if="p.demo"> · demo</template></td>

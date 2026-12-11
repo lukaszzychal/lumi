@@ -65,7 +65,9 @@ const chosen = computed<FreeSlot | undefined>(() => day.value?.slots.find((s) =>
                     </label>
                 </div>
             </div>
-            <p v-if="chosen && anyStylist" class="hint">Wolne o {{ chosen.time }}: {{ chosen.stylists.map((x) => x.name).join(', ') }}. Wizytę przyjmie {{ chosen.stylists[0]?.name }}.</p>
+            <p v-if="chosen && anyStylist" class="hint">
+                <template v-if="chosen.stylists.length > 1">Wolne o {{ chosen.time }}: {{ chosen.stylists.map((x) => x.name).join(', ') }}. </template>Wizytę przyjmie {{ chosen.stylists[0]?.name }}.
+            </p>
             <p v-else-if="day.slots.length" class="hint">Pokazujemy tylko wolne godziny; wizyta trwa {{ day.minutes }} min.</p>
         </template>
         <p v-if="error" id="slot-error" class="error" role="alert">{{ error }}</p>

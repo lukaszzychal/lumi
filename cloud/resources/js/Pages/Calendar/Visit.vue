@@ -64,6 +64,7 @@ function close(status: 'completed' | 'no_show' | 'cancelled'): void {
                 <div class="field">
                     <label for="m-date">Dzień</label>
                     <input id="m-date" v-model="move.date" type="date" :min="today" required style="max-width: 220px" />
+            <p v-if="move.date" class="hint" aria-live="polite">{{ formatLongDay(move.date) }}</p>
                     <p v-if="move.errors.date" class="error">{{ move.errors.date }}</p>
                 </div>
                 <SlotPicker v-model="move.time" :query="moveQuery" :any-stylist="false" :error="move.errors.time" />

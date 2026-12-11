@@ -7,7 +7,7 @@ it('tells the owner in plain words that plan changes are off, with a short note 
 
     $this->actingAs($c->owner)->get('/abonament')->assertInertia(fn ($page) => $page
         ->where('sandbox.ready', false)
-        ->where('sandbox.message', 'Zmiana planu jest w tym demo wyłączona. Twój plan, limity i ich wykorzystanie działają normalnie.')
+        ->where('sandbox.message', 'Zmiana planu jest w tym demo wyłączona; plan i limity działają normalnie.')
         ->where('sandbox.adminNote', fn ($note) => str_starts_with($note, 'Dla administratora:'))
         ->where('plans.0.canCheckout', false));
 });

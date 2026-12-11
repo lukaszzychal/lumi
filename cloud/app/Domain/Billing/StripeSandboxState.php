@@ -21,7 +21,7 @@ enum StripeSandboxState: string
     {
         return match ($this) {
             self::Ready => 'Zmianę planu możesz przetestować: przycisk „Wybierz ten plan” otwiera testową stronę płatności Stripe. Nic nie zostanie pobrane z prawdziwej karty.',
-            self::NotConfigured, self::Incomplete => 'Zmiana planu jest w tym demo wyłączona. Twój plan, limity i ich wykorzystanie działają normalnie.',
+            self::NotConfigured, self::Incomplete => 'Zmiana planu jest w tym demo wyłączona; plan i limity działają normalnie.',
             self::RefusedLiveKey => 'Zmiana planu jest wyłączona: to demo przyjmuje tylko testowe płatności.',
         };
     }

@@ -131,7 +131,7 @@ function saveCatalogue(entry: CatalogueEntry, archived: boolean): void {
             <tbody>
                 <tr v-if="offers.length === 0"><td colspan="5">Ten salon nie ma jeszcze usług. Dodaj pierwszą.</td></tr>
                 <tr v-for="o in offers" :key="o.id">
-                    <td data-label="Usługa">{{ o.name }}<br /><span class="muted">{{ o.category }}</span></td>
+                    <td data-label="Usługa"><span>{{ o.name }}<br /><span class="muted">{{ o.category }}</span></span></td>
                     <template v-if="o.canEdit && drafts[o.id]">
                         <td data-label="Cena"><label class="sr-only" :for="`p-${o.id}`">Cena: {{ o.name }}</label><input :id="`p-${o.id}`" v-model.number="drafts[o.id]!.price_zl" type="number" min="0" step="5" style="max-width: 110px" /></td>
                         <td data-label="Czas"><label class="sr-only" :for="`m-${o.id}`">Czas: {{ o.name }}</label><input :id="`m-${o.id}`" v-model.number="drafts[o.id]!.minutes" type="number" min="15" step="15" style="max-width: 90px" /></td>

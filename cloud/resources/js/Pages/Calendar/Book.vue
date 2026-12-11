@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatLongDay } from '@/format';
 import { computed, ref, watch } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -120,6 +121,7 @@ function submit(): void {
         <div class="field">
             <label for="date">Dzień</label>
             <input id="date" v-model="form.date" type="date" :min="today" required :aria-invalid="form.errors.date ? 'true' : undefined" style="max-width: 220px" />
+            <p v-if="form.date" class="hint" aria-live="polite">{{ formatLongDay(form.date) }}</p>
             <p v-if="form.errors.date" class="error">{{ form.errors.date }}</p>
         </div>
 
