@@ -1,0 +1,41 @@
+# Lumi Cloud (A5)
+
+System dla sieci salonów fryzjerskich: kalendarz stylistek, klientki, magazyn w każdym salonie, raporty, abonament (Stripe w trybie testowym) i przypomnienia SMS (skrzynka demo). Jedna baza dla wielu sieci z izolacją danych. Dane i sieci są zmyślone.
+
+Laravel 13, PHP 8.4, PostgreSQL 17, Redis, Inertia 3 + Vue 3 + TypeScript, Filament 5 (panel platformy), Pest, Playwright. Cel i zakres: [BRIEF.md](BRIEF.md), wygląd: [DESIGN.md](DESIGN.md), decyzje: [docs/adr/](docs/adr/), wdrożenie: [docs/DEPLOY.md](docs/DEPLOY.md), audyt: [docs/audit/](docs/audit/).
+
+## Uruchomienie lokalne
+Wymagania: Docker, PHP 8.4 z `pdo_pgsql`, Composer, Node 22.
+
+```sh
+cd cloud
+make install        # composer, npm, lokalny plik środowiska, build frontu
+make up             # app :8090, postgres :5433, redis :6380, mailpit :8028, kolejka i harmonogram
+make migrate-seed   # dwie sieci demo, 8 tygodni historii i 2 tygodnie naprzód
+```
+
+- Aplikacja: http://localhost:8090 (przyciski „Właścicielka sieci”, „Kierowniczka salonu”, „Stylistka”, „Recepcja”)
+- Panel platformy: http://localhost:8090/admin, `platforma@lumi-cloud.test` / `lumi-demo` (tylko odczyt)
+- Maile: http://localhost:8028
+- Skrzynka SMS: w aplikacji, menu „SMS” (recepcja, kierowniczka, właścicielka)
+- Front z przeładowaniem: `make dev` (Vite na 127.0.0.1:5174)
+
+Stripe (opcjonalnie, tylko klucze testowe): wpisz `STRIPE_KEY`, `STRIPE_SECRET` i `STRIPE_PRICE_START|SALON|SIEC` w lokalnym pliku środowiska, webhook przez `stripe listen --forward-to localhost:8090/stripe/webhook` (sekret do `STRIPE_WEBHOOK_SECRET`). Bez kluczy ekran „Abonament” pokazuje plan, limity i stan „nie skonfigurowany”.
+
+## Testy i kontrole
+```sh
+make test     # Pest: unit, feature, współbieżność (baza lumi_cloud_test) + Vitest
+make lint     # Pint, Larastan (poziom 6), vue-tsc
+make e2e      # Playwright: przepływy każdej roli, desktop i telefon (resetuje dane demo)
+make a11y     # axe przy 320, 390 i 1440 px
+make audit    # gitleaks, composer audit, npm audit
+make down
+```
+
+## Struktura
+- `app/Domain/` — czyste reguły (role, plany i limity, siatka rezerwacji, księga magazynu, SMS, CSV), bez frameworka
+- `app/Features/` — przypadki użycia, kontrolery, polityki i żądania według funkcji (Calendar, Clients, Inventory, Reports, Messaging, Billing, …)
+- `app/Tenancy/` — kontekst sieci, zasięg globalny, zapis tylko do własnej sieci
+- `database/migrations/` — ograniczenia w bazie: klucze złożone z `tenant_id`, wykluczenie nakładających się wizyt, księga magazynu tylko do dopisywania
+- `tests/` — `Unit`, `Feature` (w tym izolacja sieci i macierz ról), `Concurrency` (równoległe procesy), `e2e`
+- `server/`, `docker-compose.server.yml` — stos na serwer demo
