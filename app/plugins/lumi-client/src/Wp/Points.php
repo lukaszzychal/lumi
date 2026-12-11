@@ -9,13 +9,16 @@ use Lumi\Client\Domain\Loyalty\EarningPolicy;
 use Lumi\Client\Domain\Loyalty\EntryType;
 use Lumi\Client\Domain\Loyalty\LedgerEntry;
 use Lumi\Client\Domain\Loyalty\NotEnoughPoints;
-use Lumi\Client\Domain\Loyalty\PointsForPrice;
 use Lumi\Client\Domain\Loyalty\PointsLedger;
 use Lumi\Client\Domain\Loyalty\Reward;
+use Lumi\Client\Domain\Loyalty\RewardCatalogue;
 
 /** The points ledger in the database (ADR 0004): append-only rows, earnings unique per booking, redemptions under a row lock. */
 final class Points
 {
+    /** The label column is varchar(190). */
+    private const LABEL_LENGTH = 190;
+
     public function __construct(private readonly Visits $visits = new Visits())
     {
     }
@@ -27,8 +30,8 @@ final class Points
         $added = 0;
         foreach ($this->visits->rowsFor($email) as $row) {
             $end = Clock::fromDb((string) $row['end_utc']);
-            $points = PointsForPrice::fromPriceText(Visits::price((int) $row['service_id']));
-            if ($points < 1 || !EarningPolicy::earns((string) $row['status'], $end, $now)) {
+            $points = EarningPolicy::pointsFor((string) $row['status'], $end, $now, SalonCatalogue::price((int) $row['service_id']));
+            if ($points < 1) {
                 continue;
             }
             $added += (int) $wpdb->query($wpdb->prepare(
@@ -38,7 +41,7 @@ final class Points
                 $points,
                 Clock::db($end),
                 (int) $row['id'],
-                mb_substr(Visits::title((int) $row['service_id']), 0, 190),
+                mb_substr(SalonCatalogue::name((int) $row['service_id']), 0, self::LABEL_LENGTH),
             ));
         }
         return $added;
@@ -87,6 +90,34 @@ final class Points
             $wpdb->query('ROLLBACK');
             throw $e;
         }
+    }
+
+    /**
+     * What the points screen (and the data export) shows.
+     * @return array<string,mixed>
+     */
+    public function view(int $accountId, \DateTimeImmutable $now): array
+    {
+        $rows = $this->rows($accountId);
+        $ledger = new PointsLedger(array_map(self::entry(...), $rows));
+        $balance = $ledger->balance($now);
+        $next = $ledger->nextExpiry($now);
+        $goal = RewardCatalogue::nextGoal($balance);
+        return [
+            'balance' => $balance,
+            'next_expiry' => $next ? ['points' => $next['points'], 'at' => Clock::iso($next['at'])] : null,
+            'next_goal' => $goal ? ['name' => $goal->name, 'cost' => $goal->cost, 'missing' => $goal->cost - $balance] : null,
+            'rewards' => array_map(static fn (Reward $r): array => ['id' => $r->id, 'name' => $r->name, 'cost' => $r->cost, 'note' => $r->note, 'available' => $r->cost <= $balance], RewardCatalogue::all()),
+            'entries' => array_map(static fn (array $row): array => [
+                'id' => (int) $row['id'],
+                'type' => (string) $row['type'],
+                'points' => (int) $row['points'],
+                'at' => Clock::iso(Clock::fromDb((string) $row['at_utc'])),
+                'label' => (string) $row['label'],
+                'expired' => $row['type'] === EntryType::Earn->value && PointsLedger::expiresAt(Clock::fromDb((string) $row['at_utc'])) <= $now,
+                'code' => $row['type'] === EntryType::Redeem->value ? (string) $row['reward_code'] : null,
+            ], $rows),
+        ];
     }
 
     /** @param array<string,mixed> $row */

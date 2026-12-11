@@ -49,7 +49,7 @@ final class Cli
      */
     public function sync_points(): void
     {
-        \WP_CLI::success('Entries added: ' . PointsJob::run());
+        \WP_CLI::success('Entries added: ' . HourlyJob::run());
     }
 
     /**

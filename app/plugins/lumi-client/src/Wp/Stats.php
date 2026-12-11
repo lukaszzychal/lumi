@@ -8,6 +8,7 @@ use Lumi\Booking\Wp\Schema as BookingSchema;
 use Lumi\Client\Domain\Loyalty\PointsForPrice;
 use Lumi\Client\Domain\Stats\OwnerStats;
 use Lumi\Client\Domain\Stats\VisitRecord;
+use Lumi\Client\Domain\Visits\BookingStatus;
 
 /** Owner statistics from the A2 bookings. Customer e-mails become keyed hashes before they reach the domain. */
 final class Stats
@@ -29,12 +30,12 @@ final class Stats
         $records = [];
         foreach ($rows as $row) {
             $sid = (int) $row['service_id'];
-            $titles[$sid] ??= Visits::title($sid);
-            $prices[$sid] ??= PointsForPrice::fromPriceText(Visits::price($sid));
+            $titles[$sid] ??= SalonCatalogue::name($sid);
+            $prices[$sid] ??= PointsForPrice::fromPriceText(SalonCatalogue::price($sid));
             $records[] = new VisitRecord(
                 Clock::fromDb((string) $row['start_utc']),
                 Clock::fromDb((string) $row['end_utc']),
-                (string) $row['status'] !== 'confirmed',
+                !BookingStatus::tookPlaceOrPlanned((string) $row['status']),
                 $titles[$sid],
                 $prices[$sid],
                 hash_hmac('sha256', strtolower((string) $row['customer_email']), $secret),

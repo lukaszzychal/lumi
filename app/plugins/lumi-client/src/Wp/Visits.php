@@ -6,12 +6,10 @@ namespace Lumi\Client\Wp;
 
 use Lumi\Booking\Domain\CalendarLinks;
 use Lumi\Booking\Domain\CancellationPolicy;
-use Lumi\Booking\Wp\Catalog;
 use Lumi\Booking\Wp\Schema as BookingSchema;
 use Lumi\Booking\Wp\VisitContext;
 use Lumi\Client\Domain\Auth\EmailAddress;
 use Lumi\Client\Domain\Loyalty\EarningPolicy;
-use Lumi\Client\Domain\Loyalty\PointsForPrice;
 use Lumi\Client\Domain\Visits\VisitState;
 
 /**
@@ -20,7 +18,10 @@ use Lumi\Client\Domain\Visits\VisitState;
  */
 final class Visits
 {
-    /** @return list<array<string,mixed>> raw booking rows, newest first */
+    /**
+     * LOWER() cannot use an index; with demo-sized tables that is fine (A2 stores the address as typed).
+     * @return list<array<string,mixed>> raw booking rows, newest first
+     */
     public function rowsFor(EmailAddress $email): array
     {
         global $wpdb;
@@ -58,16 +59,17 @@ final class Visits
         $serviceId = (int) $row['service_id'];
         $staffId = (int) $row['staff_id'];
         $upcoming = $state === VisitState::Upcoming;
+        $price = SalonCatalogue::price($serviceId);
         $view = [
             'id' => (int) $row['id'],
-            'service' => self::title($serviceId),
-            'staff' => self::title($staffId),
+            'service' => SalonCatalogue::name($serviceId),
+            'staff' => SalonCatalogue::name($staffId),
             'start' => Clock::iso($start),
             'end' => Clock::iso($end),
             'state' => $state->value,
-            'price' => self::price($serviceId),
-            'points' => EarningPolicy::earns((string) $row['status'], $end, $now) ? PointsForPrice::fromPriceText(self::price($serviceId)) : 0,
-            'can_cancel' => $upcoming && ($start->getTimestamp() - $now->getTimestamp()) >= CancellationPolicy::MIN_HOURS * 3600,
+            'price' => $price,
+            'points' => EarningPolicy::pointsFor((string) $row['status'], $end, $now, $price),
+            'can_cancel' => $upcoming && CancellationPolicy::allows($start, $now),
             'service_id' => $serviceId, // for "Umów ponownie" in the app
             'staff_id' => $staffId,
         ];
@@ -79,14 +81,16 @@ final class Visits
         return $view;
     }
 
-    public static function price(int $serviceId): string
+    /** A planned or running visit blocks deleting the account: the salon still needs the contact. */
+    public function hasUpcoming(EmailAddress $email, \DateTimeImmutable $now): bool
     {
-        return (string) get_post_meta($serviceId, Catalog::META_PRICE, true);
-    }
-
-    public static function title(int $postId): string
-    {
-        return (string) get_post_field('post_title', $postId, 'raw');
+        foreach ($this->rowsFor($email) as $row) {
+            $state = VisitState::of((string) $row['status'], Clock::fromDb((string) $row['start_utc']), Clock::fromDb((string) $row['end_utc']), $now);
+            if ($state === VisitState::Upcoming || $state === VisitState::InProgress) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -13,6 +13,7 @@ use Lumi\Booking\Wp\WpdbSlotRepository;
 use Lumi\Client\Domain\Auth\EmailAddress;
 use Lumi\Client\Domain\Booking\BookingWeek;
 use Lumi\Client\Domain\Booking\FreeSlots;
+use Lumi\Client\Domain\SalonTime;
 
 /**
  * Booking from the app. Catalogue and free hours come from the A2 classes; the booking itself goes through the A2
@@ -21,10 +22,6 @@ use Lumi\Client\Domain\Booking\FreeSlots;
  */
 final class Booking
 {
-    /** Same notice as A2 (Rest::MIN_NOTICE_MINUTES): no visit sooner than an hour from now. */
-    private const MIN_NOTICE_MINUTES = 60;
-    private const ZONE = 'Europe/Warsaw';
-
     public function __construct(private readonly Catalog $catalog = new Catalog())
     {
     }
@@ -65,8 +62,8 @@ final class Booking
                 return null;
             }
         }
-        $zone = new \DateTimeZone(self::ZONE);
-        $calculator = new AvailabilityCalculator(new SystemClock(), self::MIN_NOTICE_MINUTES);
+        $zone = SalonTime::zone();
+        $calculator = new AvailabilityCalculator(new SystemClock()); // the A2 notice (DEFAULT_NOTICE_MINUTES)
         $slots = new WpdbSlotRepository();
         $today = (new \DateTimeImmutable('now', $zone))->format('Y-m-d');
         $days = [];
@@ -100,9 +97,9 @@ final class Booking
 
     /**
      * @param array<string,mixed> $input fields from the app
-     * @return array{status:int,body:array<string,mixed>,row:array<string,mixed>|null}
+     * @return array<string,mixed>|\WP_Error the stored A2 booking row, or the A2 error as it is (status, field errors)
      */
-    public function book(EmailAddress $email, array $input): array
+    public function book(EmailAddress $email, array $input): array|\WP_Error
     {
         $request = new \WP_REST_Request('POST', '/lumi/v1/bookings');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
@@ -118,13 +115,13 @@ final class Booking
             'email' => $email->value,
         ]));
         $response = rest_do_request($request);
-        $status = $response->get_status();
         if ($response->is_error()) {
-            $error = $response->as_error();
-            $data = (array) $error->get_error_data();
-            return ['status' => $status, 'body' => ['code' => $error->get_error_code(), 'message' => $error->get_error_message(), 'errors' => (array) ($data['errors'] ?? [])], 'row' => null];
+            return $response->as_error();
         }
-        $token = (string) ($response->get_data()['token'] ?? '');
-        return ['status' => $status, 'body' => [], 'row' => (new BookingStore())->findByToken($token)];
+        $row = (new BookingStore())->findByToken((string) ($response->get_data()['token'] ?? ''));
+        if ($row === null) {
+            throw new \RuntimeException('A2 answered without a stored booking.');
+        }
+        return $row;
     }
 }

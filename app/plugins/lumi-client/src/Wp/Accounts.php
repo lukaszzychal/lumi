@@ -9,7 +9,7 @@ use Lumi\Client\Domain\Auth\EmailAddress;
 /** Customer accounts. An account is created on the first successful code; its e-mail links it to A2 bookings. */
 final class Accounts
 {
-    /** @return array{id:int,email:string,is_owner:bool,notify_reminders:bool,notify_points:bool}|null */
+    /** @return array{id:int,email:string,is_owner:bool,notify_reminders:bool}|null */
     public function find(int $id): ?array
     {
         global $wpdb;
@@ -18,7 +18,7 @@ final class Accounts
         return $row ? self::view($row) : null;
     }
 
-    /** @return array{id:int,email:string,is_owner:bool,notify_reminders:bool,notify_points:bool}|null */
+    /** @return array{id:int,email:string,is_owner:bool,notify_reminders:bool}|null */
     public function findByEmail(EmailAddress $email): ?array
     {
         global $wpdb;
@@ -27,7 +27,7 @@ final class Accounts
         return $row ? self::view($row) : null;
     }
 
-    /** @return array{id:int,email:string,is_owner:bool,notify_reminders:bool,notify_points:bool} */
+    /** @return array{id:int,email:string,is_owner:bool,notify_reminders:bool} */
     public function findOrCreate(EmailAddress $email): array
     {
         global $wpdb;
@@ -51,10 +51,10 @@ final class Accounts
         $wpdb->update(Schema::table('accounts'), ['is_owner' => $owner ? 1 : 0], ['id' => $account['id']], ['%d'], ['%d']);
     }
 
-    public function setPreferences(int $id, bool $reminders, bool $points): void
+    public function setReminders(int $id, bool $reminders): void
     {
         global $wpdb;
-        $wpdb->update(Schema::table('accounts'), ['notify_reminders' => $reminders ? 1 : 0, 'notify_points' => $points ? 1 : 0], ['id' => $id], ['%d', '%d'], ['%d']);
+        $wpdb->update(Schema::table('accounts'), ['notify_reminders' => $reminders ? 1 : 0], ['id' => $id], ['%d'], ['%d']);
     }
 
     /** Removes the account and everything stored with it in this plugin's tables. */
@@ -73,7 +73,7 @@ final class Accounts
 
     /**
      * @param array<string,mixed> $row
-     * @return array{id:int,email:string,is_owner:bool,notify_reminders:bool,notify_points:bool}
+     * @return array{id:int,email:string,is_owner:bool,notify_reminders:bool}
      */
     private static function view(array $row): array
     {
@@ -82,7 +82,6 @@ final class Accounts
             'email' => (string) $row['email'],
             'is_owner' => (bool) (int) $row['is_owner'],
             'notify_reminders' => (bool) (int) $row['notify_reminders'],
-            'notify_points' => (bool) (int) $row['notify_points'],
         ];
     }
 }

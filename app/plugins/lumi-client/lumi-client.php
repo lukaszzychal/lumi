@@ -16,12 +16,12 @@ defined('ABSPATH') || exit;
 require_once __DIR__ . '/vendor/autoload.php';
 
 register_activation_hook(__FILE__, [\Lumi\Client\Wp\Schema::class, 'install']);
-register_deactivation_hook(__FILE__, [\Lumi\Client\Wp\PointsJob::class, 'unschedule']);
+register_deactivation_hook(__FILE__, [\Lumi\Client\Wp\HourlyJob::class, 'unschedule']);
 add_action('plugins_loaded', [\Lumi\Client\Wp\Schema::class, 'maybeUpgrade']);
 
 \Lumi\Client\Wp\Rest::register();
 \Lumi\Client\Wp\ReminderPush::register();
-\Lumi\Client\Wp\PointsJob::register();
+\Lumi\Client\Wp\HourlyJob::register();
 if (defined('WP_CLI') && WP_CLI) {
     \WP_CLI::add_command('lumi-client', \Lumi\Client\Wp\Cli::class);
 }

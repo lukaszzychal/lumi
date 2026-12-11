@@ -7,7 +7,7 @@ namespace Lumi\Client\Wp;
 /** Own tables. Visits stay in the A2 bookings table; this plugin only reads it (ADR 0001). Times in UTC. */
 final class Schema
 {
-    public const VERSION = '1';
+    public const VERSION = '2';
     private const OPTION = 'lumi_client_db_version';
 
     public static function table(string $name): string
@@ -32,7 +32,6 @@ final class Schema
   email varchar(190) NOT NULL,
   is_owner tinyint(1) NOT NULL DEFAULT 0,
   notify_reminders tinyint(1) NOT NULL DEFAULT 1,
-  notify_points tinyint(1) NOT NULL DEFAULT 1,
   created_utc datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY email (email)
@@ -82,6 +81,11 @@ final class Schema
   UNIQUE KEY endpoint_hash (endpoint_hash),
   KEY account_id (account_id)
 ) {$charset};");
+
+        // Version 2 dropped the points notification (never sent; YAGNI). dbDelta adds columns but never removes them.
+        if ($wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$accounts} LIKE %s", 'notify_points'))) {
+            $wpdb->query("ALTER TABLE {$accounts} DROP COLUMN notify_points");
+        }
 
         update_option(self::OPTION, self::VERSION);
     }

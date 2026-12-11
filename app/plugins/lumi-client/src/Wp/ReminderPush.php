@@ -27,7 +27,7 @@ final class ReminderPush
             return;
         }
         try {
-            (new Push())->send($account['id'], PushMessage::reminder((int) $row['id'], Visits::title((int) $row['service_id']), Clock::fromDb((string) $row['start_utc'])));
+            (new Push())->send($account['id'], PushMessage::reminder((int) $row['id'], SalonCatalogue::name((int) $row['service_id']), Clock::fromDb((string) $row['start_utc'])));
         } catch (\Throwable $e) {
             // The e-mail reminder already went out; a push failure must not break the A2 job.
             error_log('lumi-client: reminder push failed: ' . $e->getMessage());

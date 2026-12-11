@@ -50,7 +50,8 @@ final class Push
         if ($rows === []) {
             return 0;
         }
-        $push = new WebPush(['VAPID' => ['subject' => $vapid['subject'], 'publicKey' => $vapid['public'], 'privateKey' => $vapid['private']]], ['TTL' => 6 * 3600, 'urgency' => 'normal', 'topic' => substr(preg_replace('/[^A-Za-z0-9_-]/', '', $message->tag) ?? 'lumi', 0, 32)]);
+        $auth = ['VAPID' => ['subject' => $vapid['subject'], 'publicKey' => $vapid['public'], 'privateKey' => $vapid['private']]];
+        $push = new WebPush($auth, ['TTL' => 6 * 3600, 'urgency' => 'normal', 'topic' => self::topic($message->tag)]);
         $payload = (string) wp_json_encode($message->toArray());
         foreach ($rows as $row) {
             $push->queueNotification(Subscription::create([
@@ -78,5 +79,11 @@ final class Push
             error_log('lumi-client: push could not be sent: ' . $e->getMessage());
         }
         return $delivered;
+    }
+
+    /** The push "Topic" header allows up to 32 URL-safe characters; a newer message with the same topic replaces the older. */
+    private static function topic(string $tag): string
+    {
+        return substr(preg_replace('/[^A-Za-z0-9_-]/', '', $tag) ?? '', 0, 32) ?: 'lumi';
     }
 }

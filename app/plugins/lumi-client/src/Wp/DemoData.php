@@ -7,6 +7,7 @@ namespace Lumi\Client\Wp;
 use Lumi\Booking\Domain\AvailabilityCalculator;
 use Lumi\Booking\Domain\BookingRequest;
 use Lumi\Booking\Domain\BookingService;
+use Lumi\Booking\Domain\SlotTaken;
 use Lumi\Booking\Domain\TimeRange;
 use Lumi\Booking\Wp\BookingStore;
 use Lumi\Booking\Wp\Catalog;
@@ -14,7 +15,9 @@ use Lumi\Booking\Wp\Schema as BookingSchema;
 use Lumi\Booking\Wp\SystemClock;
 use Lumi\Booking\Wp\WpdbSlotRepository;
 use Lumi\Client\Domain\Auth\EmailAddress;
+use Lumi\Client\Domain\Loyalty\EntryType;
 use Lumi\Client\Domain\Loyalty\RewardCatalogue;
+use Lumi\Client\Domain\SalonTime;
 
 /**
  * Demo accounts and visits relative to today (fictional data). Re-running replaces them, so the nightly reset
@@ -25,6 +28,8 @@ final class DemoData
     public const CLIENT_EMAIL = 'klientka@lumi.example';
     public const OWNER_EMAIL = 'wlascicielka@lumi.example';
     private const CLIENT_NAME = 'Ewa Demo';
+    /** The salon's placeholder number, also in A2 e-mails: demo bookings never carry a real phone. */
+    private const DEMO_PHONE = '+48 000 000 000';
     private const HISTORY_LIKE = 'history%@example.invalid';
     private const HISTORY_WEEKS = 12;
     private const HISTORY_CLIENTS = 90;
@@ -90,7 +95,7 @@ final class DemoData
 
     private static function localDay(\DateTimeImmutable $now, int $days): \DateTimeImmutable
     {
-        return $now->setTimezone(new \DateTimeZone('Europe/Warsaw'))->modify("{$days} days")->setTime(0, 0);
+        return $now->setTimezone(SalonTime::zone())->modify("{$days} days")->setTime(0, 0);
     }
 
     private static function staffFor(int $serviceId, int $n = 0): int
@@ -115,7 +120,7 @@ final class DemoData
             'start_utc' => Clock::db($start),
             'end_utc' => Clock::db($start->modify("+{$service->durationMinutes} minutes")),
             'customer_name' => $name,
-            'customer_phone' => '+48 000 000 000',
+            'customer_phone' => self::DEMO_PHONE,
             'customer_email' => $email,
             'notes' => '',
             'status' => $cancelled ? BookingStore::CANCELLED : BookingStore::CONFIRMED,
@@ -134,7 +139,7 @@ final class DemoData
             return false;
         }
         $slots = new WpdbSlotRepository();
-        $calculator = new AvailabilityCalculator(new SystemClock(), 60);
+        $calculator = new AvailabilityCalculator(new SystemClock());
         foreach ($catalog->staffForService($serviceId) as $staff) {
             $schedule = $catalog->schedule($staff->id);
             for ($d = 3; $d <= 10; $d++) {
@@ -144,12 +149,12 @@ final class DemoData
                 foreach ($calculator->freeStarts($service, $staff, $schedule, $date, $occupied) as $start) {
                     try {
                         $booking = (new BookingService($calculator, $slots))->book(new BookingRequest($staff->id, $service->id, $start), $service, $staff, $schedule);
-                    } catch (\DomainException|\Lumi\Booking\Domain\SlotTaken) {
+                    } catch (\DomainException|SlotTaken) {
                         continue; // taken meanwhile: try the next start
                     }
                     $saved = (new BookingStore())->insert([
                         'staff_id' => $staff->id, 'service_id' => $service->id, 'start' => $booking->visit->start, 'end' => $booking->visit->end,
-                        'name' => self::CLIENT_NAME, 'phone' => '+48 000 000 000', 'email' => self::CLIENT_EMAIL, 'notes' => '',
+                        'name' => self::CLIENT_NAME, 'phone' => self::DEMO_PHONE, 'email' => self::CLIENT_EMAIL, 'notes' => '',
                     ]);
                     $slots->attach($staff->id, $booking->claimedSlots, $saved['id']);
                     return true;
@@ -167,7 +172,7 @@ final class DemoData
             return;
         }
         $wpdb->insert(Schema::table('points'), [
-            'account_id' => $accountId, 'type' => 'redeem', 'points' => $reward->cost, 'at_utc' => Clock::db($at),
+            'account_id' => $accountId, 'type' => EntryType::Redeem->value, 'points' => $reward->cost, 'at_utc' => Clock::db($at),
             'label' => $reward->name, 'reward_code' => 'LUMI-DEMO-KAWA',
         ], ['%d', '%s', '%d', '%s', '%s', '%s']);
     }

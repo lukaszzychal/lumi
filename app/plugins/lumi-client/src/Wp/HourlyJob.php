@@ -6,8 +6,8 @@ namespace Lumi\Client\Wp;
 
 use Lumi\Client\Domain\Auth\EmailAddress;
 
-/** Hourly: earns points for visits that ended (also for customers who do not open the app) and purges old sessions. */
-final class PointsJob
+/** Hourly housekeeping: points for visits that ended (also for customers who do not open the app), old sessions and codes. */
+final class HourlyJob
 {
     public const HOOK = 'lumi_client_hourly';
 
@@ -26,7 +26,16 @@ final class PointsJob
         wp_clear_scheduled_hook(self::HOOK);
     }
 
+    /** @return int points entries added */
     public static function run(): int
+    {
+        $added = self::syncPoints();
+        Sessions::purgeExpired();
+        LoginCodes::purgeExpired();
+        return $added;
+    }
+
+    private static function syncPoints(): int
     {
         global $wpdb;
         $points = new Points();
@@ -38,7 +47,6 @@ final class PointsJob
                 $added += $points->sync((int) $row['id'], $email, $now);
             }
         }
-        Sessions::purgeExpired();
         return $added;
     }
 }

@@ -55,7 +55,6 @@ final class Sessions
     {
         global $wpdb;
         $wpdb->query($wpdb->prepare('DELETE FROM ' . Schema::table('sessions') . ' WHERE expires_utc <= %s', Clock::db(Clock::now())));
-        $wpdb->query($wpdb->prepare('DELETE FROM ' . Schema::table('codes') . ' WHERE expires_utc <= %s', Clock::db(Clock::now()->modify('-1 day'))));
     }
 
     private function sendCookie(string $value, int $expires): void
