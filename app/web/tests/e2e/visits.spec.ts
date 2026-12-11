@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { loginDemo } from './helpers'
 
-test('home shows the next visit, points and a book-again link to the A2 wizard', async ({ page }) => {
+test('home shows the next visit, points and links to book in the app', async ({ page }) => {
   await loginDemo(page, 'klientka')
   await expect(page.getByText('Najbliższa wizyta', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Dodaj do Kalendarza Google' })).toHaveAttribute('href', /calendar\.google\.com/)
   const rebook = page.getByRole('link', { name: /^Umów ponownie: / })
-  await expect(rebook).toHaveAttribute('href', /\/rezerwacja\/\?usluga=\d+&osoba=\d+$/)
+  await expect(rebook).toHaveAttribute('href', /^\/umow\?usluga=\d+&osoba=\d+$/)
+  await expect(page.getByRole('link', { name: 'Umów nową wizytę' })).toHaveAttribute('href', '/umow')
   await expect(page.locator('.balance__number')).toHaveText(/^\d+$/)
 })
 
