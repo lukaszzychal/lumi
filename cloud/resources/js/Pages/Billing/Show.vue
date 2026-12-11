@@ -27,12 +27,11 @@ function checkout(plan: string): void {
     <Head title="Abonament" />
     <PageHeader title="Abonament" :lead="trial ? `Okres próbny do ${trial}` : undefined" />
 
-    <section class="card billing-intro" aria-labelledby="h-intro">
-        <h2 id="h-intro" class="sr-only">Jak działa abonament w demo</h2>
+    <div class="card billing-intro">
         <p>Płatności w tym demo działają w trybie testowym Stripe: nic nie jest pobierane z prawdziwej karty. Poniżej widać Twój plan, jego limity i ile z nich już wykorzystujesz.</p>
         <p style="margin-bottom: 0">{{ sandbox.message }}</p>
         <p v-if="sandbox.adminNote" class="admin-note">{{ sandbox.adminNote }}</p>
-    </section>
+    </div>
 
     <section class="card" aria-labelledby="h-usage">
         <h2 id="h-usage">Wykorzystanie planu</h2>

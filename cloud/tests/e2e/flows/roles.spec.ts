@@ -3,7 +3,7 @@ import { loginAs, watchErrors, type Persona } from '../support';
 
 const menus: Record<Persona, string[]> = {
     wlascicielka: ['Pulpit', 'Kalendarz', 'Klienci', 'Magazyn', 'Raporty', 'SMS', 'Usługi', 'Zespół', 'Salony', 'Abonament'],
-    kierowniczka: ['Pulpit', 'Kalendarz', 'Klienci', 'Magazyn', 'Raporty', 'SMS', 'Usługi', 'Zespół'],
+    kierowniczka: ['Pulpit', 'Kalendarz', 'Klienci', 'Magazyn', 'Raporty', 'SMS', 'Usługi', 'Zespół', 'Salon'],
     stylistka: ['Mój dzień'],
     recepcja: ['Pulpit', 'Kalendarz', 'Klienci', 'SMS'],
 };
