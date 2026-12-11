@@ -41,9 +41,11 @@ install:
 	$(A2_DIR)/scripts/wp-install.sh
 	docker compose run --rm -T wpcli plugin activate lumi-client
 	docker compose run --rm -T wpcli lumi demo-bookings
-	docker compose run --rm -T wpcli lumi-client demo-data
+	$(MAKE) demo-data
 
+# A4 demo accounts and the A2 panel login demo / lumi-demo (both commands are idempotent).
 demo-data:
+	docker compose run --rm -T wpcli lumi demo-user
 	docker compose run --rm -T wpcli lumi-client demo-data
 
 dev:
