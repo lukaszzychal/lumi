@@ -52,11 +52,8 @@ final class AppointmentBook
 
     public function move(Appointment $appointment, User $stylist, CarbonImmutable $start): Appointment
     {
-        if ($appointment->status !== AppointmentStatus::Booked) {
-            throw new BookingRejected(['Można przenieść tylko umówioną wizytę.']);
-        }
-        $minutes = $appointment->timeRange()->minutes();
-        $range = TimeRange::startingAt($start->toDateTimeImmutable(), $minutes);
+        $this->assertStillBooked($appointment);
+        $range = TimeRange::startingAt($start->toDateTimeImmutable(), $appointment->timeRange()->minutes());
         $offer = SalonService::query()
             ->where('salon_id', $appointment->salon_id)
             ->where('service_id', $appointment->service_id)
@@ -64,16 +61,26 @@ final class AppointmentBook
         $this->assertBookable($offer, $stylist, $range, $appointment);
 
         return $this->guardOverlap(function () use ($appointment, $stylist, $range): Appointment {
-            $appointment->update([
+            // Locked and checked again: a "Zakończona" clicked meanwhile must not be rescheduled.
+            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            $this->assertStillBooked($locked);
+            $locked->forceFill([
                 'stylist_id' => $stylist->id,
                 'starts_at' => CarbonImmutable::instance($range->start),
                 'ends_at' => CarbonImmutable::instance($range->end),
-            ]);
-            // A moved visit deserves a fresh reminder.
-            $appointment->forceFill(['reminder_claimed_at' => null])->save();
+                'reminder_claimed_at' => null, // a moved visit deserves a fresh reminder
+            ])->save();
+            $appointment->setRawAttributes($locked->getAttributes(), true);
 
             return $appointment;
         });
+    }
+
+    private function assertStillBooked(Appointment $appointment): void
+    {
+        if ($appointment->status !== AppointmentStatus::Booked) {
+            throw new BookingRejected(['Można przenieść tylko umówioną wizytę.']);
+        }
     }
 
     private function assertBookable(SalonService $offer, User $stylist, TimeRange $range, ?Appointment $existing): void

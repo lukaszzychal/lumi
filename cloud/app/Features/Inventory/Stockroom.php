@@ -44,10 +44,8 @@ final class Stockroom
      * Product used up by a completed visit. The visit already happened, so a short shelf does not block it:
      * usage takes what is recorded and the gap shows up as low stock and at the next stock-take.
      */
-    public function useForVisit(Appointment $appointment, int $productId, int $quantity, User $actor): ?StockMovement
+    public function useForVisit(Appointment $appointment, Product $product, int $quantity, User $actor): ?StockMovement
     {
-        $product = Product::query()->findOrFail($productId);
-
         return DB::transaction(function () use ($appointment, $product, $quantity, $actor): ?StockMovement {
             $level = $this->lockLevel($appointment->salon_id, $product->id);
             $taken = min($quantity, $level->quantity);

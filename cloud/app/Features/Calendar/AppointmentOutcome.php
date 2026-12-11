@@ -21,10 +21,6 @@ final class AppointmentOutcome
 
     public function record(Appointment $appointment, AppointmentStatus $next, User $actor): void
     {
-        if (! $appointment->status->canMoveTo($next)) {
-            throw new BookingRejected(['Ta wizyta ma już zapisany wynik.']);
-        }
-
         DB::transaction(function () use ($appointment, $next, $actor): void {
             // Lock the visit so two clicks on "Zakończ" cannot both write usage.
             $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
@@ -34,9 +30,9 @@ final class AppointmentOutcome
             $locked->update(['status' => $next]);
 
             if ($next === AppointmentStatus::Completed) {
-                $consumables = ServiceConsumable::query()->where('service_id', $locked->service_id)->get();
+                $consumables = ServiceConsumable::query()->with('product')->where('service_id', $locked->service_id)->get();
                 foreach ($consumables as $consumable) {
-                    $this->stockroom->useForVisit($locked, $consumable->product_id, $consumable->quantity, $actor);
+                    $this->stockroom->useForVisit($locked, $consumable->product, $consumable->quantity, $actor);
                 }
             }
             $appointment->setRawAttributes($locked->getAttributes(), true);
