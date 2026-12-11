@@ -22,10 +22,10 @@ const screens: [string, Persona | null, string, Step?][] = [
         if (await menu.isVisible()) await menu.click();
     }],
     ['kalendarz', 'recepcja', '/kalendarz'],
-    ['nowa-wizyta', 'recepcja', '/wizyty/nowa', async (p) => {
+    ['nowa-wizyta', 'recepcja', `/wizyty/nowa?data=${nextTuesday()}`, async (p) => {
         await p.locator('.slot input').first().check();
     }],
-    ['nowa-wizyta-dowolna', 'recepcja', '/wizyty/nowa', async (p) => {
+    ['nowa-wizyta-dowolna', 'recepcja', `/wizyty/nowa?data=${nextTuesday()}`, async (p) => {
         await p.getByLabel('Stylistka').selectOption({ label: 'Dowolna stylistka' });
         await p.locator('.slot input').first().check();
         await expect(p.getByText(/Wizytę przyjmie/)).toBeVisible();
@@ -87,6 +87,13 @@ const screens: [string, Persona | null, string, Step?][] = [
     ['abonament', 'wlascicielka', '/abonament'],
     ['brak-strony', 'recepcja', '/wizyty/999999'],
 ];
+
+/** A day every demo salon is open, so the slot list is never empty, whatever time the suite runs. */
+function nextTuesday(): string {
+    const d = new Date();
+    d.setDate(d.getDate() + ((9 - d.getDay()) % 7 || 7));
+    return d.toLocaleDateString('sv-SE');
+}
 
 function nextSunday(): string {
     const d = new Date();
