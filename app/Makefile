@@ -88,8 +88,7 @@ a11y:
 
 # Lighthouse mobile on the static build (needs make preview running in another terminal).
 lighthouse:
-	@mkdir -p docs/audit
-	npx --yes lighthouse http://localhost:3005/logowanie --form-factor=mobile --screenEmulation.mobile --chrome-flags="--headless=new" --output=json --output=html --output-path=docs/audit/lighthouse-mobile --quiet
+	@echo "needs make preview running"; ./scripts/lighthouse.sh
 
 # Secrets in the branch history and in files not committed yet, then dependency audits.
 audit:
