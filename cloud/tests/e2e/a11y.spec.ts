@@ -22,10 +22,21 @@ const screens: [string, Persona | null, string, Step?][] = [
         if (await menu.isVisible()) await menu.click();
     }],
     ['kalendarz', 'recepcja', '/kalendarz'],
-    ['nowa-wizyta', 'recepcja', '/wizyty/nowa'],
+    ['nowa-wizyta', 'recepcja', '/wizyty/nowa', async (p) => {
+        await p.locator('.slot input').first().check();
+    }],
+    ['nowa-wizyta-dowolna', 'recepcja', '/wizyty/nowa', async (p) => {
+        await p.getByLabel('Stylistka').selectOption({ label: 'Dowolna stylistka' });
+        await p.locator('.slot input').first().check();
+        await expect(p.getByText(/Wizytę przyjmie/)).toBeVisible();
+    }],
+    ['nowa-wizyta-zamkniete', 'recepcja', `/wizyty/nowa?data=${nextSunday()}`, async (p) => {
+        await expect(p.getByText(/zamknięty/)).toBeVisible();
+    }],
     ['nowa-wizyta-blad', 'recepcja', '/wizyty/nowa', async (p) => {
         await p.getByRole('button', { name: 'Zapisz wizytę' }).click();
         await expect(p.getByText('Wybierz klientkę lub klienta.')).toBeVisible();
+        await expect(p.getByText('Wybierz godzinę z listy wolnych terminów.')).toBeVisible();
     }],
     ['wizyta', 'recepcja', '/kalendarz', async (p) => {
         await p.goto(await firstVisitHref(p));
@@ -47,13 +58,41 @@ const screens: [string, Persona | null, string, Step?][] = [
     ['raporty', 'wlascicielka', '/raporty'],
     ['eksporty', 'wlascicielka', '/raporty/eksporty'],
     ['uslugi', 'kierowniczka', '/uslugi'],
+    ['uslugi-nowa', 'wlascicielka', '/uslugi', async (p) => {
+        await p.getByRole('button', { name: 'Dodaj usługę' }).click();
+        await p.getByLabel('Usługa', { exact: true }).selectOption({ label: 'Nowa usługa, której nie ma w katalogu' });
+        await p.getByRole('button', { name: 'Dodaj do salonu' }).click();
+        await expect(p.getByText(/Podaj nazwę/).first()).toBeVisible();
+    }],
     ['zespol', 'kierowniczka', '/zespol'],
+    ['zespol-edycja', 'wlascicielka', '/zespol', async (p) => {
+        await p.getByRole('button', { name: /^Edytuj/ }).nth(2).click();
+    }],
+    ['zespol-nowa-blad', 'wlascicielka', '/zespol', async (p) => {
+        await p.getByRole('button', { name: 'Dodaj osobę' }).click();
+        await p.getByRole('button', { name: 'Dodaj', exact: true }).click();
+        await expect(p.getByText('Podaj e-mail.')).toBeVisible();
+    }],
     ['salony', 'wlascicielka', '/salony'],
+    ['salon-kierowniczki', 'kierowniczka', '/salony'],
+    ['salon-edycja-blad', 'wlascicielka', '/salony', async (p) => {
+        await p.getByRole('button', { name: /^Edytuj/ }).first().click();
+        await p.getByLabel('Otwarcie: Wtorek').fill('18:00');
+        await p.getByLabel('Zamknięcie: Wtorek').fill('10:00');
+        await p.getByRole('button', { name: 'Zapisz zmiany' }).click();
+        await expect(p.getByText(/Zamknięcie musi być później/)).toBeVisible();
+    }],
     ['sms', 'recepcja', '/sms'],
     ['powiadomienia', 'wlascicielka', '/powiadomienia'],
     ['abonament', 'wlascicielka', '/abonament'],
     ['brak-strony', 'recepcja', '/wizyty/999999'],
 ];
+
+function nextSunday(): string {
+    const d = new Date();
+    d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7));
+    return d.toLocaleDateString('sv-SE');
+}
 
 async function firstVisitHref(page: Page): Promise<string> {
     for (let i = 0; i < 7; i++) {
