@@ -53,3 +53,27 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A4 customer app: its own job, so it runs beside the other stages and on its own Node line (app/web/.nvmrc).
+  # The REST integration and browser tests need the Docker stack and run locally (app/Makefile: plugin-integration, e2e, a11y).
+  a4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: app/web/.nvmrc
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: composer
+
+      - name: A4 client plugin (domain tests, dependency audit)
+        working-directory: app/plugins/lumi-client
+        run: composer install --no-interaction --no-progress && composer test && composer audit
+
+      - name: A4 app (unit tests, types, build, dependency audit)
+        working-directory: app/web
+        run: npm ci && npm test && npm run typecheck && npm run generate && npm audit --omit=dev --audit-level=high
