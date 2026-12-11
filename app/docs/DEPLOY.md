@@ -35,6 +35,7 @@ Rekord **A** `lumi-aplikacja` → adres serwera demo, **tylko DNS** (bez proxy C
 6. `server/lumi-aplikacja.caddy` do `/srv/proxy/sites/`, sprawdzenie konfiguracji (`caddy validate`) i przeładowanie Caddy.
 7. Reset: w `/etc/demo-reset/projects.conf` **po** linii `lumi-rezerwacje` dopisać `lumi-aplikacja|/srv/apps/lumi-aplikacja|server/demo-reset.sh` (kopia pliku obok), próbny reset całości.
 8. Weryfikacja na żywo: 200 i certyfikat, nagłówki (CSP, noindex), logowanie kodem i oba przyciski demo, odwołanie wizyty, wymiana punktów, powiadomienie testowe na Androidzie (Chrome) i iPhonie (po dodaniu do ekranu początkowego), offline, statystyki, Lighthouse mobile, A2 dalej działa (rezerwacja, panel).
+   **Adres odwiedzającego (limity na IP):** kliknąć przycisk demo z telefonu (sieć komórkowa), potem `docker logs --tail 5 lumi-rezerwacje-wordpress-1`: przy `POST /wp-json/lumi-client/v1/auth/demo` ma być publiczny adres telefonu, nie `172.x`/`10.x`. Jeśli widać adres z sieci Dockera, limity liczą wszystkich razem: sprawdzić `trusted_proxies` w `server/Caddyfile.app` i `RemoteIPInternalProxy` w Apache A2 (musi obejmować sieć `proxy`).
 9. Potem (koordynator): monitoring, hub (etap A4), karta na stronie autora.
 
 ## Aktualizacja

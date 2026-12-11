@@ -6,7 +6,8 @@ namespace Lumi\Client\Wp;
 
 /**
  * Attempts per hour in transients, like A2. Not atomic: enough for a demo; production would use the object cache or the web server.
- * Behind Caddy REMOTE_ADDR is the visitor (Apache mod_remoteip, see A2); the A2 filter `lumi_client_ip` can override it.
+ * REMOTE_ADDR must be the visitor: public Caddy → A4 web Caddy (trusted_proxies keeps X-Forwarded-For) → A2 Apache
+ * (mod_remoteip). DEPLOY.md step 8 checks it on the server; the A2 filter `lumi_client_ip` can override it.
  */
 final class RateLimit
 {

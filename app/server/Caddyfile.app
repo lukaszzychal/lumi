@@ -3,6 +3,12 @@
 {
 	admin off
 	auto_https off
+	# The public Caddy sits in front on the Docker network. Trusting it keeps the visitor's address in
+	# X-Forwarded-For (otherwise Caddy replaces it with the proxy's), so A2 Apache (mod_remoteip) sets
+	# REMOTE_ADDR to the visitor and the per-address limits count each visitor, not one shared proxy.
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 :80 {
