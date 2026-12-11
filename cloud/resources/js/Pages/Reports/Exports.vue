@@ -7,9 +7,8 @@ import StatusBadge from '@/Components/StatusBadge.vue';
 
 defineOptions({ layout: AppLayout });
 
-const props = defineProps<{ exports: { id: number; period: string; salon: string; status: string; rows: number | null; createdAt: string }[] }>();
+const props = defineProps<{ exports: { id: number; period: string; salon: string; status: 'queued' | 'ready' | 'failed'; statusLabel: string; rows: number | null; createdAt: string }[] }>();
 
-const labels: Record<string, string> = { queued: 'W kolejce', ready: 'Gotowy', failed: 'Błąd' };
 let timer: ReturnType<typeof setInterval> | undefined;
 
 // While something is still in the queue, refresh the list every few seconds (only this prop).
@@ -34,7 +33,7 @@ onBeforeUnmount(() => clearInterval(timer));
                     <td data-label="Okres">{{ e.period }}</td>
                     <td data-label="Salon">{{ e.salon }}</td>
                     <td data-label="Zlecono" class="num">{{ e.createdAt }}</td>
-                    <td data-label="Status"><StatusBadge :status="e.status" :label="labels[e.status] ?? e.status" /></td>
+                    <td data-label="Status"><StatusBadge :status="e.status" :label="e.statusLabel" /></td>
                     <td data-label="Plik">
                         <a v-if="e.status === 'ready'" :href="`/raporty/eksporty/${e.id}/pobierz`">Pobierz CSV ({{ e.rows }} wierszy)</a>
                         <span v-else class="muted">–</span>

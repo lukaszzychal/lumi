@@ -16,16 +16,22 @@ final readonly class ReportPeriod
         public CarbonImmutable $to,
     ) {}
 
+    /** Longest range the screen shows; longer ranges go to the CSV export. */
+    public const SCREEN_MAX_DAYS = 366;
+
+    /** Longest range one CSV export may cover, so a single job stays bounded. */
+    public const EXPORT_MAX_DAYS = 731;
+
+    /** Dates are Y-m-d strings already validated by ReportFilterRequest; missing ones default to the last 30 days. */
     public static function fromInput(?string $from, ?string $to): self
     {
-        $end = $to !== null ? CarbonImmutable::parse($to)->startOfDay() : CarbonImmutable::today();
-        $start = $from !== null ? CarbonImmutable::parse($from)->startOfDay() : $end->subDays(29);
+        $end = $to !== null ? CarbonImmutable::createFromFormat('!Y-m-d', $to) : CarbonImmutable::today();
+        $start = $from !== null ? CarbonImmutable::createFromFormat('!Y-m-d', $from) : $end->subDays(29);
         if ($start > $end) {
             [$start, $end] = [$end, $start];
         }
-        // A year is plenty for the screen; longer ranges go to the CSV export.
-        if ($start->diffInDays($end) > 366) {
-            $start = $end->subDays(366);
+        if ($start->diffInDays($end) > self::SCREEN_MAX_DAYS) {
+            $start = $end->subDays(self::SCREEN_MAX_DAYS);
         }
 
         return new self($start, $end);

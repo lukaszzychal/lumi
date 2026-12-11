@@ -9,24 +9,29 @@ namespace App\Domain\Reporting;
  */
 final class CsvDocument
 {
+    /** Byte order mark first, so Excel reads the file as UTF-8. */
+    public const BOM = "\u{FEFF}";
+
     /**
+     * A whole small document in memory; large ones are written line by line with BOM and line().
+     *
      * @param  list<string>  $header
      * @param  iterable<array<int, string|int|float|null>>  $rows
      */
     public static function render(array $header, iterable $rows): string
     {
-        $out = "\u{FEFF}".self::line($header);
+        $out = self::BOM.self::line($header);
         foreach ($rows as $row) {
-            $out .= self::line(array_values($row));
+            $out .= self::line($row);
         }
 
         return $out;
     }
 
     /** @param array<int, string|int|float|null> $cells */
-    private static function line(array $cells): string
+    public static function line(array $cells): string
     {
-        return implode(';', array_map(self::cell(...), $cells))."\r\n";
+        return implode(';', array_map(self::cell(...), array_values($cells)))."\r\n";
     }
 
     private static function cell(string|int|float|null $value): string

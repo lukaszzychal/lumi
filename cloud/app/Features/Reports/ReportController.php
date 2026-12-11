@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Features\Reports;
 
+use App\Domain\Reporting\ExportStatus;
+use App\Domain\Reporting\Kpi;
 use App\Domain\Shared\Money;
 use App\Http\Controllers\Controller;
+use App\Http\Present;
 use App\Models\ReportExport;
 use App\Models\Salon;
 use App\Models\User;
@@ -21,14 +24,12 @@ final class ReportController extends Controller
 {
     public function __construct(private readonly ReportQueries $queries) {}
 
-    public function index(Request $request): Response
+    public function index(ReportFilterRequest $request): Response
     {
-        Gate::authorize('view-reports');
         /** @var User $user */
         $user = $request->user();
-        $period = ReportPeriod::fromInput($request->query('od') ? (string) $request->query('od') : null, $request->query('do') ? (string) $request->query('do') : null);
-        $requestedSalon = $request->integer('salon') ?: null;
-        $salonIds = ReportQueries::visibleSalonIds($user, $requestedSalon);
+        $period = $request->period();
+        $salonIds = $user->visibleSalonIds($request->salonId());
 
         $revenue = $this->queries->revenueBySalon($period, $salonIds);
         $utilisation = $this->queries->utilisation($period, $salonIds);
@@ -42,8 +43,8 @@ final class ReportController extends Controller
             'kpi' => [
                 'revenue' => Money::format($totalRevenue),
                 'visits' => $totalVisits,
-                'averageTicket' => Money::format($totalVisits > 0 ? intdiv($totalRevenue, $totalVisits) : 0),
-                'noShowRate' => $totalVisits + $noShows > 0 ? (int) round($noShows * 100 / ($totalVisits + $noShows)) : 0,
+                'averageTicket' => Money::format(Kpi::averageTicket($totalRevenue, $totalVisits)),
+                'noShowRate' => Kpi::noShowRate($noShows, $totalVisits),
             ],
             'revenueBySalon' => array_map(fn ($r) => $r + ['revenue' => Money::format($r['revenue_grosz'])], $revenue),
             'revenueByDay' => $this->queries->revenueByDay($period, $salonIds),
@@ -53,26 +54,21 @@ final class ReportController extends Controller
         ]);
     }
 
-    public function export(Request $request): RedirectResponse
+    public function export(ReportExportRequest $request): RedirectResponse
     {
-        Gate::authorize('view-reports');
         /** @var User $user */
         $user = $request->user();
-        $data = $request->validate([
-            'od' => ['required', 'date_format:Y-m-d'],
-            'do' => ['required', 'date_format:Y-m-d', 'after_or_equal:od'],
-            'salon' => ['nullable', 'integer'],
-        ]);
-        $salonId = isset($data['salon']) ? (int) $data['salon'] : null;
-        abort_if($salonId !== null && ! in_array($salonId, ReportQueries::visibleSalonIds($user, $salonId), true), 404);
+        $salonId = $request->salonId();
+        abort_if($salonId !== null && ! in_array($salonId, $user->visibleSalonIds($salonId), true), 404);
+        $period = $request->period();
 
         $export = ReportExport::create([
             'user_id' => $user->id,
             'salon_id' => $salonId,
             'kind' => 'visits',
-            'period_from' => $data['od'],
-            'period_to' => $data['do'],
-            'status' => 'queued',
+            'period_from' => $period->from,
+            'period_to' => $period->to,
+            'status' => ExportStatus::Queued,
         ]);
         ExportVisitsCsv::dispatch($export->id);
 
@@ -90,9 +86,10 @@ final class ReportController extends Controller
                 'id' => $e->id,
                 'period' => $e->period_from->format('d.m.Y').' – '.$e->period_to->format('d.m.Y'),
                 'salon' => $e->salon->name ?? 'Wszystkie salony',
-                'status' => $e->status,
+                'status' => $e->status->value,
+                'statusLabel' => $e->status->label(),
                 'rows' => $e->row_count,
-                'createdAt' => $e->created_at->timezone('Europe/Warsaw')->format('d.m.Y H:i'),
+                'createdAt' => Present::dateTime($e->created_at),
             ]),
         ]);
     }

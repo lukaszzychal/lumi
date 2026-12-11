@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Dashboard;
 
+use App\Domain\Reporting\Utilisation;
 use App\Domain\Scheduling\AppointmentStatus;
 use App\Domain\Shared\Money;
 use App\Features\Calendar\VisitRow;
@@ -30,7 +31,7 @@ final class DashboardController extends Controller
         if ($user->role?->takesAppointments()) {
             return redirect('/moj-dzien');
         }
-        $salonIds = ReportQueries::visibleSalonIds($user, null);
+        $salonIds = $user->visibleSalonIds();
         $today = new ReportPeriod(CarbonImmutable::today(), CarbonImmutable::today());
         $week = new ReportPeriod(CarbonImmutable::today()->subDays(6), CarbonImmutable::today());
 
@@ -64,7 +65,7 @@ final class DashboardController extends Controller
             'kpi' => [
                 'todayVisits' => $todayVisits,
                 'weekRevenue' => Money::format(array_sum(array_column($weekRevenue, 'revenue_grosz'))),
-                'todayUtilisation' => $available > 0 ? (int) round($booked * 100 / $available) : 0,
+                'todayUtilisation' => Utilisation::percent($booked, $available),
                 'lowStock' => count($lowStock),
             ],
             'revenueBySalon' => array_map(fn ($r) => $r + ['revenue' => Money::format($r['revenue_grosz'])], $weekRevenue),

@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Domain\Access\Role;
 use App\Domain\Messaging\SmsGateway;
+use App\Domain\Reporting\ExportStatus;
 use App\Features\Calendar\AppointmentPolicy;
 use App\Features\Clients\ClientPolicy;
 use App\Features\Inventory\StockPolicy;
@@ -88,7 +89,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(StockLevel::class, StockPolicy::class);
 
         Gate::define('view-reports', fn (User $user) => $user->role?->seesReports() === true);
-        Gate::define('download-export', fn (User $user, ReportExport $export) => $export->user_id === $user->id && $export->status === 'ready');
+        Gate::define('download-export', fn (User $user, ReportExport $export) => $export->user_id === $user->id && $export->status === ExportStatus::Ready);
         Gate::define('view-sms-outbox', fn (User $user) => $user->role?->managesFrontDesk() === true);
         Gate::define('manage-billing', fn (User $user) => $user->role === Role::Owner);
     }

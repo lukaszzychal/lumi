@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Reporting\ExportStatus;
 use App\Features\Reports\ExportVisitsCsv;
 use App\Features\Reports\ReportQueries;
 use App\Features\Reports\ReportReadyNotification;
@@ -42,12 +43,20 @@ it('queues a CSV export, writes it with the visits and notifies the person who a
     $this->actingAs($this->chain->manager)->post('/raporty/eksporty', ['od' => $from, 'do' => $to])->assertRedirect('/raporty/eksporty');
 
     $export = app(TenantContext::class)->runAs($this->chain->tenant, fn () => ReportExport::query()->sole());
-    expect($export->status)->toBe('ready')->and($export->row_count)->toBe(2);
+    expect($export->status)->toBe(ExportStatus::Ready)->and($export->row_count)->toBe(2);
     $csv = Storage::disk('local')->get($export->path);
     expect($csv)->toContain('Termin;Salon;Stylistka;Klient;Usługa;Status;Przychód (zł)')
         ->toContain(';Zakończona;150,00')
         ->not->toContain('999,00');
     Notification::assertSentTo($this->chain->manager, ReportReadyNotification::class);
+});
+
+it('answers a malformed or oversized period with a form error, not a 500', function () {
+    $this->actingAs($this->chain->owner)->get('/raporty?od=abc&do=2026-13-45')->assertSessionHasErrors(['od', 'do']);
+    $this->actingAs($this->chain->owner)->get('/raporty?od=2026-12-01')->assertOk();
+    $this->actingAs($this->chain->owner)->post('/raporty/eksporty', ['od' => '2020-01-01', 'do' => '2026-01-01'])
+        ->assertSessionHasErrors(['od' => 'Jeden eksport obejmuje najwyżej dwa lata. Podziel okres na części.']);
+    $this->actingAs($this->chain->stylist)->get('/raporty?od=abc')->assertForbidden();
 });
 
 it('lets only the person who asked download the file', function () {

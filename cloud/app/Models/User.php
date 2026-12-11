@@ -119,6 +119,18 @@ class User extends Authenticatable implements FilamentUser
         return $this->role?->isChainWide() === true ? $query : $query->where($column, $this->salon_id);
     }
 
+    /**
+     * Salon ids this person may report on, in name order; just the requested one if she may see it.
+     *
+     * @return list<int>
+     */
+    public function visibleSalonIds(?int $requested = null): array
+    {
+        $ids = $this->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->pluck('id')->map(fn ($id) => (int) $id);
+
+        return $requested !== null && $ids->contains($requested) ? [$requested] : $ids->values()->all();
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_platform_admin;

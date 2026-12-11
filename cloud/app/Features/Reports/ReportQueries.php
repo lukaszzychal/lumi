@@ -14,7 +14,6 @@ use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 
 /**
  * Aggregates for the reports screen. Every query starts from a tenant-scoped model, so the chain filter
@@ -30,9 +29,9 @@ final class ReportQueries
     {
         $rows = $this->visits($period, $salonIds)
             ->selectRaw('salon_id')
-            ->selectRaw("COALESCE(SUM(price_grosz) FILTER (WHERE status = 'completed'), 0) AS revenue_grosz")
-            ->selectRaw("COUNT(*) FILTER (WHERE status = 'completed') AS visits")
-            ->selectRaw("COUNT(*) FILTER (WHERE status = 'no_show') AS no_shows")
+            ->selectRaw('COALESCE(SUM(price_grosz) FILTER (WHERE status = ?), 0) AS revenue_grosz', [AppointmentStatus::Completed->value])
+            ->selectRaw('COUNT(*) FILTER (WHERE status = ?) AS visits', [AppointmentStatus::Completed->value])
+            ->selectRaw('COUNT(*) FILTER (WHERE status = ?) AS no_shows', [AppointmentStatus::NoShow->value])
             ->groupBy('salon_id')
             ->toBase()
             ->get()
@@ -55,7 +54,7 @@ final class ReportQueries
     {
         $rows = $this->visits($period, $salonIds)
             ->where('status', AppointmentStatus::Completed)
-            ->selectRaw("to_char(starts_at AT TIME ZONE 'Europe/Warsaw', 'YYYY-MM-DD') AS day, SUM(price_grosz) AS revenue_grosz")
+            ->selectRaw("to_char(starts_at AT TIME ZONE ?, 'YYYY-MM-DD') AS day, SUM(price_grosz) AS revenue_grosz", [(string) config('app.timezone')])
             ->groupByRaw('1')
             ->toBase()
             ->pluck('revenue_grosz', 'day');
@@ -179,17 +178,5 @@ final class ReportQueries
             ->whereIn('appointments.salon_id', $salonIds)
             ->where('appointments.starts_at', '>=', $period->startsAt())
             ->where('appointments.starts_at', '<', $period->endsBefore());
-    }
-
-    /** @return list<int> */
-    public static function visibleSalonIds(User $user, ?int $requested): array
-    {
-        /** @var Collection<int, int> $ids */
-        $ids = $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->pluck('id');
-        if ($requested !== null && $ids->contains($requested)) {
-            return [$requested];
-        }
-
-        return $ids->values()->all();
     }
 }
