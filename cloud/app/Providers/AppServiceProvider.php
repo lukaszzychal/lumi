@@ -63,17 +63,26 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Jobs run without a logged-in user, so the dispatching tenant travels in the payload
-     * and is restored before the job (and its serialized models) is unpacked.
+     * Jobs run without a logged-in user, so the dispatching context travels in the payload and is restored before
+     * the job (and its serialized models) is unpacked. System mode must be asked for explicitly: a job dispatched
+     * with neither a tenant nor system mode runs with an empty context and sees no tenant data (fail closed).
      */
     private function carryTenantIntoQueuedJobs(): void
     {
-        Queue::createPayloadUsing(fn () => ['lumi_tenant_id' => app(TenantContext::class)->id()]);
+        Queue::createPayloadUsing(function (): array {
+            $context = app(TenantContext::class);
+
+            return ['lumi_tenant_id' => $context->id(), 'lumi_system' => $context->isSystem()];
+        });
 
         Event::listen(JobProcessing::class, function (JobProcessing $event): void {
-            $tenantId = $event->job->payload()['lumi_tenant_id'] ?? null;
+            $payload = $event->job->payload();
             $context = app(TenantContext::class);
-            is_int($tenantId) ? $context->set($tenantId) : $context->enterSystemMode();
+            if (is_int($payload['lumi_tenant_id'] ?? null)) {
+                $context->set($payload['lumi_tenant_id']);
+            } elseif (($payload['lumi_system'] ?? false) === true) {
+                $context->enterSystemMode();
+            }
         });
     }
 

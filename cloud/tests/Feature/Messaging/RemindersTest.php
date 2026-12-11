@@ -12,7 +12,10 @@ use App\Features\Messaging\SmsOutbox;
 use App\Models\Appointment;
 use App\Models\SmsMessage;
 use App\Tenancy\TenantContext;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\DemoChain;
@@ -57,6 +60,21 @@ it('restores the tenant from the payload when a worker runs the job', function (
     $line = app(TenantContext::class)->runAsSystem(fn () => SmsMessage::query()->sole());
     expect($line->tenant_id)->toBe($this->chain->tenant->id)
         ->and($line->appointment_id)->toBe($visit->id);
+});
+
+it('runs a job dispatched without a tenant with an empty context, not in system mode', function () {
+    config(['queue.default' => 'database']);
+    visitTomorrowMorning($this->chain);
+    // Dispatched outside any tenant (e.g. a command that forgot runAs): the worker must not see every chain.
+    dispatch(function (): void {
+        $context = app(TenantContext::class);
+        cache()->put('job-context', ['system' => $context->isSystem(), 'tenant' => $context->id(), 'visits' => Appointment::query()->count()]);
+    });
+    app()->forgetScopedInstances();
+
+    $this->artisan('queue:work', ['connection' => 'database', '--once' => true, '--stop-when-empty' => true])->assertExitCode(0);
+
+    expect(cache()->get('job-context'))->toBe(['system' => false, 'tenant' => null, 'visits' => 0]);
 });
 
 it('skips clients without consent and visits beyond a day', function () {
