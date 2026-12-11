@@ -63,9 +63,13 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
         Route::post('/magazyn/ruchy', [InventoryController::class, 'store']);
         Route::put('/magazyn/prog', [InventoryController::class, 'threshold']);
         Route::post('/raporty/eksporty', [ReportController::class, 'export'])->middleware('throttle:exports');
+        Route::post('/uslugi', [ServiceController::class, 'store']);
+        Route::put('/uslugi/katalog/{service}', [ServiceController::class, 'updateCatalogue']);
         Route::put('/uslugi/{offer}', [ServiceController::class, 'update']);
         Route::post('/zespol', [TeamController::class, 'store']);
+        Route::put('/zespol/{member}', [TeamController::class, 'update']);
         Route::post('/salony', [SalonController::class, 'store']);
+        Route::put('/salony/{salon}', [SalonController::class, 'update']);
         Route::post('/powiadomienia/przeczytane', [NotificationController::class, 'readAll']);
         Route::post('/abonament/checkout', [BillingController::class, 'checkout']);
         Route::post('/abonament/portal', [BillingController::class, 'portal']);

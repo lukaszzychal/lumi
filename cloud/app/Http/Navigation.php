@@ -37,9 +37,9 @@ final class Navigation
         if ($role === Role::Owner || $role === Role::Manager) {
             $items[] = ['label' => 'Usługi', 'href' => '/uslugi'];
             $items[] = ['label' => 'Zespół', 'href' => '/zespol'];
+            $items[] = ['label' => $role === Role::Owner ? 'Salony' : 'Salon', 'href' => '/salony'];
         }
         if ($role === Role::Owner) {
-            $items[] = ['label' => 'Salony', 'href' => '/salony'];
             $items[] = ['label' => 'Abonament', 'href' => '/abonament'];
         }
 

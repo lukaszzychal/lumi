@@ -242,3 +242,11 @@ dl.facts dd { margin: 0; }
 .slot:hover span { background: var(--surface-low); }
 .slot:hover input:checked + span { background: var(--accent-text); }
 .empty-slots { padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--r-md); background: var(--surface-low); margin: 0; }
+.stack tr.inactive td { color: var(--text-2); }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.hours-edit { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
+.hours-edit legend { font-weight: 500; font-size: 14px; padding: 0; }
+.hours-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 0; border-bottom: 1px solid var(--surface-highest); }
+.hours-day { width: 7.5rem; font-weight: 500; }
+.hours-row input[type='time'] { width: auto; min-width: 7rem; }
+.hours-error { flex-basis: 100%; margin: 0; }

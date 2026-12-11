@@ -22,7 +22,7 @@ dataset('screens', [
     '/raporty/eksporty' => ['/raporty/eksporty', [200, 200, 403, 403]],
     '/uslugi' => ['/uslugi', [200, 200, 403, 403]],
     '/zespol' => ['/zespol', [200, 200, 403, 403]],
-    '/salony' => ['/salony', [200, 403, 403, 403]],
+    '/salony' => ['/salony', [200, 200, 403, 403]],
     '/sms' => ['/sms', [200, 200, 403, 200]],
     '/abonament' => ['/abonament', [200, 403, 403, 403]],
     '/powiadomienia' => ['/powiadomienia', [200, 200, 200, 200]],
