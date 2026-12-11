@@ -22,6 +22,8 @@ Bez nowych wariantów: Lumi Cloud używa systemu wizualnego Lumi z A1 (`site/DES
 ## Komponenty back-office
 - **Kalendarz dnia (recepcja, kierowniczka):** stylistki jako kolumny, wiersze co 15 minut, godziny po lewej, nagłówki kolumn przyklejone przy przewijaniu. Wizyta to blok z paskiem terakoty po lewej: godzina, klientka, usługa. Od 900 px siatka, poniżej lista wizyt pogrupowana po stylistkach (siatka na 390 px byłaby nieczytelna).
 - **Mój dzień (stylistka, 390 px):** karty wizyt w kolejności, godzina, klientka, usługa i cena, status słowem (nie tylko kolorem), przyciski „Zakończona” i „Nieobecność” o wysokości 44 px. Mały łuk słońca przy godzinie pokazuje porę dnia (motyw z A1), ukryty dla czytników ekranu.
+- **Wybór godziny:** zamiast wpisywania godziny lista wolnych terminów jako przyciski-radia, pogrupowane „Rano / Po południu / Wieczorem”; pod polem daty pełna polska nazwa dnia („piątek, 11 grudnia”). Pusty dzień ma jedno zdanie z powodem (minął, salon zamknięty, brak wolnych) i podpowiedzią, co zrobić.
+- **Edycja w miejscu (usługi, zespół, salony):** jeden formularz nad listą do dodawania i edycji, przyciski „Edytuj: <nazwa>” z pełną nazwą dla czytnika ekranu; archiwizacja z potwierdzeniem, bez usuwania.
 - **KPI:** cztery karty (2 × 2 na telefonie), liczba w EB Garamond, etykieta wersalikami, jedno zdanie wyjaśnienia.
 - **Wykresy:** poziome słupki jako HTML (etykiety mają prawdziwy rozmiar na telefonie), pionowe jako SVG; wszystkie ukryte przed czytnikiem ekranu, a pod każdym „Pokaż dane w tabeli” z tymi samymi liczbami. Jeden kolor (terakota), zero dni w kolorze linii. Bez legend, siatek i animacji.
 - **Statusy:** plakietka z tekstem („Umówiona”, „Zakończona”, „Nieobecność”, „Odwołana”, „niski stan”), kolor tylko wspiera.

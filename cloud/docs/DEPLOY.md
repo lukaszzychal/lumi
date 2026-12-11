@@ -19,12 +19,12 @@ Stan: **przygotowane, niewdrożone**. Próba generalna lokalnie 2026-12-10 (niż
 | Reset | `server/demo-reset.sh` co noc o 3:00 (`lumi:demo-reset`: świeży schemat i dane z datami od dziś, pusty Redis, brak plików eksportu, pusta skrzynka Mailpit) |
 
 ## Kroki
-1. Lokalnie: `make lint test`, `make e2e a11y`, `make audit` (wyniki w `docs/audit/`).
+1. Lokalnie: `make lint test`, `make e2e a11y crawl`, `make audit` (wyniki w `docs/audit/`).
 2. DNS (Cloudflare): rekord A `lumi-cloud` na adres serwera demo, tylko DNS, bez proxy (Caddy sam wystawia certyfikat).
 3. Na serwerze: katalog `/srv/apps/lumi-cloud` (właściciel `deploy`). Sprawdzić wolny port `8028` na `127.0.0.1`, sieć `docker network inspect proxy`, wolną pamięć (`free -m`, potrzeba ok. 1,3 GB zapasu) i dysk (obraz ok. 760 MB + baza).
 4. Skopiować zawartość `cloud/` (bez `vendor/`, `node_modules/`, `.env`, `storage/logs/*`).
 5. `server/install.sh`: tworzy `.env`, buduje obraz, uruchamia kontenery, robi reset demo i sprawdza `/up`, `/logowanie`, `/robots.txt`.
-6. Stripe (tryb testowy, konto sandbox autora): autor wpisuje do `.env` na serwerze `STRIPE_KEY` (`pk_test_…`) i `STRIPE_SECRET` (`sk_test_…`) edytorem. Potem `server/stripe-sandbox.sh`: znajduje albo zakłada 3 ceny miesięczne (lookup key `lumi_cloud_<plan>_monthly`, PLN), zakłada endpoint webhooka z listą zdarzeń z tabeli, zapisuje id cen i sekret webhooka do `.env` bez wypisywania i odtwarza kontenery. Klucz idzie do Stripe przez stdin, nie w argumentach procesu.
+6. Stripe (tryb testowy, konto sandbox autora): autor wpisuje do `.env` na serwerze `STRIPE_KEY` (`pk_test_…`) i `STRIPE_SECRET` (`sk_test_…`) edytorem. Potem `server/stripe-sandbox.sh` (wymaga `jq`): przez `scripts/stripe-prices.sh`, tego samego co lokalne `make stripe-prices`, znajduje albo zakłada 3 ceny miesięczne (lookup key `lumi_cloud_<plan>_monthly`, PLN), zakłada endpoint webhooka z listą zdarzeń z tabeli, zapisuje id cen i sekret webhooka do `.env` bez wypisywania i odtwarza kontenery. Klucz idzie do Stripe przez stdin, nie w argumentach procesu.
 7. Plik `server/lumi-cloud.caddy` do `/srv/proxy/sites/`, `caddy validate`, przeładowanie Caddy.
 8. Wpis w `/etc/demo-reset/projects.conf` (kopia poprzedniej wersji obok):
    ```
@@ -49,4 +49,4 @@ Kopia plików z gita w osobnym katalogu, osobny projekt Compose, `server/make-en
 - `server/demo-reset.sh` i `server/update.sh` przeszły; wycofanie na `lumi-cloud-app:previous` zwróciło 200;
 - plik Caddy przeszedł `caddy validate`.
 
-Błędy znalezione w próbie (naprawione): seeder potrzebował Fakera, który był tylko w zależnościach deweloperskich; obraz `serversideup` dodawał własne `X-Frame-Options: SAMEORIGIN` i `Referrer-Policy` obok nagłówków aplikacji (teraz tylko aplikacja). Stripe bez kluczy: ekran „Abonament” pokazuje stan „nie skonfigurowany”, więc płatności sprawdza się dopiero na serwerze (krok 9).
+Błędy znalezione w próbie (naprawione): seeder potrzebował Fakera, który był tylko w zależnościach deweloperskich; obraz `serversideup` dodawał własne `X-Frame-Options: SAMEORIGIN` i `Referrer-Policy` obok nagłówków aplikacji (teraz tylko aplikacja). Stripe bez kluczy: ekran „Abonament” pokazuje plan i limity, zmiana planu jest wyłączona (z krótką notką dla administratora); pełny Checkout lokalnie opisuje README, „Płatności testowe”, a na serwerze krok 9.

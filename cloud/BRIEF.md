@@ -13,12 +13,12 @@ Pokazać, jak wygląda oprogramowanie do prowadzenia **sieci** salonów: jedna w
 ## Zakres: MVP (zbudowane)
 1. **Wielodostępność:** dwie sieci w jednej bazie, izolacja w aplikacji, w bazie (klucze złożone) i w testach (każdy model, każda trasa).
 2. **Role i uprawnienia:** właścicielka, kierowniczka, stylistka, recepcja; polityki na każdej akcji, macierz uprawnień w testach.
-3. **Kalendarz:** dzień salonu ze stylistkami w kolumnach, nowa wizyta, przeniesienie, zamknięcie (zakończona, nieobecność, odwołana), „mój dzień” stylistki; podwójnej rezerwacji nie przepuszcza baza.
+3. **Kalendarz:** dzień salonu ze stylistkami w kolumnach, nowa wizyta i przeniesienie przez wybór z listy wolnych godzin (siatka 15 min, godziny otwarcia, czas usługi, bez przeszłości, opcja „Dowolna stylistka”), zamknięcie (zakończona, nieobecność, odwołana), „mój dzień” stylistki; podwójnej rezerwacji nie przepuszcza baza.
 4. **Klientki:** lista z wyszukiwaniem, karta z historią wizyt, dodawanie i edycja.
-5. **Usługi, zespół, salony:** ceny i czasy per salon, zespół z rolami, salony z godzinami otwarcia; limity planu.
+5. **Usługi, zespół, salony:** dodawanie, edycja i archiwum usług (archiwalne znikają z umawiania, zostają w historii), ceny i czasy per salon; dodawanie i edycja osób (rola, salon, kontakt, konto aktywne lub wyłączone) z ochroną ostatniej właścicielki i kont demo; edycja salonów z godzinami otwarcia; limity planu z jasnym komunikatem.
 6. **Magazyn:** stany per salon, dostawa, sprzedaż, przesunięcie, inwentaryzacja, automatyczne zużycie przy zamknięciu usługi, historia ruchów, progi i powiadomienia o niskim stanie.
 7. **Raporty:** przychód (salony, dni), obłożenie stylistek, najczęstsze usługi, wartość i zużycie magazynu, nieobecności; eksport CSV w kolejce z powiadomieniem.
-8. **Abonament:** plany Start / Salon / Sieć z limitami, Stripe Checkout i portal klienta w trybie testowym, webhook z podpisem; bez kluczy czytelny stan „nie skonfigurowany”.
+8. **Abonament:** plany Start / Salon / Sieć z limitami, Stripe Checkout i portal klienta w trybie testowym, webhook z podpisem; bez kluczy zmiana planu jest wyłączona, a reszta działa; krótka notka dla administratora i `make stripe-prices` / `make stripe-listen` do lokalnej próby.
 9. **SMS:** przypomnienia dzień przed wizytą z harmonogramu i kolejki, bez duplikatów, w limicie planu; „Skrzynka SMS (demo)” zamiast prawdziwej bramki.
 10. **Panel platformy:** Filament pod `/admin`: sieci, plany, okresy próbne, subskrypcje; demo admin tylko do odczytu.
 11. **Demo:** logowanie jednym kliknięciem w 4 rolach, baner demo, `noindex`, nocny reset do złotego stanu.
@@ -45,7 +45,7 @@ Pokazać, jak wygląda oprogramowanie do prowadzenia **sieci** salonów: jedna w
 - Osoba z sieci A nigdy nie widzi danych sieci B: 0 błędów w testach izolacji wszystkich modeli i tras.
 - 8 równoległych prób zarezerwowania tego samego terminu: dokładnie 1 sukces. 8 równoległych sprzedaży ponad stan: stan nigdy poniżej zera.
 - Przypomnienie wysłane najwyżej raz, nawet przy powtórzeniu zadania.
-- Każdą rolę da się obejrzeć w mniej niż minutę, bez zakładania konta.
+- Każdą rolę da się obejrzeć w mniej niż minutę, bez zakładania konta; żadna rola nie widzi linku, którego nie może otworzyć (crawler ról: 0 odpowiedzi 403/404/500).
 - axe: 0 naruszeń przy 320, 390 i 1440 px; Lighthouse mobile ≥ 95 (wydajność, dostępność, dobre praktyki).
 - CI zielone: Pint, Larastan 6, Pest, Vitest, typy, build, audyt zależności bez high/critical.
 - Stos serwerowy mieści się w ok. 1,25 GB limitów pamięci i wraca do złotego stanu w kilka sekund.
