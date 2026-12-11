@@ -30,7 +30,7 @@ const hourSummary = computed(() => {
     </div>
     <LoadState :loading="state.loading" :error="state.error" :offline="state.offline" @retry="state.reload" />
     <template v-if="state.data && !state.loading">
-      <p class="card__meta gap-bottom">Od {{ shortDay(state.data.from) }} do {{ shortDay(state.data.to) }} (tydzień od poniedziałku, czas warszawski).</p>
+      <p class="card__meta gap-bottom">Od {{ shortDay(state.data.from) }} do {{ shortDay(state.data.to) }} (tydzień od poniedziałku, czas warszawski). Bieżący tydzień liczy też wizyty już zaplanowane.</p>
       <div class="tiles">
         <div class="tile"><span class="label">Wizyty</span><span class="tile__value">{{ state.data.visits }}</span></div>
         <div class="tile"><span class="label">Przychód (szac.)</span><span class="tile__value">{{ money(state.data.revenue) }}</span></div>

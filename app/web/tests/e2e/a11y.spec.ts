@@ -37,6 +37,12 @@ const STATES: State[] = [
     await p.getByRole('button', { name: 'Wyślij kod' }).click()
     await expect(p.getByRole('alert')).toHaveText(/Podaj adres/)
   } },
+  { name: 'logowanie: adres spoza demo', role: null, open: async (p) => {
+    await p.goto('/logowanie'); await appReady(p)
+    await p.getByLabel('E-mail').fill('ktos@gmail.com')
+    await p.getByRole('button', { name: 'Wyślij kod' }).click()
+    await expect(p.getByRole('alert')).toContainText('lumi.example')
+  } },
   { name: 'start', role: 'klientka', open: async (p) => { await p.goto('/'); await expect(p.getByText('Najbliższa wizyta', { exact: true })).toBeVisible() } },
   { name: 'start: okno odwołania', role: 'klientka', open: async (p) => {
     await p.goto('/'); await p.getByRole('button', { name: 'Odwołaj wizytę' }).click()
@@ -48,6 +54,10 @@ const STATES: State[] = [
   { name: 'konto: okno usunięcia', role: 'klientka', open: async (p) => {
     await p.goto('/konto'); await p.getByRole('button', { name: 'Usuń konto' }).click()
     await expect(p.getByRole('dialog')).toBeVisible()
+  } },
+  { name: 'punkty: potwierdzenie wymiany', role: 'klientka', open: async (p) => {
+    await p.goto('/punkty'); await p.getByRole('button', { name: 'Wymień: Kawa i ekspresowe modelowanie' }).click()
+    await expect(p.getByText('Odejmiemy 300 punktów.')).toBeVisible()
   } },
   { name: 'powiadomienia', role: 'klientka', open: async (p) => { await p.goto('/konto/powiadomienia'); await expect(p.getByRole('heading', { name: 'O czym powiadamiać' })).toBeVisible() } },
   { name: 'offline', role: 'klientka', open: async (p) => {

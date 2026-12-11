@@ -4,6 +4,7 @@ import { ApiError } from '~/utils/api-error'
 import { points, visitDay, visitTime } from '~/utils/format'
 import { pastVisits, upcomingVisits } from '~/utils/visits'
 
+const account = useAccount()
 const visits = useResource<{ visits: Visit[] }>('/visits')
 const pts = useResource<PointsView>('/points')
 
@@ -41,6 +42,9 @@ async function cancel() {
 <template>
   <div>
     <PageHeading title="Dzień dobry" lead="Twoja najbliższa wizyta i punkty w jednym miejscu." />
+    <p v-if="account?.is_owner" class="notice">
+      To konto właścicielki salonu. Liczby salonu są w zakładce <NuxtLink to="/statystyki">Statystyki</NuxtLink>; poniżej widać aplikację tak, jak widzi ją klientka.
+    </p>
     <p class="sr-only" role="status">{{ status }}</p>
     <p v-if="status" class="notice">{{ status }}</p>
 

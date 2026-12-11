@@ -24,6 +24,11 @@
       "violations": 0
     },
     {
+      "state": "logowanie: adres spoza demo",
+      "width": 320,
+      "violations": 0
+    },
+    {
       "state": "start",
       "width": 320,
       "violations": 0
@@ -50,6 +55,11 @@
     },
     {
       "state": "konto: okno usunięcia",
+      "width": 320,
+      "violations": 0
+    },
+    {
+      "state": "punkty: potwierdzenie wymiany",
       "width": 320,
       "violations": 0
     },
@@ -109,6 +119,11 @@
       "violations": 0
     },
     {
+      "state": "logowanie: adres spoza demo",
+      "width": 390,
+      "violations": 0
+    },
+    {
       "state": "start",
       "width": 390,
       "violations": 0
@@ -135,6 +150,11 @@
     },
     {
       "state": "konto: okno usunięcia",
+      "width": 390,
+      "violations": 0
+    },
+    {
+      "state": "punkty: potwierdzenie wymiany",
       "width": 390,
       "violations": 0
     },
@@ -194,6 +214,11 @@
       "violations": 0
     },
     {
+      "state": "logowanie: adres spoza demo",
+      "width": 1440,
+      "violations": 0
+    },
+    {
       "state": "start",
       "width": 1440,
       "violations": 0
@@ -220,6 +245,11 @@
     },
     {
       "state": "konto: okno usunięcia",
+      "width": 1440,
+      "violations": 0
+    },
+    {
+      "state": "punkty: potwierdzenie wymiany",
       "width": 1440,
       "violations": 0
     },
