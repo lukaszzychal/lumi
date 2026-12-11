@@ -1,8 +1,9 @@
-// Serves the static build like Caddy on the server (server/lumi-aplikacja.caddy): SPA fallback, the same security
+// Serves the static build like Caddy on the server (server/lumi-aplikacja.caddy): SPA fallback, gzip, the same security
 // headers and CSP, and /wp-json proxied to the local WordPress. For e2e, axe and Lighthouse: http://localhost:3005.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer, request } from 'node:http'
 import { extname, join, normalize } from 'node:path'
+import { createGzip } from 'node:zlib'
 
 const root = new URL('../.output/public/', import.meta.url).pathname
 // Read per request: a rebuild changes the inline script hashes while the preview keeps running.
@@ -40,11 +41,15 @@ createServer((req, res) => {
   }
   const path = file(url.pathname)
   const immutable = url.pathname.startsWith('/_nuxt/')
+  // Caddy compresses text (encode zstd gzip); without it Lighthouse would measure a slower page than the real one.
+  const gzip = /\.(html|js|css|svg|webmanifest|json)$/.test(path) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')
   res.writeHead(200, {
+    ...(gzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
     ...security,
     'Content-Security-Policy': csp(),
     'Content-Type': types[extname(path)] ?? 'application/octet-stream',
     'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
   })
-  createReadStream(path).pipe(res)
+  const body = createReadStream(path)
+  ;(gzip ? body.pipe(createGzip()) : body).pipe(res)
 }).listen(port, () => console.log(`preview: http://localhost:${port} (API ${api.origin})`))

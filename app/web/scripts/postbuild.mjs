@@ -1,8 +1,11 @@
 // Runs after `nuxt generate`:
 // 1. writes .output/public/sw.js: the precache list is every built file, the version a hash of their contents,
 //    so a new build installs a new worker and the app offers "Odśwież";
-// 2. writes .output/csp.caddy: the Content-Security-Policy with hashes of the few inline scripts Nuxt prints
-//    (import map and runtime config), so the policy needs no 'unsafe-inline'. Caddy imports it (server/lumi-aplikacja.caddy).
+// 2. inlines the entry stylesheet into every HTML file: on a slow phone link the separate CSS request
+//    held the first paint back by about half a second (Lighthouse "render-blocking"); the file stays
+//    for the runtime, which may still link it after start;
+// 3. writes .output/csp.caddy: the Content-Security-Policy with hashes of the few inline scripts Nuxt prints
+//    (import map and runtime config) and of the inlined stylesheet, so the policy needs no 'unsafe-inline'. Caddy imports it (server/lumi-aplikacja.caddy).
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
@@ -19,6 +22,18 @@ function walk(dir) {
   })
 }
 
+function inlineEntryStyles(dir) {
+  for (const path of walk(dir).filter((p) => p.endsWith('.html'))) {
+    const html = readFileSync(path, 'utf8')
+    const next = html.replace(/<link rel="stylesheet" href="(\/_nuxt\/entry\.[\w-]+\.css)"[^>]*>/, (_, href) => {
+      const css = readFileSync(join(dir, href), 'utf8').replace(/<\/style/gi, '')
+      return `<style>${css}</style>`
+    })
+    if (next !== html) writeFileSync(path, next)
+  }
+}
+inlineEntryStyles(root)
+
 const files = walk(root).map((path) => relative(root, path).split(sep).join('/')).filter((f) => kinds.test(f) && !skip.has(f)).sort()
 
 // Service worker
@@ -31,16 +46,20 @@ writeFileSync(join(root, 'sw.js'), template.replace('__VERSION__', version).repl
 
 // Content-Security-Policy
 const hashes = new Set()
+const styleHashes = new Set()
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(join(root, file), 'utf8')
   for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (!/\ssrc=/.test(attrs) && body.length > 0) hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`)
   }
+  for (const [, body] of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) {
+    styleHashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`)
+  }
 }
 export const csp = [
   "default-src 'self'",
   `script-src 'self' ${[...hashes].sort().join(' ')}`.trim(),
-  "style-src 'self'",
+  `style-src 'self' ${[...styleHashes].sort().join(' ')}`.trim(),
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
