@@ -43,8 +43,7 @@ it('sends guests to the login page', function () {
 
 it('keeps a manager in her own salon', function () {
     $c = DemoChain::create();
-    $visit = TenantContext::class;
-    $foreignVisit = app($visit)->runAs($c->tenant, fn () => Appointment::factory()
+    $foreignVisit = app(TenantContext::class)->runAs($c->tenant, fn () => Appointment::factory()
         ->visit(SalonService::query()->where('salon_id', $c->otherSalon->id)->firstOrFail(), $c->otherStylist, $c->client, now()->addDays(2)->setTime(10, 0)->toImmutable())->create());
 
     $this->actingAs($c->manager)->get("/wizyty/{$foreignVisit->id}")->assertForbidden();
@@ -89,3 +88,15 @@ it('limits price changes to the owner and the salon\'s manager', function () {
     $offer = app(TenantContext::class)->runAs($c->tenant, fn () => $c->offer->fresh());
     expect($offer->price_grosz)->toBe(18000)->and($offer->duration_minutes)->toBe(75);
 });
+
+it('builds each role\'s menu from the abilities that guard the routes', function (Role $role, array $labels) {
+    $c = DemoChain::create();
+    $home = $role === Role::Stylist ? '/moj-dzien' : '/';
+
+    $this->actingAs($c->user($role))->get($home)->assertInertia(fn ($page) => $page->where('nav', fn ($nav) => collect($nav)->pluck('label')->all() === $labels));
+})->with([
+    'owner' => [Role::Owner, ['Pulpit', 'Kalendarz', 'Klienci', 'Magazyn', 'Raporty', 'SMS', 'Usługi', 'Zespół', 'Salony', 'Abonament']],
+    'manager' => [Role::Manager, ['Pulpit', 'Kalendarz', 'Klienci', 'Magazyn', 'Raporty', 'SMS', 'Usługi', 'Zespół', 'Salon']],
+    'stylist' => [Role::Stylist, ['Mój dzień']],
+    'reception' => [Role::Reception, ['Pulpit', 'Kalendarz', 'Klienci', 'SMS']],
+]);

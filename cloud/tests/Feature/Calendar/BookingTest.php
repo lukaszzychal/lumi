@@ -55,18 +55,17 @@ it('allows back-to-back visits and frees the slot after a cancellation', functio
     expect(Appointment::query()->withoutGlobalScopes()->where('status', 'booked')->count())->toBe(2);
 });
 
-it('rejects visits outside the grid, in the past, or with a stylist from another salon', function (array $override, string $time, string $day) {
-    $date = $day === 'past' ? now()->subDay()->format('Y-m-d') : $this->day;
-    $payload = bookingPayload($this->chain, $date, $time, $override === ['other'] ? ['stylist_id' => $this->chain->otherStylist->id] : $override);
+it('rejects visits outside the grid, in the past, or with a stylist from another salon', function (Closure $override, string $time, bool $past) {
+    $date = $past ? now()->subDay()->format('Y-m-d') : $this->day;
+    $payload = bookingPayload($this->chain, $date, $time, $override($this->chain));
 
-    $this->actingAs($this->chain->reception)->post('/wizyty', $payload)->assertSessionHasErrors($day === 'past' ? 'date' : 'time');
+    $this->actingAs($this->chain->reception)->post('/wizyty', $payload)->assertSessionHasErrors($past ? 'date' : 'time');
     expect(Appointment::query()->withoutGlobalScopes()->count())->toBe(0);
 })->with([
-    'off grid' => [[], '10:10', 'future'],
-    'past' => [[], '10:00', 'past'],
-    'stylist of another salon' => [['other'], '10:00', 'future'],
+    'off grid' => [fn () => [], '10:10', false],
+    'past' => [fn () => [], '10:00', true],
+    'stylist of another salon' => [fn (DemoChain $c) => ['stylist_id' => $c->otherStylist->id], '10:00', false],
 ]);
-
 it('lets the database stop a double booking even without the application check', function () {
     inTenant($this->chain->tenant);
     $start = now()->addDays(3)->setTime(12, 0)->toImmutable();
