@@ -17,6 +17,9 @@ const screens: [string, Persona | null, string][] = [
     ['08-raporty', 'wlascicielka', '/raporty'],
     ['09-skrzynka-sms', 'recepcja', '/sms'],
     ['10-abonament', 'wlascicielka', '/abonament'],
+    ['12-uslugi', 'wlascicielka', '/uslugi'],
+    ['13-zespol', 'wlascicielka', '/zespol'],
+    ['14-salony', 'wlascicielka', '/salony'],
 ];
 
 /** The busiest weekday ahead, so the calendar shows a real day rather than a Sunday. */
@@ -38,6 +41,7 @@ for (const [label, width, height] of [['mobile', 390, 844], ['desktop', 1440, 90
                 if (persona) await loginAs(page, persona);
                 await page.goto(path);
                 if (path === '/kalendarz') await busyDay(page);
+                if (path === '/wizyty/nowa') await page.locator('.slot, .empty-slots').first().waitFor();
                 await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
                 await page.evaluate(() => document.fonts.ready);
                 await page.screenshot({ path: `${out}/${name}-${label}.png`, fullPage: label === 'desktop' });
