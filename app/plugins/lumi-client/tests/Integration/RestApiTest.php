@@ -5,22 +5,14 @@ declare(strict_types=1);
 namespace Lumi\Client\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\TestCase;
 
 /**
  * The REST API over HTTP against the local stack (make up install, then make plugin-integration, which also clears
  * rate-limit counters before and restores the demo data after). Skipped when the stack is not running.
  */
 #[Group('integration')]
-final class RestApiTest extends TestCase
+final class RestApiTest extends StackTestCase
 {
-    protected function setUp(): void
-    {
-        if (!ApiClient::reachable()) {
-            self::markTestSkipped('Local stack is not running (make up install).');
-        }
-    }
-
     private static function freshEmail(string $tag): string
     {
         return "it-{$tag}-" . bin2hex(random_bytes(4)) . '@example.com';
@@ -36,6 +28,15 @@ final class RestApiTest extends TestCase
         self::assertSame(202, $known['status']);
         self::assertSame(202, $unknown['status']);
         self::assertSame($known['body']['message'], $unknown['body']['message']);
+    }
+
+    public function test_the_demo_refuses_codes_for_real_looking_addresses(): void
+    {
+        $response = ApiClient::local()->call('POST', '/auth/code', ['email' => 'someone@gmail.com']);
+
+        self::assertSame(422, $response['status']);
+        self::assertSame('lumi_client_demo_address', $response['body']['code']);
+        self::assertArrayNotHasKey('demo_mail', $response['body']);
     }
 
     public function test_an_invalid_address_is_rejected_at_the_boundary(): void
@@ -97,12 +98,12 @@ final class RestApiTest extends TestCase
         // Act
         for ($i = 0; $i < 5; $i++) {
             $attempt = $api->call('POST', '/auth/verify', ['email' => $email, 'code' => $wrong]);
-            self::assertSame(400, $attempt['status']);
+            self::assertSame(422, $attempt['status']);
         }
         $right = $api->call('POST', '/auth/verify', ['email' => $email, 'code' => $m[1]]);
 
         // Assert
-        self::assertSame(400, $right['status']);
+        self::assertSame(422, $right['status']);
         self::assertSame('lumi_client_code_locked', $right['body']['code']);
         self::assertNull($api->call('GET', '/me')['body']['account']);
     }
@@ -115,7 +116,7 @@ final class RestApiTest extends TestCase
         preg_match('/(\d{6})/', (string) $sent['body']['demo_mail']['subject'], $m);
 
         self::assertSame(200, $api->call('POST', '/auth/verify', ['email' => $email, 'code' => $m[1]])['status']);
-        self::assertSame(400, (new ApiClient($api->base))->call('POST', '/auth/verify', ['email' => $email, 'code' => $m[1]])['status']);
+        self::assertSame(422, (new ApiClient($api->base))->call('POST', '/auth/verify', ['email' => $email, 'code' => $m[1]])['status']);
     }
 
     public function test_code_requests_are_limited_per_address(): void
@@ -283,9 +284,9 @@ final class RestApiTest extends TestCase
         $bad = $client->call('POST', '/notifications/subscription', ['endpoint' => 'http://evil.example/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']]);
         $internal = $client->call('POST', '/notifications/subscription', ['endpoint' => 'https://10.0.0.1/x', 'keys' => $keys]);
         $foreignHost = $client->call('POST', '/notifications/subscription', ['endpoint' => 'https://lumi-rezerwacje-wordpress-1/x', 'keys' => $keys]);
-        $prefs = $client->call('PUT', '/notifications', ['reminders' => false, 'points' => true]);
-        $badPrefs = $client->call('PUT', '/notifications', ['reminders' => 'yes', 'points' => true]);
-        $client->call('PUT', '/notifications', ['reminders' => true, 'points' => true]);
+        $prefs = $client->call('PUT', '/notifications', ['reminders' => false]);
+        $badPrefs = $client->call('PUT', '/notifications', ['reminders' => 'yes']);
+        $client->call('PUT', '/notifications', ['reminders' => true]);
 
         self::assertSame(422, $bad['status']);
         self::assertSame(422, $internal['status']);

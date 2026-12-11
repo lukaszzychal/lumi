@@ -64,7 +64,7 @@ plugin-test:
 # REST over HTTP against the local stack: sessions, limits, ownership, parallel redemptions. Restores demo data after.
 plugin-integration:
 	docker compose run --rm -T wpcli transient delete --all
-	cd plugins/lumi-client && composer test-integration; status=$$?; cd ../.. && docker compose run --rm -T wpcli transient delete --all && docker compose run --rm -T wpcli lumi-client demo-data; exit $$status
+	cd plugins/lumi-client && LUMI_REQUIRE_STACK=1 composer test-integration; status=$$?; cd ../.. && docker compose run --rm -T wpcli transient delete --all && docker compose run --rm -T wpcli lumi-client demo-data; exit $$status
 
 # A2 reminder job -> lumi_booking_reminded -> push attempt for the demo client (restores demo data after).
 reminders:

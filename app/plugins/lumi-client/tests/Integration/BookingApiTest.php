@@ -5,22 +5,14 @@ declare(strict_types=1);
 namespace Lumi\Client\Tests\Integration;
 
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Booking from the app against the local stack: session, ownership, A2 validation and the slot race.
  * Each run of make plugin-integration clears the rate-limit counters first and restores the demo data after.
  */
 #[Group('integration')]
-final class BookingApiTest extends TestCase
+final class BookingApiTest extends StackTestCase
 {
-    protected function setUp(): void
-    {
-        if (!ApiClient::reachable()) {
-            self::markTestSkipped('Local stack is not running (make up install).');
-        }
-    }
-
     private static function client(): ApiClient
     {
         $api = ApiClient::local();
@@ -89,7 +81,7 @@ final class BookingApiTest extends TestCase
         }
         self::assertSame(404, $api->call('GET', "/booking/week?service={$service}&staff=any&week=8")['status']);
         self::assertSame(404, $api->call('GET', '/booking/week?service=999999&staff=any&week=0')['status']);
-        self::assertSame(400, $api->call('GET', "/booking/week?service={$service}&staff=nobody&week=0")['status']);
+        self::assertSame(422, $api->call('GET', "/booking/week?service={$service}&staff=nobody&week=0")['status']);
     }
 
     public function test_a_booking_is_always_made_for_the_session_address(): void
