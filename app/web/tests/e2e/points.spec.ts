@@ -10,6 +10,8 @@ test('redeem a reward: the code appears and the balance drops', async ({ page })
   await expect(page.getByText('Brakuje 390 punktów', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Wymień: Kawa i ekspresowe modelowanie' }).click()
+  await expect(page.getByText('Odejmiemy 300 punktów.')).toBeVisible()
+  await page.getByRole('button', { name: 'Potwierdź wymianę: Kawa i ekspresowe modelowanie' }).click()
 
   const result = page.getByRole('status').filter({ hasText: 'Pokaż ten kod w salonie' })
   await expect(result).toBeVisible()

@@ -7,6 +7,8 @@ const { data, loading, error, offline, reload } = useResource<PointsView>('/poin
 const busy = ref('')
 const result = ref<{ code: string, reward: string } | null>(null)
 const redeemError = ref('')
+/** Spending points cannot be undone, so "Wymień" first asks to confirm. */
+const confirming = ref('')
 const resultBox = ref<HTMLElement | null>(null)
 const codes = computed(() => (data.value?.entries ?? []).filter(e => e.type === 'redeem' && e.code))
 
@@ -26,6 +28,7 @@ async function redeem(reward: Reward) {
   }
   finally {
     busy.value = ''
+    confirming.value = ''
   }
 }
 </script>
@@ -59,8 +62,15 @@ async function redeem(reward: Reward) {
             <p class="card__meta">{{ reward.note }}</p>
             <p class="reward__cost">{{ points(reward.cost) }}</p>
           </div>
-          <button v-if="reward.available" type="button" class="btn" :disabled="busy !== ''" :aria-label="`Wymień: ${reward.name}`" @click="redeem(reward)">
-            {{ busy === reward.id ? 'Wymieniamy…' : 'Wymień' }}
+          <div v-if="reward.available && confirming === reward.id" class="reward__confirm">
+            <p class="card__meta">Odejmiemy {{ points(reward.cost) }}.</p>
+            <button type="button" class="btn" :disabled="busy !== ''" :aria-label="`Potwierdź wymianę: ${reward.name}`" @click="redeem(reward)">
+              {{ busy === reward.id ? 'Wymieniamy…' : 'Potwierdź' }}
+            </button>
+            <button type="button" class="btn btn--ghost" :disabled="busy !== ''" @click="confirming = ''">Anuluj</button>
+          </div>
+          <button v-else-if="reward.available" type="button" class="btn" :disabled="busy !== ''" :aria-label="`Wymień: ${reward.name}`" @click="confirming = reward.id">
+            Wymień
           </button>
           <p v-else class="card__meta">Brakuje {{ points(reward.cost - data.balance) }}</p>
         </li>
