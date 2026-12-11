@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
+import SlotPicker from '@/Components/SlotPicker.vue';
 import type { Option } from '@/types';
 
 defineOptions({ layout: AppLayout });
@@ -11,17 +12,19 @@ const props = defineProps<{
     salon: Option;
     offers: { id: number; name: string; category: string; minutes: number; price: string }[];
     stylists: Option[];
-    defaults: { date: string; time: string; stylist_id: number | null; client_id: number | null };
+    today: string;
+    defaults: { date: string; time: string | null; stylist_id: number | null; client_id: number | null };
     client: { id: number; first_name: string; last_name: string } | null;
     gridMinutes: number;
 }>();
 
 const form = useForm({
     salon_service_id: props.offers[0]?.id ?? null,
-    stylist_id: props.defaults.stylist_id ?? props.stylists[0]?.id ?? null,
+    // null = "Dowolna stylistka": the server picks whoever is free at the chosen time.
+    stylist_id: props.defaults.stylist_id as number | null,
     client_id: props.defaults.client_id,
     date: props.defaults.date,
-    time: props.defaults.time,
+    time: props.defaults.time as string | null,
     notes: '',
 });
 
@@ -57,7 +60,7 @@ function choose(c: { id: number; name: string }): void {
     results.value = [];
 }
 
-const chosen = computed(() => props.offers.find((o) => o.id === form.salon_service_id));
+const slotQuery = computed(() => ({ usluga: form.salon_service_id, data: form.date, stylistka: form.stylist_id }));
 
 function submit(): void {
     form.post('/wizyty');
@@ -108,24 +111,19 @@ function submit(): void {
         <div class="field">
             <label for="stylist">Stylistka</label>
             <select id="stylist" v-model="form.stylist_id" :aria-invalid="form.errors.stylist_id ? 'true' : undefined">
+                <option :value="null">Dowolna stylistka</option>
                 <option v-for="s in stylists" :key="s.id" :value="s.id">{{ s.name }}</option>
             </select>
             <p v-if="form.errors.stylist_id" class="error">{{ form.errors.stylist_id }}</p>
         </div>
 
-        <div class="form-grid two">
-            <div class="field">
-                <label for="date">Dzień</label>
-                <input id="date" v-model="form.date" type="date" :aria-invalid="form.errors.date ? 'true' : undefined" />
-                <p v-if="form.errors.date" class="error">{{ form.errors.date }}</p>
-            </div>
-            <div class="field">
-                <label for="time">Godzina</label>
-                <input id="time" v-model="form.time" type="time" :step="gridMinutes * 60" aria-describedby="time-hint time-error" :aria-invalid="form.errors.time ? 'true' : undefined" />
-                <p id="time-hint" class="hint">Co {{ gridMinutes }} minut<template v-if="chosen">, wizyta trwa {{ chosen.minutes }} min</template>.</p>
-                <p v-if="form.errors.time" id="time-error" class="error" role="alert">{{ form.errors.time }}</p>
-            </div>
+        <div class="field">
+            <label for="date">Dzień</label>
+            <input id="date" v-model="form.date" type="date" :min="today" required :aria-invalid="form.errors.date ? 'true' : undefined" style="max-width: 220px" />
+            <p v-if="form.errors.date" class="error">{{ form.errors.date }}</p>
         </div>
+
+        <SlotPicker v-model="form.time" :query="slotQuery" :any-stylist="form.stylist_id === null" :error="form.errors.time" />
 
         <div class="field">
             <label for="notes">Notatka do wizyty (opcjonalnie)</label>

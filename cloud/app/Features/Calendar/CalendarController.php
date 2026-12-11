@@ -15,6 +15,7 @@ use App\Models\Salon;
 use App\Models\SalonService;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,7 +26,11 @@ use Inertia\Response;
 
 final class CalendarController extends Controller
 {
-    public function __construct(private readonly AppointmentBook $book, private readonly AppointmentOutcome $outcome) {}
+    public function __construct(
+        private readonly AppointmentBook $book,
+        private readonly AppointmentOutcome $outcome,
+        private readonly SlotFinder $slots,
+    ) {}
 
     /** Day view of one salon: stylists as columns. On phones the page shows the same data as a list. */
     public function day(Request $request): Response
@@ -37,7 +42,6 @@ final class CalendarController extends Controller
         $date = $this->dateFrom($request->string('data')->toString());
         $hours = $salon->openingHours()->forDay($date->toDateTimeImmutable());
 
-        $stylists = User::query()->where('salon_id', $salon->id)->where('role', Role::Stylist)->orderBy('name')->get(['id', 'name']);
         $visits = Appointment::query()
             ->with(['client:id,first_name,last_name', 'service:id,name'])
             ->where('salon_id', $salon->id)
@@ -45,6 +49,10 @@ final class CalendarController extends Controller
             ->where('starts_at', '<', $date->addDay()->startOfDay())
             ->orderBy('starts_at')
             ->get();
+        // Active stylists, plus anyone deactivated who still has visits that day (their column must not vanish).
+        $stylists = User::query()->where('salon_id', $salon->id)->where('role', Role::Stylist)
+            ->where(fn ($q) => $q->where('is_active', true)->orWhereIn('id', $visits->pluck('stylist_id')))
+            ->orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('Calendar/Day', [
             'salon' => ['id' => $salon->id, 'name' => $salon->name],
@@ -90,10 +98,11 @@ final class CalendarController extends Controller
         return Inertia::render('Calendar/Book', [
             'salon' => ['id' => $salon->id, 'name' => $salon->name],
             'offers' => $this->offers($salon->id),
-            'stylists' => User::query()->where('salon_id', $salon->id)->where('role', Role::Stylist)->orderBy('name')->get(['id', 'name']),
+            'stylists' => User::stylistsOf($salon->id)->get(['id', 'name']),
+            'today' => CarbonImmutable::today()->format('Y-m-d'),
             'defaults' => [
-                'date' => $this->dateFrom($request->string('data')->toString())->format('Y-m-d'),
-                'time' => $request->string('godzina')->toString() ?: '10:00',
+                'date' => max($this->dateFrom($request->string('data')->toString()), CarbonImmutable::today())->format('Y-m-d'),
+                'time' => $request->string('godzina')->toString() ?: null,
                 'stylist_id' => $request->integer('stylistka') ?: null,
                 'client_id' => $request->integer('klient') ?: null,
             ],
@@ -109,8 +118,10 @@ final class CalendarController extends Controller
         $offer = SalonService::query()->with('salon', 'service')->findOrFail($request->integer('salon_service_id'));
         Gate::authorize('book', [Appointment::class, $offer->salon_id]);
         $client = Client::query()->findOrFail($request->integer('client_id'));
-        $stylist = User::query()->findOrFail($request->integer('stylist_id'));
         $start = CarbonImmutable::createFromFormat('Y-m-d H:i', $request->string('date').' '.$request->string('time'));
+        $stylist = $request->filled('stylist_id')
+            ? User::query()->findOrFail($request->integer('stylist_id'))
+            : $this->anyFreeStylist($offer, $start);
 
         try {
             $visit = $this->book->book($offer, $stylist, $client, $start, $request->input('notes'), $user);
@@ -126,9 +137,11 @@ final class CalendarController extends Controller
             ->with('success', 'Wizyta zapisana: '.$offer->service->name.', '.$visit->starts_at->format('d.m H:i').'.');
     }
 
-    public function show(Appointment $appointment): Response
+    public function show(Request $request, Appointment $appointment): Response
     {
         Gate::authorize('view', $appointment);
+        /** @var User $user */
+        $user = $request->user();
         $appointment->load(['client', 'service:id,name', 'stylist:id,name', 'salon:id,name']);
 
         return Inertia::render('Calendar/Visit', [
@@ -139,7 +152,9 @@ final class CalendarController extends Controller
                 'clientId' => $appointment->client_id,
                 'clientPhone' => $appointment->client->phoneNumber()?->display(),
             ],
-            'stylists' => User::query()->where('salon_id', $appointment->salon_id)->where('role', Role::Stylist)->orderBy('name')->get(['id', 'name']),
+            'stylists' => User::stylistsOf($appointment->salon_id)->get(['id', 'name']),
+            'today' => CarbonImmutable::today()->format('Y-m-d'),
+            'back' => self::backTo($user, $appointment),
             'can' => [
                 'move' => Gate::allows('move', $appointment) && $appointment->status === AppointmentStatus::Booked,
                 'cancel' => Gate::allows('cancel', $appointment) && $appointment->status === AppointmentStatus::Booked,
@@ -181,6 +196,72 @@ final class CalendarController extends Controller
         return back()->with('success', 'Zapisano: '.$next->label().'.');
     }
 
+    /**
+     * Free start times for the booking and moving forms (JSON). Either ?usluga= (new visit) or ?wizyta= (move:
+     * same service and length, the visit's own time counts as free). Optional ?stylistka=; without it every
+     * active stylist of the salon is considered.
+     */
+    public function slots(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'usluga' => ['required_without:wizyta', 'integer'],
+            'wizyta' => ['required_without:usluga', 'integer'],
+            'data' => ['required', 'date_format:Y-m-d'],
+            'stylistka' => ['nullable', 'integer'],
+        ]);
+        if (isset($data['wizyta'])) {
+            $appointment = Appointment::query()->findOrFail((int) $data['wizyta']);
+            Gate::authorize('move', $appointment);
+            $salon = $appointment->salon;
+            $minutes = $appointment->timeRange()->minutes();
+            $ignore = $appointment->id;
+        } else {
+            $offer = SalonService::query()->with('salon')->findOrFail((int) $data['usluga']);
+            Gate::authorize('book', [Appointment::class, $offer->salon_id]);
+            $salon = $offer->salon;
+            $minutes = $offer->duration_minutes;
+            $ignore = null;
+        }
+        $day = CarbonImmutable::createFromFormat('Y-m-d', $data['data'])->startOfDay();
+        $stylists = User::stylistsOf($salon->id)
+            ->when(isset($data['stylistka']), fn ($q) => $q->whereKey((int) $data['stylistka']))
+            ->get(['id', 'name']);
+
+        return response()->json([
+            'date' => $day->format('Y-m-d'),
+            'closed' => ! $salon->openingHours()->isOpenOn($day->toDateTimeImmutable()),
+            'past' => $day->lt(CarbonImmutable::today()),
+            'minutes' => $minutes,
+            'slots' => $day->lt(CarbonImmutable::today()) ? [] : $this->slots->freeTimes($salon, $day, $minutes, $stylists, $ignore),
+        ]);
+    }
+
+    /**
+     * Where "back" leads from a visit: a stylist has no salon calendar, so she returns to her day.
+     *
+     * @return array{href: string, label: string}
+     */
+    public static function backTo(User $user, Appointment $appointment): array
+    {
+        $date = $appointment->starts_at->timezone('Europe/Warsaw')->format('Y-m-d');
+
+        return $user->role?->managesFrontDesk() === true
+            ? ['href' => '/kalendarz?salon='.$appointment->salon_id.'&data='.$date, 'label' => 'Wróć do kalendarza']
+            : ['href' => '/moj-dzien?data='.$date, 'label' => 'Wróć do mojego dnia'];
+    }
+
+    /** "Dowolna stylistka": the first stylist (by name) who is free at that time. */
+    private function anyFreeStylist(SalonService $offer, CarbonImmutable $start): User
+    {
+        $free = $this->slots->freeTimes($offer->salon, $start->startOfDay(), $offer->duration_minutes, User::stylistsOf($offer->salon_id)->get(['id', 'name']));
+        foreach ($free as $slot) {
+            if ($slot['time'] === $start->format('H:i')) {
+                return User::query()->findOrFail($slot['stylists'][0]['id']);
+            }
+        }
+        throw ValidationException::withMessages(['time' => 'O tej godzinie nikt nie jest już wolny. Wybierz inną godzinę.']);
+    }
+
     /** @return array<string, mixed> */
     public static function visitRow(Appointment $a): array
     {
@@ -205,6 +286,7 @@ final class CalendarController extends Controller
     {
         return SalonService::query()->with('service:id,name,category')
             ->where('salon_id', $salonId)->where('is_active', true)
+            ->whereHas('service', fn ($q) => $q->whereNull('archived_at'))
             ->get()
             ->sortBy(fn (SalonService $o) => $o->service->category.$o->service->name)
             ->map(fn (SalonService $o) => [

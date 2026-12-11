@@ -29,6 +29,8 @@ use Illuminate\Notifications\Notifiable;
  * @property string $email
  * @property bool $is_platform_admin
  * @property bool $is_demo
+ * @property bool $is_active
+ * @property string|null $phone
  * @property-read Tenant|null $tenant
  * @property-read Salon|null $salon
  */
@@ -39,12 +41,12 @@ class User extends Authenticatable implements FilamentUser
 
     use Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'salon_id'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'salon_id', 'phone'];
 
     protected $hidden = ['password', 'remember_token'];
 
     /** Defaults mirror the schema, so a freshly created model answers without a reload. */
-    protected $attributes = ['is_platform_admin' => false, 'is_demo' => false];
+    protected $attributes = ['is_platform_admin' => false, 'is_demo' => false, 'is_active' => true, 'phone' => null];
 
     protected static function booted(): void
     {
@@ -74,6 +76,7 @@ class User extends Authenticatable implements FilamentUser
             'role' => Role::class,
             'is_platform_admin' => 'boolean',
             'is_demo' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -87,6 +90,16 @@ class User extends Authenticatable implements FilamentUser
     public function salon(): BelongsTo
     {
         return $this->belongsTo(Salon::class);
+    }
+
+    /**
+     * Stylists who take visits in a salon right now (inactive people keep their history but leave the calendar).
+     *
+     * @return Builder<User>
+     */
+    public static function stylistsOf(int $salonId): Builder
+    {
+        return self::query()->where('salon_id', $salonId)->where('role', Role::Stylist)->where('is_active', true)->orderBy('name');
     }
 
     public function hasRole(Role ...$roles): bool

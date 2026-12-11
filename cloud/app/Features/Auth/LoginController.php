@@ -26,7 +26,7 @@ final class LoginController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->validated();
-        if (! Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']], (bool) ($credentials['remember'] ?? false))) {
+        if (! Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'is_active' => true], (bool) ($credentials['remember'] ?? false))) {
             // One message for a wrong e-mail and a wrong password: no account enumeration.
             throw ValidationException::withMessages(['email' => 'Nieprawidłowy e-mail lub hasło.']);
         }

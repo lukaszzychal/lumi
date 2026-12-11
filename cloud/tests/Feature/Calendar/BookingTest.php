@@ -59,7 +59,7 @@ it('rejects visits outside the grid, in the past, or with a stylist from another
     $date = $day === 'past' ? now()->subDay()->format('Y-m-d') : $this->day;
     $payload = bookingPayload($this->chain, $date, $time, $override === ['other'] ? ['stylist_id' => $this->chain->otherStylist->id] : $override);
 
-    $this->actingAs($this->chain->reception)->post('/wizyty', $payload)->assertSessionHasErrors('time');
+    $this->actingAs($this->chain->reception)->post('/wizyty', $payload)->assertSessionHasErrors($day === 'past' ? 'date' : 'time');
     expect(Appointment::query()->withoutGlobalScopes()->count())->toBe(0);
 })->with([
     'off grid' => [[], '10:10', 'future'],

@@ -33,6 +33,7 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/kalendarz', [CalendarController::class, 'day']);
     Route::get('/moj-dzien', [CalendarController::class, 'myDay']);
     Route::get('/wizyty/nowa', [CalendarController::class, 'create']);
+    Route::get('/wizyty/wolne-terminy', [CalendarController::class, 'slots']);
     Route::get('/wizyty/{appointment}', [CalendarController::class, 'show']);
 
     Route::get('/klienci', [ClientController::class, 'index']);

@@ -79,10 +79,10 @@ final class AppointmentBook
     private function assertBookable(SalonService $offer, User $stylist, TimeRange $range, ?Appointment $existing): void
     {
         $problems = BookingRules::problems($range, $offer->salon->openingHours(), CarbonImmutable::now()->toDateTimeImmutable());
-        if (! $offer->is_active) {
+        if (! $offer->is_active || $offer->service->isArchived()) {
             $problems[] = 'Ta usługa nie jest teraz dostępna w tym salonie.';
         }
-        if ($stylist->role !== Role::Stylist || $stylist->salon_id !== $offer->salon_id) {
+        if ($stylist->role !== Role::Stylist || $stylist->salon_id !== $offer->salon_id || ! $stylist->is_active) {
             $problems[] = 'Wybrana osoba nie przyjmuje klientów w tym salonie.';
         }
         if ($problems !== []) {

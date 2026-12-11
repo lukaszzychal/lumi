@@ -25,6 +25,13 @@ final class ScopeToTenant
             // Platform admins have no chain; their place is /admin.
             abort(403);
         }
+        if (! $user->is_active) {
+            // Deactivated while logged in: the open session ends at the next request.
+            auth()->guard('web')->logout();
+            $request->session()->invalidate();
+
+            return redirect('/logowanie')->with('error', 'To konto jest nieaktywne.');
+        }
         $this->context->set($user->tenant_id);
 
         return $next($request);
