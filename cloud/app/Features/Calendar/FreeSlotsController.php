@@ -24,6 +24,8 @@ final class FreeSlotsController extends Controller
 
     public function __invoke(Request $request): JsonResponse
     {
+        // Coarse check first (ADR 0005), the salon or visit is checked once the input is known.
+        Gate::authorize('useCalendar', Appointment::class);
         $data = $request->validate([
             'usluga' => ['required_without:wizyta', 'integer'],
             'wizyta' => ['required_without:usluga', 'integer'],

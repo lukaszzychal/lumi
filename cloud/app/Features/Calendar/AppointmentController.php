@@ -112,6 +112,7 @@ final class AppointmentController extends Controller
 
     public function close(Request $request, Appointment $appointment): RedirectResponse
     {
+        Gate::authorize('view', $appointment);
         $data = $request->validate(['status' => ['required', Rule::enum(AppointmentStatus::class)->except([AppointmentStatus::Booked])]]);
         $next = AppointmentStatus::from($data['status']);
         Gate::authorize($next === AppointmentStatus::Cancelled ? 'cancel' : 'close', $appointment);

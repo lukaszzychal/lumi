@@ -118,6 +118,7 @@ final class InventoryController extends Controller
 
     public function threshold(Request $request): RedirectResponse
     {
+        Gate::authorize('viewAny', StockLevel::class);
         $data = $request->validate([
             'salon_id' => ['required', 'integer'],
             'product_id' => ['required', 'integer'],

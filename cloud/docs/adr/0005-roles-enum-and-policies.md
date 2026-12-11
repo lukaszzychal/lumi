@@ -14,6 +14,8 @@ Cztery role o stałym znaczeniu: właścicielka (cała sieć), kierowniczka (jed
 ## Decyzja
 Opcja 1. Polityki dla każdego zasobu (`AppointmentPolicy`, `ClientPolicy`, `StockPolicy`, `ServicePolicy`, `TeamPolicy`, `SalonPolicy`, `TenantPolicy` w Filament) i bramki dla ekranów bez modelu (`view-reports`, `download-export`, `view-sms-outbox`, `manage-billing`). Każda akcja kontrolera wywołuje `Gate::authorize` albo `authorize` w FormRequest. `tests/Feature/Access/RoleMatrixTest` sprawdza macierz rola × akcja × „swój/cudzy salon”.
 
+Kolejność (ustalona po przeglądzie kodu, 2026-12-12): uprawnienie sprawdzamy, zanim zadziała walidacja, żeby formularz nie zdradzał danych komuś, kto nie ma prawa go wysłać (np. czy dany e-mail ma konto). `authorize()` w FormRequest, a bez FormRequest pierwsze `Gate::authorize` w akcji, sprawdza to, co wiadomo przed walidacją: model z trasy albo ogólne prawo roli. Reguły zależne od danych z formularza (wybrany salon, nowa rola) sprawdzamy w kontrolerze zaraz po walidacji albo w klasie domenowej (`TeamRoster`), która zgłasza błąd pola. Bez sprawdzania ról wprost w kontrolerach (`abort_unless($user->role…)`). Menu powstaje z tych samych uprawnień (`App\Http\Navigation`), więc nie pokazuje linków, których rola nie otworzy. Wspólna reguła „właścicielka albo kierowniczka” to `Role::runsSalon()`.
+
 Ograniczenia demo są w politykach, nie w UI: nikt nie usuwa sieci, konta demo nie zmieniają haseł, demo super-admin platformy tylko czyta.
 
 ## Konsekwencje
