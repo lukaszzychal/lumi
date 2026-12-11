@@ -20,6 +20,7 @@ use App\Models\Client;
 use App\Models\ReportExport;
 use App\Models\Salon;
 use App\Models\SalonService;
+use App\Models\Service;
 use App\Models\StockLevel;
 use App\Models\Tenant;
 use App\Models\User;
@@ -83,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Salon::class, SalonPolicy::class);
         Gate::policy(User::class, TeamPolicy::class);
         Gate::policy(SalonService::class, ServicePolicy::class);
+        Gate::policy(Service::class, ServicePolicy::class);
         Gate::policy(StockLevel::class, StockPolicy::class);
 
         Gate::define('view-reports', fn (User $user) => $user->role?->seesReports() === true);
