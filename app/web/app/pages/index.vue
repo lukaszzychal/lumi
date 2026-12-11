@@ -2,15 +2,13 @@
 import type { PointsView, Visit } from '~/utils/types'
 import { ApiError } from '~/utils/api-error'
 import { points, visitDay, visitTime } from '~/utils/format'
+import { pastVisits, upcomingVisits } from '~/utils/visits'
 
 const visits = useResource<{ visits: Visit[] }>('/visits')
 const pts = useResource<PointsView>('/points')
 
-const next = computed(() => {
-  const upcoming = (visits.data.value?.visits ?? []).filter(v => v.state === 'upcoming' || v.state === 'in_progress')
-  return upcoming.sort((a, b) => a.start.localeCompare(b.start))[0] ?? null
-})
-const last = computed(() => (visits.data.value?.visits ?? []).find(v => v.state === 'completed') ?? null)
+const next = computed(() => upcomingVisits(visits.data.value?.visits ?? [])[0] ?? null)
+const last = computed(() => pastVisits(visits.data.value?.visits ?? []).find(v => v.state === 'completed') ?? null)
 
 const dialog = ref<HTMLDialogElement | null>(null)
 const status = ref('')

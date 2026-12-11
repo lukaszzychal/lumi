@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { Visit } from '~/utils/types'
+import { pastVisits, upcomingVisits } from '~/utils/visits'
 
 const { data, loading, error, offline, reload } = useResource<{ visits: Visit[] }>('/visits')
-const upcoming = computed(() => (data.value?.visits ?? []).filter(v => v.state === 'upcoming' || v.state === 'in_progress').sort((a, b) => a.start.localeCompare(b.start)))
-const past = computed(() => (data.value?.visits ?? []).filter(v => v.state === 'completed' || v.state === 'cancelled'))
+const upcoming = computed(() => upcomingVisits(data.value?.visits ?? []))
+const past = computed(() => pastVisits(data.value?.visits ?? []))
 </script>
 
 <template>

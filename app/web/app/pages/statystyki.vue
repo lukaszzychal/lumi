@@ -6,26 +6,7 @@ import { peakIndex } from '~/utils/chart'
 definePageMeta({ owner: true })
 
 const weeks = ref(8)
-const path = computed(() => `/owner/stats?weeks=${weeks.value}`)
-const state = reactive({ data: null as OwnerStats | null, loading: true, error: '', offline: false })
-
-async function load() {
-  state.loading = true
-  state.error = ''
-  try {
-    state.data = await api<OwnerStats>(path.value)
-  }
-  catch (e) {
-    const err = e as { message?: string, offline?: boolean }
-    state.error = err.message ?? 'Nie udało się pobrać statystyk.'
-    state.offline = Boolean(err.offline)
-  }
-  finally {
-    state.loading = false
-  }
-}
-onMounted(load)
-watch(weeks, load)
+const state = reactive(useResource<OwnerStats>(() => `/owner/stats?weeks=${weeks.value}`))
 
 const weekRows = computed(() => (state.data?.weeks ?? []).map(w => ({ label: shortDay(w.week), value: w.visits })))
 const hourRows = computed(() => (state.data?.hours ?? []).map(h => ({ label: String(h.hour), value: h.visits })))
@@ -47,7 +28,7 @@ const hourSummary = computed(() => {
     <div class="range" role="group" aria-label="Zakres">
       <button v-for="w in [4, 8, 12]" :key="w" type="button" class="btn btn--ghost" :aria-pressed="weeks === w" @click="weeks = w">{{ w }} tygodni</button>
     </div>
-    <LoadState :loading="state.loading" :error="state.error" :offline="state.offline" @retry="load" />
+    <LoadState :loading="state.loading" :error="state.error" :offline="state.offline" @retry="state.reload" />
     <template v-if="state.data && !state.loading">
       <p class="card__meta gap-bottom">Od {{ shortDay(state.data.from) }} do {{ shortDay(state.data.to) }} (tydzień od poniedziałku, czas warszawski).</p>
       <div class="tiles">
