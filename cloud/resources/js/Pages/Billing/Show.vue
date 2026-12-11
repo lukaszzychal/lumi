@@ -11,7 +11,7 @@ const props = defineProps<{
     subscription: { status: string; endsAt: string | null } | null;
     usage: Record<'salons' | 'staff' | 'sms', { used: number; limit: number }>;
     plans: { value: string; label: string; price: string; limits: { salons: number; staff: number; smsPerMonth: number }; canCheckout: boolean }[];
-    sandbox: { ready: boolean; state: string; message: string };
+    sandbox: { ready: boolean; state: string; message: string; adminNote: string | null };
     hasCustomer: boolean;
 }>();
 
@@ -27,7 +27,12 @@ function checkout(plan: string): void {
     <Head title="Abonament" />
     <PageHeader title="Abonament" :lead="trial ? `Okres próbny do ${trial}` : undefined" />
 
-    <p class="flash" :class="sandbox.ready ? 'flash-success' : 'flash-error'" role="status">{{ sandbox.message }}</p>
+    <section class="card billing-intro" aria-labelledby="h-intro">
+        <h2 id="h-intro" class="sr-only">Jak działa abonament w demo</h2>
+        <p>Płatności w tym demo działają w trybie testowym Stripe: nic nie jest pobierane z prawdziwej karty. Poniżej widać Twój plan, jego limity i ile z nich już wykorzystujesz.</p>
+        <p style="margin-bottom: 0">{{ sandbox.message }}</p>
+        <p v-if="sandbox.adminNote" class="admin-note">{{ sandbox.adminNote }}</p>
+    </section>
 
     <section class="card" aria-labelledby="h-usage">
         <h2 id="h-usage">Wykorzystanie planu</h2>
@@ -43,7 +48,7 @@ function checkout(plan: string): void {
                 </tbody>
             </table>
         </div>
-        <p v-if="subscription" class="muted" style="margin-top: 12px">Subskrypcja w Stripe (tryb testowy): {{ subscription.status }}</p>
+        <p v-if="subscription" class="muted" style="margin-top: 12px">Subskrypcja testowa w Stripe: {{ subscription.status === 'active' ? 'aktywna' : subscription.status === 'trialing' ? 'okres próbny' : subscription.status === 'canceled' ? 'anulowana' : subscription.status }}</p>
     </section>
 
     <section class="card" aria-labelledby="h-plans">
@@ -58,10 +63,10 @@ function checkout(plan: string): void {
                     <li>{{ p.limits.smsPerMonth }} SMS miesięcznie</li>
                 </ul>
                 <p v-if="p.value === plan" class="label">Twój plan</p>
-                <button v-else type="button" class="btn btn-small" :disabled="!p.canCheckout" @click="checkout(p.value)">Wybierz w sandboxie Stripe</button>
+                <button v-else-if="p.canCheckout" type="button" class="btn btn-small" @click="checkout(p.value)">Wybierz ten plan<span class="sr-only">: {{ p.label }}</span></button>
             </article>
         </div>
-        <p class="muted" style="margin-top: 12px; font-size: 14px">Płatność testową kończy karta 4242 4242 4242 4242 z dowolną przyszłą datą i dowolnym CVC.</p>
+        <p v-if="sandbox.ready" class="muted" style="margin-top: 12px; font-size: 14px">Na testowej stronie płatności wpisz kartę 4242 4242 4242 4242, dowolną przyszłą datę i dowolny CVC.</p>
         <button v-if="sandbox.ready && hasCustomer" type="button" class="btn" @click="router.post('/abonament/portal')">Faktury i karta (portal Stripe)</button>
     </section>
 </template>

@@ -16,13 +16,24 @@ enum StripeSandboxState: string
         return $this === self::Ready;
     }
 
-    public function explanation(): string
+    /** For the salon owner: can she try a plan change in this demo? Plain words, no configuration terms. */
+    public function forOwner(): string
     {
         return match ($this) {
-            self::Ready => 'Płatności działają w trybie testowym Stripe. Prawdziwe pieniądze nie są pobierane.',
-            self::NotConfigured => 'Sandbox płatności nie jest skonfigurowany: brak testowych kluczy Stripe. Plan i limity działają bez niego.',
-            self::Incomplete => 'Sandbox płatności nie jest skonfigurowany: brakuje jednego z testowych kluczy Stripe.',
-            self::RefusedLiveKey => 'Płatności są wyłączone: podano klucz Stripe spoza trybu testowego. To demo przyjmuje tylko klucze testowe.',
+            self::Ready => 'Zmianę planu możesz przetestować: przycisk „Wybierz ten plan” otwiera testową stronę płatności Stripe. Nic nie zostanie pobrane z prawdziwej karty.',
+            self::NotConfigured, self::Incomplete => 'Zmiana planu jest w tym demo wyłączona. Twój plan, limity i ich wykorzystanie działają normalnie.',
+            self::RefusedLiveKey => 'Zmiana planu jest wyłączona: to demo przyjmuje tylko testowe płatności.',
+        };
+    }
+
+    /** A short note for whoever runs the demo, shown under the owner's message; null when nothing needs doing. */
+    public function forAdmin(): ?string
+    {
+        return match ($this) {
+            self::Ready => null,
+            self::NotConfigured => 'Dla administratora: płatności testowe włączają klucze testowe Stripe (pk_test_, sk_test_) w pliku .env; instrukcja w README, „Płatności testowe”.',
+            self::Incomplete => 'Dla administratora: w .env brakuje jednego z kluczy testowych Stripe (STRIPE_KEY albo STRIPE_SECRET).',
+            self::RefusedLiveKey => 'Dla administratora: w .env jest klucz Stripe spoza trybu testowego; aplikacja go odrzuca. Użyj kluczy pk_test_ i sk_test_.',
         };
     }
 }

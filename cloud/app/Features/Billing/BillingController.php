@@ -45,7 +45,12 @@ final class BillingController extends Controller
                 'limits' => (array) $plan->limits(),
                 'canCheckout' => $state->isReady() && $this->sandbox->priceFor($plan) !== null,
             ], Plan::cases()),
-            'sandbox' => ['ready' => $state->isReady(), 'state' => $state->value, 'message' => $state->explanation()],
+            'sandbox' => [
+                'ready' => $state->isReady(),
+                'state' => $state->value,
+                'message' => $state->forOwner(),
+                'adminNote' => $state->forAdmin() ?? $this->missingPricesNote($state->isReady()),
+            ],
             'hasCustomer' => $tenant->hasStripeId(),
         ]);
     }
@@ -57,7 +62,7 @@ final class BillingController extends Controller
         $plan = Plan::from($data['plan']);
         $price = $this->sandbox->priceFor($plan);
         if (! $this->sandbox->state()->isReady() || $price === null) {
-            return back()->with('error', 'Sandbox płatności nie jest skonfigurowany.');
+            return back()->with('error', 'Zmiana planu jest w tym demo wyłączona.');
         }
         /** @var User $user */
         $user = $request->user();
@@ -85,5 +90,14 @@ final class BillingController extends Controller
         }
 
         return Inertia::location($tenant->billingPortalUrl(url('/abonament')));
+    }
+
+    private function missingPricesNote(bool $ready): ?string
+    {
+        $missing = array_filter(Plan::cases(), fn (Plan $plan) => $this->sandbox->priceFor($plan) === null);
+
+        return $ready && $missing !== []
+            ? 'Dla administratora: klucze testowe są, ale brakuje identyfikatorów cen (STRIPE_PRICE_START, STRIPE_PRICE_SALON, STRIPE_PRICE_SIEC); utworzy je `make stripe-prices`.'
+            : null;
     }
 }

@@ -250,3 +250,5 @@ dl.facts dd { margin: 0; }
 .hours-day { width: 7.5rem; font-weight: 500; }
 .hours-row input[type='time'] { width: auto; min-width: 7rem; }
 .hours-error { flex-basis: 100%; margin: 0; }
+.billing-intro { margin-bottom: 16px; }
+.admin-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--text-2); }

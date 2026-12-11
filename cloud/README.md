@@ -20,7 +20,16 @@ make migrate-seed   # dwie sieci demo, 8 tygodni historii i 2 tygodnie naprzód
 - Skrzynka SMS: w aplikacji, menu „SMS” (recepcja, kierowniczka, właścicielka)
 - Front z przeładowaniem: `make dev` (Vite na 127.0.0.1:5174)
 
-Stripe (opcjonalnie, tylko klucze testowe): wpisz `STRIPE_KEY`, `STRIPE_SECRET` i `STRIPE_PRICE_START|SALON|SIEC` w lokalnym pliku środowiska, webhook przez `stripe listen --forward-to localhost:8090/stripe/webhook` (sekret do `STRIPE_WEBHOOK_SECRET`). Bez kluczy ekran „Abonament” pokazuje plan, limity i stan „nie skonfigurowany”.
+## Płatności testowe (Stripe, opcjonalnie)
+Bez kluczy aplikacja działa normalnie: „Abonament” pokazuje plan, limity i ich wykorzystanie, a zmiana planu jest wyłączona. Żeby przetestować Checkout lokalnie (tylko tryb testowy; aplikacja odrzuca klucze `sk_live_`):
+
+1. W panelu Stripe przełącz się na tryb testowy (Developers → API keys) i skopiuj klucz publiczny `pk_test_…` oraz tajny `sk_test_…`.
+2. Wpisz je w `cloud/.env` edytorem: `STRIPE_KEY=pk_test_…` i `STRIPE_SECRET=sk_test_…` (plik nie trafia do gita).
+3. `make stripe-prices` — zakłada (albo znajduje) trzy ceny miesięczne Start / Salon / Sieć w PLN, zapisuje ich identyfikatory do `.env` i restartuje aplikację. Wymaga `jq`.
+4. W drugim terminalu: `stripe login` (raz), potem `make stripe-listen` — Stripe CLI przekazuje webhooki na `localhost:8090/stripe/webhook`, a jej sekret trafia do `.env`. Zostaw uruchomione.
+5. Zaloguj się jako „Właścicielka sieci”, otwórz „Abonament”, kliknij „Wybierz ten plan” i zapłać kartą `4242 4242 4242 4242` (dowolna przyszła data, dowolny CVC). Po powrocie plan sieci zmienia się po webhooku (odśwież stronę), a „Faktury i karta” otwiera portal klienta Stripe.
+
+Na serwerze to samo robi `server/stripe-sandbox.sh` (docs/DEPLOY.md, krok 6).
 
 ## Testy i kontrole
 ```sh
@@ -28,6 +37,7 @@ make test     # Pest: unit, feature, współbieżność (baza lumi_cloud_test) +
 make lint     # Pint, Larastan (poziom 6), vue-tsc
 make e2e      # Playwright: przepływy każdej roli, desktop i telefon (resetuje dane demo)
 make a11y     # axe przy 320, 390 i 1440 px
+make crawl    # każda rola: wszystkie linki i przyciski bez 403/404/500 i błędów konsoli
 make audit    # gitleaks, composer audit, npm audit
 make down
 ```

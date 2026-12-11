@@ -14,19 +14,7 @@ set_env() { # name value: replace one line of .env
   mv .env.new .env
 }
 
-# Plans and prices mirror App\Domain\Billing\Plan (grosze, monthly).
-for plan in "start:Start:9900" "salon:Salon:24900" "siec:Sieć:69000"; do
-  IFS=: read -r key name amount <<< "$plan"
-  lookup="lumi_cloud_${key}_monthly"
-  price=$(api -G https://api.stripe.com/v1/prices -d "lookup_keys[]=$lookup" -d active=true | jq -r '.data[0].id // empty')
-  if [ -z "$price" ]; then
-    price=$(api -X POST https://api.stripe.com/v1/prices -d currency=pln -d "unit_amount=$amount" \
-      -d "recurring[interval]=month" -d "lookup_key=$lookup" -d "product_data[name]=Lumi Cloud $name" | jq -r '.id')
-  fi
-  case "$price" in price_*) ;; *) echo "no price for $lookup" >&2; exit 1 ;; esac
-  set_env "STRIPE_PRICE_$(tr '[:lower:]' '[:upper:]' <<< "$key")" "$price"
-done
-echo "prices ready"
+scripts/stripe-prices.sh
 
 url="${APP_URL}/stripe/webhook"
 existing=$(api "https://api.stripe.com/v1/webhook_endpoints?limit=100" | jq -r --arg u "$url" '.data[] | select(.url == $u) | .id' | head -1)
