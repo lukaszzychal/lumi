@@ -17,8 +17,13 @@ Opcja 1. Ekran „Skrzynka SMS (demo)” pokazuje wiadomości sieci (numery zama
 Przypomnienia:
 - Harmonogram co 5 minut uruchamia `QueueDueReminders` (`withoutOverlapping`). Polityka (`ReminderPolicy`, czyste PHP): 24 h przed wizytą, nie później niż 3 h przed, tylko wizyty „umówione” z numerem telefonu.
 - **Claim przed wysyłką:** warunkowy `UPDATE appointments SET reminder_claimed_at = now() WHERE id = ? AND reminder_claimed_at IS NULL`. Tylko proces, który zmienił wiersz, wrzuca zadanie do kolejki (Redis).
-- Zadanie `SendAppointmentReminder` sprawdza, czy SMS już istnieje, a częściowy indeks unikalny `sms_messages_one_reminder` łapie ostatni wyścig (`UniqueConstraintViolation` = już wysłane, bez błędu).
-- Limit planu liczony pod blokadą wiersza sieci; po przekroczeniu wiadomość zostaje w skrzynce ze statusem `over_limit` i nie idzie do bramki.
+- Jeśli wrzucenie do kolejki się nie uda, claim jest zwalniany, żeby następne uruchomienie harmonogramu spróbowało znowu.
+- Zadanie `SendAppointmentReminder` sprawdza, czy SMS już istnieje. Sama wysyłka (`SmsOutbox`) ma trzy kroki (zmiana z 2026-12-12 po przeglądzie kodu):
+  1. krótka transakcja: blokada wiersza sieci, sprawdzenie limitu planu i zapis wiersza skrzynki ze statusem `pending` (albo `over_limit`), potem commit; częściowy indeks unikalny `sms_messages_one_reminder` zatrzymuje wyścig już tutaj, zanim cokolwiek wyjdzie (`UniqueConstraintViolation` = ktoś inny wysyła, bez błędu);
+  2. wywołanie bramki poza transakcją i blokadą, więc wolny dostawca nie wstrzymuje innych SMS-ów sieci;
+  3. zapis wyniku: `sent` albo `failed`.
+- Limit miesiąca liczy części `pending` i `sent`. Wcześniej bramka była wołana wewnątrz transakcji przed zapisem wiersza: przy prawdziwym dostawcy wycofanie zapisu po wysyłce dawało wysłany, ale niezapisany SMS.
+- Gdy worker padnie między krokiem 1 a 3, wiersz zostaje jako `pending` i przypomnienie nie wyjdzie ponownie: świadomie wybieramy „najwyżej raz” zamiast ryzyka dwóch SMS-ów.
 - Przeniesienie wizyty kasuje `reminder_claimed_at`, więc nowy termin dostanie nowe przypomnienie.
 
 Maile (potwierdzenie wizyty, niski stan, gotowy eksport) to szablony Blade w barwach Lumi; lokalnie i na serwerze trafiają do Mailpit.

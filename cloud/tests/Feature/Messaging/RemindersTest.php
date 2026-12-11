@@ -4,6 +4,7 @@ use App\Domain\Billing\Plan;
 use App\Domain\Messaging\PhoneNumber;
 use App\Domain\Messaging\SmsGateway;
 use App\Domain\Messaging\SmsMessage as Sms;
+use App\Domain\Messaging\SmsStatus;
 use App\Features\Messaging\QueueDueReminders;
 use App\Features\Messaging\SendAppointmentReminder;
 use App\Features\Messaging\SmsApiGateway;
@@ -11,6 +12,8 @@ use App\Features\Messaging\SmsOutbox;
 use App\Models\Appointment;
 use App\Models\SmsMessage;
 use App\Tenancy\TenantContext;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\DemoChain;
 
@@ -73,9 +76,43 @@ it('sends one reminder to the sandbox outbox even if the job runs twice', functi
 
     $lines = SmsMessage::query()->get();
     expect($lines)->toHaveCount(1)
-        ->and($lines[0]->status)->toBe('sent')
+        ->and($lines[0]->status)->toBe(SmsStatus::Sent)
         ->and($lines[0]->gateway)->toBe('sandbox')
         ->and($lines[0]->body)->toContain('przypominamy o wizycie');
+});
+
+it('claims the outbox line before calling the gateway, outside any transaction', function () {
+    $visit = visitTomorrowMorning($this->chain);
+    inTenant($this->chain->tenant);
+    $baseline = DB::transactionLevel();
+    $gateway = new class implements SmsGateway
+    {
+        /** @var list<array{level: int, pending: bool}> */
+        public array $calls = [];
+
+        public function send(Sms $message): string
+        {
+            $this->calls[] = ['level' => DB::transactionLevel(), 'pending' => SmsMessage::query()->where('status', SmsStatus::Pending)->exists()];
+
+            return 'spy-1';
+        }
+
+        public function name(): string
+        {
+            return 'spy';
+        }
+    };
+    app()->instance(SmsGateway::class, $gateway);
+    $context = ['salon_id' => $visit->salon_id, 'appointment_id' => $visit->id];
+    $sms = new Sms(PhoneNumber::fromInput('601234567'), 'Test');
+
+    app(SmsOutbox::class)->send($this->chain->tenant, SmsMessage::KIND_REMINDER, $sms, $context);
+    // A racing second worker loses at the claim, before the gateway: one text, never two.
+    expect(fn () => app(SmsOutbox::class)->send($this->chain->tenant, SmsMessage::KIND_REMINDER, $sms, $context))
+        ->toThrow(UniqueConstraintViolationException::class);
+
+    expect($gateway->calls)->toBe([['level' => $baseline, 'pending' => true]])
+        ->and(SmsMessage::query()->sole()->status)->toBe(SmsStatus::Sent);
 });
 
 it('stops at the plan\'s monthly SMS limit and records the refusal', function () {
@@ -86,7 +123,7 @@ it('stops at the plan\'s monthly SMS limit and records the refusal', function ()
 
     (new SendAppointmentReminder($visit->id))->handle(app(SmsOutbox::class));
 
-    expect(SmsMessage::query()->where('appointment_id', $visit->id)->value('status'))->toBe('over_limit');
+    expect(SmsMessage::query()->where('appointment_id', $visit->id)->value('status'))->toBe(SmsStatus::OverLimit);
 });
 
 it('keeps the real provider switched off', function () {
@@ -95,7 +132,7 @@ it('keeps the real provider switched off', function () {
 
     $line = app(SmsOutbox::class)->send($this->chain->tenant, 'manual', new Sms(PhoneNumber::fromInput('601234567'), 'Test'));
 
-    expect($line->status)->toBe('failed')->and($line->gateway)->toBe('smsapi');
+    expect($line->status)->toBe(SmsStatus::Failed)->and($line->gateway)->toBe('smsapi');
 });
 
 it('shows the outbox to the front desk and hides it from stylists', function () {

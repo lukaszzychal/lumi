@@ -7,6 +7,7 @@ namespace App\Features\Messaging;
 use App\Domain\Messaging\PhoneNumber;
 use App\Features\Billing\PlanAllowance;
 use App\Http\Controllers\Controller;
+use App\Http\Present;
 use App\Models\SmsMessage;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -31,10 +32,11 @@ final class SmsOutboxController extends Controller
                 'to' => PhoneNumber::fromInput($m->to)->masked(),
                 'body' => $m->body,
                 'parts' => $m->parts,
-                'status' => $m->status,
+                'status' => $m->status->value,
+                'statusLabel' => $m->status->label(),
                 'gateway' => $m->gateway,
                 'salon' => $m->salon?->name,
-                'at' => $m->created_at->timezone('Europe/Warsaw')->format('d.m.Y H:i'),
+                'at' => Present::dateTime($m->created_at),
             ]);
 
         return Inertia::render('Sms/Outbox', [

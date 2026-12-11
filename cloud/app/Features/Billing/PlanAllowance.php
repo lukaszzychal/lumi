@@ -41,7 +41,7 @@ final class PlanAllowance
         return [
             'salons' => ['used' => $this->salons($tenant), 'limit' => $limits->salons],
             'staff' => ['used' => $this->staff($tenant), 'limit' => $limits->staff],
-            'sms' => ['used' => SmsOutbox::partsSentThisMonth($tenant->id), 'limit' => $limits->smsPerMonth],
+            'sms' => ['used' => SmsOutbox::partsUsedThisMonth($tenant->id), 'limit' => $limits->smsPerMonth],
         ];
     }
 }

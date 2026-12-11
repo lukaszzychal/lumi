@@ -9,12 +9,11 @@ import type { Paginated } from '@/types';
 defineOptions({ layout: AppLayout });
 
 defineProps<{
-    messages: Paginated<{ id: number; to: string; body: string; parts: number; status: string; gateway: string; salon: string | null; at: string }>;
+    messages: Paginated<{ id: number; to: string; body: string; parts: number; status: string; statusLabel: string; gateway: string; salon: string | null; at: string }>;
     gateway: string;
     usage: { used: number; limit: number } | null;
 }>();
 
-const labels: Record<string, string> = { sent: 'Wysłany (sandbox)', failed: 'Błąd bramki', over_limit: 'Poza limitem planu' };
 </script>
 
 <template>
@@ -32,7 +31,7 @@ const labels: Record<string, string> = { sent: 'Wysłany (sandbox)', failed: 'B�
                     <td data-label="Kiedy" class="num">{{ m.at }}<br /><span class="muted">{{ m.salon }}</span></td>
                     <td data-label="Do" class="num">{{ m.to }}</td>
                     <td data-label="Treść">{{ m.body }} <span class="muted">({{ m.parts }} cz.)</span></td>
-                    <td data-label="Status"><StatusBadge :status="m.status" :label="labels[m.status] ?? m.status" /></td>
+                    <td data-label="Status"><StatusBadge :status="m.status" :label="m.statusLabel" /></td>
                 </tr>
             </tbody>
         </table>

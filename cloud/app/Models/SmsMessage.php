@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Messaging\SmsStatus;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $body
  * @property int $parts
  * @property string $gateway
- * @property string $status
+ * @property SmsStatus $status
  * @property string|null $provider_id
  * @property Carbon|null $sent_at
  * @property Carbon $created_at
@@ -37,7 +38,7 @@ class SmsMessage extends Model
 
     protected function casts(): array
     {
-        return ['sent_at' => 'datetime', 'parts' => 'integer'];
+        return ['sent_at' => 'datetime', 'parts' => 'integer', 'status' => SmsStatus::class];
     }
 
     /** @return BelongsTo<Salon, $this> */

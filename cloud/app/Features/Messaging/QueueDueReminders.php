@@ -10,6 +10,7 @@ use App\Models\Appointment;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Finds visits that are due a reminder, claims each one with a conditional UPDATE and queues a job for it.
@@ -41,10 +42,17 @@ final class QueueDueReminders
                     ->where('id', $visit->id)
                     ->whereNull('reminder_claimed_at')
                     ->update(['reminder_claimed_at' => $now]);
-                if ($claimed === 1) {
+                if ($claimed !== 1) {
+                    continue;
+                }
+                try {
                     // Bus::dispatch, not ::dispatch(): a PendingDispatch would only push after runAs() has restored the context.
                     $this->context->runAs($visit->tenant_id, fn () => Bus::dispatch(new SendAppointmentReminder($visit->id)));
                     $queued++;
+                } catch (Throwable $e) {
+                    // Queue down: release the claim so the next scheduler run tries again, instead of no reminder at all.
+                    DB::table('appointments')->where('id', $visit->id)->update(['reminder_claimed_at' => null]);
+                    report($e);
                 }
             }
 
