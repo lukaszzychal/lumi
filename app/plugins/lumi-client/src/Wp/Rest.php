@@ -25,6 +25,7 @@ final class Rest
     private const VERIFY_PER_IP = 30;
     private const TEST_PUSH_PER_ACCOUNT = 5;
     private const DEMO_LOGIN_PER_IP = 30;
+    private const DEMO_ADDRESS_HINT = 'W wersji demo zaloguj się adresem w domenie example.com (np. ola@example.com) albo przyciskiem demo.';
     private const BOOKINGS_PER_ACCOUNT = 10; // same as the A2 limit per address
 
     public function __construct(
@@ -153,6 +154,10 @@ final class Rest
         $email = EmailAddress::parse((string) ($r->get_json_params()['email'] ?? ''));
         if ($email === null) {
             return new \WP_Error('lumi_client_invalid', 'Podaj poprawny adres e-mail.', ['status' => 422, 'errors' => ['email' => 'Podaj poprawny adres e-mail.']]);
+        }
+        if (Config::demo() && !$email->isReservedForExamples()) {
+            // The demo shows the code on screen; for a real address that would open somebody's A2 bookings.
+            return new \WP_Error('lumi_client_demo_address', self::DEMO_ADDRESS_HINT, ['status' => 422, 'errors' => ['email' => self::DEMO_ADDRESS_HINT]]);
         }
         if (!RateLimit::allow('code_ip', RateLimit::ip(), self::CODE_PER_IP) || !RateLimit::allow('code_mail', $email->value, self::CODE_PER_EMAIL)) {
             return new \WP_Error('lumi_client_rate', 'Zbyt wiele próśb o kod. Spróbuj za godzinę.', ['status' => 429]);

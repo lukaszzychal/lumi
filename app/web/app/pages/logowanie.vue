@@ -100,7 +100,8 @@ function restart() {
     <form v-if="step === 'email'" novalidate @submit.prevent="requestCode">
       <label class="field">
         <span class="field__label">E-mail</span>
-        <input v-model="email" type="email" name="email" autocomplete="email" inputmode="email" required :aria-invalid="error ? 'true' : undefined" aria-describedby="login-error">
+        <span v-if="config?.demo" id="email-hint" class="field__hint">W demo: dowolny adres w domenie example.com, np. ola@example.com.</span>
+        <input v-model="email" type="email" name="email" autocomplete="email" inputmode="email" required :aria-invalid="error ? 'true' : undefined" :aria-describedby="config?.demo ? 'email-hint login-error' : 'login-error'">
       </label>
       <p id="login-error" class="field__error" role="alert">{{ error }}</p>
       <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Wysyłamy…' : 'Wyślij kod' }}</button>
