@@ -50,7 +50,7 @@ final class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/logowanie');
+        return redirect()->route('login');
     }
 
     private function enter(Request $request): RedirectResponse

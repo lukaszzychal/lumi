@@ -10,8 +10,6 @@ return [
     'sms' => [
         // sandbox: messages go to the demo outbox only; smsapi: switched-off stub for a real Polish provider.
         'gateway' => env('SMS_GATEWAY', 'sandbox'),
-        'smsapi_token' => env('SMSAPI_TOKEN'),
-        'sender' => env('SMS_SENDER', 'Lumi'),
     ],
 
     // Stripe price ids (test mode) for each plan; empty until the sandbox is configured.

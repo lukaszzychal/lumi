@@ -30,7 +30,7 @@ final class ScopeToTenant
             auth()->guard('web')->logout();
             $request->session()->invalidate();
 
-            return redirect('/logowanie')->with('error', 'To konto jest nieaktywne.');
+            return redirect()->route('login')->with('error', 'To konto jest nieaktywne.');
         }
         $this->context->set($user->tenant_id);
 

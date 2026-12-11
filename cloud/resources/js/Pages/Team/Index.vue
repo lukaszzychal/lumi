@@ -3,25 +3,25 @@ import { nextTick, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
-import type { Option } from '@/types';
+import type { Option, Role } from '@/types';
 
 defineOptions({ layout: AppLayout });
 
 interface Person {
-    id: number; name: string; email: string; phone: string | null; role: string; roleLabel: string;
+    id: number; name: string; email: string; phone: string | null; role: Role; roleLabel: string;
     salonId: number | null; salon: string; active: boolean; demo: boolean; self: boolean; canEdit: boolean;
 }
 
 const props = defineProps<{
     people: Person[];
     salons: Option[];
-    roles: { value: string; label: string }[];
+    roles: { value: Role; label: string }[];
     usage: { used: number; limit: number } | null;
     canAdd: boolean;
     limitMessage: string | null;
 }>();
 
-const defaultRole = props.roles.find((r) => r.value === 'stylist')?.value ?? props.roles[0]?.value ?? 'stylist';
+const defaultRole: Role = props.roles.find((r) => r.value === 'stylist')?.value ?? props.roles[0]?.value ?? 'stylist';
 const blank = () => ({ name: '', email: '', phone: '', role: defaultRole, salon_id: (props.salons[0]?.id ?? null) as number | null, is_active: true });
 
 // One form for adding and editing; editing === null means "new person".
