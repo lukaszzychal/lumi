@@ -21,7 +21,8 @@ final class AuthRoutes
     private const DEMO_LOGIN_PER_IP = 30;
     /** Longer input is not a code; the cap only keeps junk out of the hash. */
     private const MAX_CODE_INPUT = 20;
-    private const DEMO_ADDRESS_HINT = 'W wersji demo zaloguj się adresem w domenie example.com (np. ola@example.com) albo przyciskiem demo.';
+    private const DEMO_ADDRESS_HINT = 'W wersji demo działają tylko adresy testowe: ' . DemoData::CLIENT_EMAIL . ', ' . DemoData::OWNER_EMAIL
+        . ' albo dowolny adres w domenie example.com. Demo nie wysyła prawdziwych maili, kod pokazuje na ekranie.';
 
     public function __construct(
         private readonly CurrentCustomer $customer,

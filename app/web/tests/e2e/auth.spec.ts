@@ -26,6 +26,27 @@ test('login with an e-mail code, including a wrong code first', async ({ page })
   await expect(page.getByRole('heading', { name: 'Nie masz zaplanowanej wizyty' })).toBeVisible()
 })
 
+test('the demo lists its accounts and a click fills the address', async ({ page }) => {
+  await page.goto('/logowanie')
+  await appReady(page)
+  const box = page.getByRole('region', { name: 'Konta demo' })
+  await expect(box).toContainText('prawdziwy mail nie wychodzi')
+
+  await box.getByRole('button', { name: /klientka@lumi\.example/ }).click()
+  await expect(page.getByLabel('E-mail')).toHaveValue('klientka@lumi.example')
+  await page.getByRole('button', { name: 'Wyślij kod' }).click()
+  await expect(page.getByRole('heading', { name: 'Wiadomość, którą właśnie wysłaliśmy' })).toBeVisible()
+})
+
+test('a real-looking address in the demo is told which addresses work', async ({ page }) => {
+  await page.goto('/logowanie')
+  await appReady(page)
+  await page.getByLabel('E-mail').fill('ktos@gmail.com')
+  await page.getByRole('button', { name: 'Wyślij kod' }).click()
+  await expect(page.getByRole('alert')).toContainText('klientka@lumi.example, wlascicielka@lumi.example')
+  await expect(page.getByLabel('Kod z wiadomości')).toBeHidden()
+})
+
 test('an invalid address is caught before sending', async ({ page }) => {
   await page.goto('/logowanie')
   await appReady(page)
