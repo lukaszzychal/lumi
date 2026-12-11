@@ -14,6 +14,7 @@ export default defineConfig({
     projects: [
         { name: 'e2e', testMatch: /flows\/.*\.spec\.ts/, testIgnore: /mobile\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
         { name: 'e2e-mobile', testMatch: /flows\/mobile\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+        { name: 'crawl', testMatch: /crawl\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
         { name: 'a11y', testMatch: /a11y\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
         { name: 'shots', testMatch: /screenshots\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     ],
