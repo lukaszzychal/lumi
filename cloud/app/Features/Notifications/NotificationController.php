@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Notifications;
 
 use App\Http\Controllers\Controller;
+use App\Http\Present;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ final class NotificationController extends Controller
                 'text' => $n->data['text'] ?? '',
                 'url' => $n->data['url'] ?? null,
                 'read' => $n->read_at !== null,
-                'at' => $n->created_at?->timezone('Europe/Warsaw')->format('d.m.Y H:i'),
+                'at' => Present::dateTime($n->created_at),
             ]),
         ]);
     }

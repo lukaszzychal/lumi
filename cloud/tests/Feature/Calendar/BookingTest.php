@@ -88,8 +88,8 @@ it('moves a visit and refuses to move it onto another one', function () {
         ->put("/wizyty/{$a->id}/termin", ['stylist_id' => $this->chain->stylist->id, 'date' => $start->format('Y-m-d'), 'time' => '12:30'])
         ->assertSessionHasErrors('time');
 
-    expect($a->fresh()->starts_at->timezone('Europe/Warsaw')->format('H:i'))->toBe('15:00')
-        ->and($b->fresh()->starts_at->timezone('Europe/Warsaw')->format('H:i'))->toBe('12:00');
+    expect($a->fresh()->starts_at->timezone(config('app.timezone'))->format('H:i'))->toBe('15:00')
+        ->and($b->fresh()->starts_at->timezone(config('app.timezone'))->format('H:i'))->toBe('12:00');
 });
 
 it('closes a visit only once', function () {

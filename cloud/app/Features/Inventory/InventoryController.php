@@ -7,6 +7,7 @@ namespace App\Features\Inventory;
 use App\Domain\Inventory\InsufficientStock;
 use App\Domain\Shared\Money;
 use App\Http\Controllers\Controller;
+use App\Http\Present;
 use App\Models\Product;
 use App\Models\Salon;
 use App\Models\StockLevel;
@@ -78,7 +79,7 @@ final class InventoryController extends Controller
             'product' => ['id' => $product->id, 'name' => $product->name, 'brand' => $product->brand, 'unit' => $product->unit],
             'movements' => $movements->map(fn (StockMovement $m) => [
                 'id' => $m->id,
-                'at' => $m->created_at->timezone('Europe/Warsaw')->format('d.m.Y H:i'),
+                'at' => Present::dateTime($m->created_at),
                 'salon' => $m->salon->name,
                 'type' => $m->type->label(),
                 'change' => $m->quantity_change,
