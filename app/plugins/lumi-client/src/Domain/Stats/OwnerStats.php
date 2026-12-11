@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Lumi\Client\Domain\Stats;
 
+use Lumi\Client\Domain\SalonTime;
+
 /**
  * Aggregated numbers for the salon owner over whole Warsaw weeks ending with the current one.
  * Only counts and sums leave this class: no names, addresses or single visits.
  */
 final class OwnerStats
 {
-    private const ZONE = 'Europe/Warsaw';
     private const TOP_SERVICES = 5;
 
     /**
@@ -26,7 +27,7 @@ final class OwnerStats
         if ($weeks < 1 || $weeks > 52) {
             throw new \InvalidArgumentException('Between 1 and 52 weeks.');
         }
-        $zone = new \DateTimeZone(self::ZONE);
+        $zone = SalonTime::zone();
         $to = $now->setTimezone($zone)->modify('monday next week')->setTime(0, 0);
         $from = $to->modify('-' . $weeks . ' weeks');
         $inRange = array_values(array_filter($records, static fn (VisitRecord $r): bool => $r->start >= $from && $r->start < $to));

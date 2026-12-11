@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lumi\Client\Domain\Notifications;
 
+use Lumi\Client\Domain\SalonTime;
+
 /** Push texts. Short, without the client's name: lock screens are seen by others. */
 final readonly class PushMessage
 {
@@ -16,7 +18,7 @@ final readonly class PushMessage
 
     public static function reminder(int $bookingId, string $service, \DateTimeImmutable $start): self
     {
-        $local = $start->setTimezone(new \DateTimeZone('Europe/Warsaw'));
+        $local = $start->setTimezone(SalonTime::zone());
         $when = self::DAYS[(int) $local->format('N')] . ', ' . $local->format('j') . ' ' . self::MONTHS[(int) $local->format('n')] . ', ' . $local->format('H:i');
         return new self('Przypomnienie o wizycie', "{$service}: {$when}. Studio Lumi, ul. Przykładowa 12.", '/', 'visit-' . $bookingId);
     }

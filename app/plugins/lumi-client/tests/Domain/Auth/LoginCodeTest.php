@@ -69,12 +69,14 @@ final class LoginCodeTest extends TestCase
         self::assertSame(CodeCheck::Expired, $code->check(self::email(), $plain, self::SECRET, self::now()->modify('+10 minutes')));
     }
 
-    public function test_after_five_attempts_even_the_right_code_is_refused(): void
+    public function test_the_fifth_try_still_counts_and_the_sixth_is_refused_even_with_the_right_code(): void
     {
         [$plain, $code] = LoginCode::issue(self::email(), self::SECRET, self::now(), static fn (): int => 123456);
-        $used = new LoginCode($code->hash, $code->expiresAt, LoginCode::MAX_ATTEMPTS);
+        $fifth = new LoginCode($code->hash, $code->expiresAt, attempts: LoginCode::MAX_ATTEMPTS);
+        $sixth = new LoginCode($code->hash, $code->expiresAt, attempts: LoginCode::MAX_ATTEMPTS + 1);
 
-        self::assertSame(CodeCheck::TooManyAttempts, $used->check(self::email(), $plain, self::SECRET, self::now()));
+        self::assertSame(CodeCheck::Valid, $fifth->check(self::email(), $plain, self::SECRET, self::now()));
+        self::assertSame(CodeCheck::TooManyAttempts, $sixth->check(self::email(), $plain, self::SECRET, self::now()));
     }
 
     public function test_a_short_secret_is_a_configuration_error(): void

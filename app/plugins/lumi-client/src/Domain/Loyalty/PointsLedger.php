@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Lumi\Client\Domain\Loyalty;
 
+use Lumi\Client\Domain\SalonTime;
+
 /**
  * Balance and expiry computed from the ledger (ADR 0004). Each earning is a lot that expires twelve calendar months
  * after the visit, counted on the Warsaw wall clock; redemptions use the oldest unexpired lots first.
@@ -11,7 +13,6 @@ namespace Lumi\Client\Domain\Loyalty;
 final class PointsLedger
 {
     public const VALID_MONTHS = 12;
-    private const ZONE = 'Europe/Warsaw';
 
     /** @var list<LedgerEntry> */
     private array $entries;
@@ -26,7 +27,7 @@ final class PointsLedger
 
     public static function expiresAt(\DateTimeImmutable $earnedAt): \DateTimeImmutable
     {
-        $local = $earnedAt->setTimezone(new \DateTimeZone(self::ZONE))->modify('+' . self::VALID_MONTHS . ' months');
+        $local = $earnedAt->setTimezone(SalonTime::zone())->modify('+' . self::VALID_MONTHS . ' months');
         return $local->setTimezone(new \DateTimeZone('UTC'));
     }
 

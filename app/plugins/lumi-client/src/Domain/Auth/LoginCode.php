@@ -14,6 +14,7 @@ final readonly class LoginCode
     public const TTL_MINUTES = 10;
     public const MAX_ATTEMPTS = 5;
 
+    /** @param int $attempts tries so far, this one included: the store counts a try before it is checked */
     public function __construct(
         public string $hash,
         public \DateTimeImmutable $expiresAt,
@@ -40,7 +41,7 @@ final readonly class LoginCode
     /** The attempt counts even when it is wrong; the caller stores the increment before answering. */
     public function check(EmailAddress $email, string $candidate, string $secret, \DateTimeImmutable $now): CodeCheck
     {
-        if ($this->attempts >= self::MAX_ATTEMPTS) {
+        if ($this->attempts > self::MAX_ATTEMPTS) {
             return CodeCheck::TooManyAttempts;
         }
         if ($now >= $this->expiresAt) {

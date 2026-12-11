@@ -33,4 +33,13 @@ final class EarningPolicyTest extends TestCase
     {
         self::assertFalse(EarningPolicy::earns('cancelled', $this->at('2026-11-01 10:00'), $this->at('2026-12-01 10:00')));
     }
+
+    public function test_points_for_a_visit_follow_the_price_once_it_took_place(): void
+    {
+        $end = $this->at('2026-12-01 10:00');
+
+        self::assertSame(120, EarningPolicy::pointsFor('confirmed', $end, $this->at('2026-12-01 10:00'), 'od 120 zł'));
+        self::assertSame(0, EarningPolicy::pointsFor('confirmed', $end, $this->at('2026-12-01 09:59'), 'od 120 zł'));
+        self::assertSame(0, EarningPolicy::pointsFor('cancelled', $end, $this->at('2026-12-02 10:00'), 'od 120 zł'));
+    }
 }

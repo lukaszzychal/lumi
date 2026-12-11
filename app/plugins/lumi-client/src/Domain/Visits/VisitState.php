@@ -15,7 +15,7 @@ enum VisitState: string
     public static function of(string $status, \DateTimeImmutable $start, \DateTimeImmutable $end, \DateTimeImmutable $now): self
     {
         return match (true) {
-            $status !== 'confirmed' => self::Cancelled,
+            $status !== BookingStatus::CONFIRMED => self::Cancelled,
             $end <= $now => self::Completed,
             $start <= $now => self::InProgress,
             default => self::Upcoming,

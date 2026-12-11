@@ -39,7 +39,7 @@ final class LoginCodes
         if (!$row) {
             return CodeCheck::Wrong;
         }
-        $code = new LoginCode((string) $row['code_hash'], Clock::fromDb((string) $row['expires_utc']), (int) $row['attempts'] - 1);
+        $code = new LoginCode((string) $row['code_hash'], Clock::fromDb((string) $row['expires_utc']), (int) $row['attempts']);
         $result = $code->check($email, $candidate, Config::secret(), Clock::now());
         if ($result === CodeCheck::Valid) {
             $wpdb->delete($table, ['email' => $email->value], ['%s']);
@@ -47,12 +47,25 @@ final class LoginCodes
         return $result;
     }
 
+    /** Expired codes kept a day (a late "kod wygasł" still makes sense), then removed by the hourly job. */
+    public static function purgeExpired(): void
+    {
+        global $wpdb;
+        $wpdb->query($wpdb->prepare('DELETE FROM ' . Schema::table('codes') . ' WHERE expires_utc <= %s', Clock::db(Clock::now()->modify('-1 day'))));
+    }
+
+    /** The answer to every valid request, whether or not the address has an account. */
+    public static function sentNotice(): string
+    {
+        return 'Jeśli adres jest poprawny, wysłaliśmy na niego ' . LoginCode::DIGITS . '-cyfrowy kod. Kod działa ' . LoginCode::TTL_MINUTES . ' minut.';
+    }
+
     /** @return array{subject:string,text:string} */
     public static function message(string $code): array
     {
         return [
             'subject' => "Kod logowania: {$code} (Studio Lumi)",
-            'text' => "Dzień dobry,\n\nTwój kod do aplikacji Studio Lumi: {$code}\n\nKod działa 10 minut. Jeśli to nie Ty prosisz o kod, zignoruj tę wiadomość.\n\nStudio Lumi (salon fikcyjny, wersja demonstracyjna)",
+            'text' => "Dzień dobry,\n\nTwój kod do aplikacji Studio Lumi: {$code}\n\nKod działa " . LoginCode::TTL_MINUTES . " minut. Jeśli to nie Ty prosisz o kod, zignoruj tę wiadomość.\n\nStudio Lumi (salon fikcyjny, wersja demonstracyjna)",
         ];
     }
 }
