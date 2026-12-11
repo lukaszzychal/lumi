@@ -10,6 +10,7 @@ use Lumi\Client\Domain\Loyalty\EntryType;
 use Lumi\Client\Domain\Loyalty\NotEnoughPoints;
 use Lumi\Client\Domain\Loyalty\PointsLedger;
 use Lumi\Client\Domain\Loyalty\RewardCatalogue;
+use Lumi\Client\Domain\Notifications\PushEndpoint;
 use Lumi\Client\Domain\Notifications\PushMessage;
 
 /**
@@ -372,7 +373,7 @@ final class Rest
         $p256dh = (string) ($keys['p256dh'] ?? '');
         $auth = (string) ($keys['auth'] ?? '');
         // Push services are HTTPS; the keys are base64url of fixed sizes (65-byte P-256 point, 16-byte secret).
-        if (!self::pushEndpoint($endpoint) || preg_match('/^[A-Za-z0-9_-]{86,88}={0,2}$/', $p256dh) !== 1 || preg_match('/^[A-Za-z0-9_-]{22,24}={0,2}$/', $auth) !== 1) {
+        if (!PushEndpoint::isAllowed($endpoint, Config::pushTestHosts()) || preg_match('/^[A-Za-z0-9_-]{86,88}={0,2}$/', $p256dh) !== 1 || preg_match('/^[A-Za-z0-9_-]{22,24}={0,2}$/', $auth) !== 1) {
             return new \WP_Error('lumi_client_invalid', 'Przeglądarka przesłała niepełne dane powiadomień.', ['status' => 422]);
         }
         (new Push())->subscribe($this->current()['id'], $endpoint, $p256dh, $auth);
@@ -445,11 +446,5 @@ final class Rest
     private static function accountView(array $a): array
     {
         return ['email' => $a['email'], 'is_owner' => $a['is_owner']];
-    }
-
-    private static function pushEndpoint(string $url): bool
-    {
-        $parts = wp_parse_url($url);
-        return strlen($url) <= 1000 && is_array($parts) && ($parts['scheme'] ?? '') === 'https' && !empty($parts['host']);
     }
 }

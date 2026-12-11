@@ -33,6 +33,13 @@ final class Config
         return ['public' => $public, 'private' => $private, 'subject' => self::value('LUMI_VAPID_SUBJECT') ?: 'mailto:salon@lumi.example'];
     }
 
+    /** @return list<string> an extra push host for local tests; empty on the server */
+    public static function pushTestHosts(): array
+    {
+        $host = strtolower(self::value('LUMI_PUSH_TEST_HOST'));
+        return $host === '' ? [] : [$host];
+    }
+
     /** Cookies are Secure everywhere except plain-HTTP localhost during development. */
     public static function secureCookie(): bool
     {

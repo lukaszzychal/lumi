@@ -9,6 +9,8 @@ export COMPOSE_FILE := $(A2_DIR)/docker-compose.yml:$(CURDIR)/docker-compose.a2.
 export A4_PLUGIN_DIR := $(CURDIR)/plugins/lumi-client
 export WP_PORT ?= 8082
 export MAIL_UI_PORT ?= 8027
+# Push subscriptions in e2e and integration tests point here (.invalid never resolves, nothing leaves the machine).
+export LUMI_PUSH_TEST_HOST ?= push.test.invalid
 
 # Nuxt 4 needs Node 22.21+ or 24: prefer Homebrew's current Node when the default one on PATH is older.
 ifneq (,$(wildcard /usr/local/opt/node/bin/node))

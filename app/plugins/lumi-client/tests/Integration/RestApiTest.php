@@ -279,12 +279,17 @@ final class RestApiTest extends TestCase
         $client = ApiClient::local();
         $client->loginDemo('client');
 
+        $keys = ['p256dh' => str_repeat('B', 87), 'auth' => str_repeat('a', 22)];
         $bad = $client->call('POST', '/notifications/subscription', ['endpoint' => 'http://evil.example/x', 'keys' => ['p256dh' => 'a', 'auth' => 'b']]);
+        $internal = $client->call('POST', '/notifications/subscription', ['endpoint' => 'https://10.0.0.1/x', 'keys' => $keys]);
+        $foreignHost = $client->call('POST', '/notifications/subscription', ['endpoint' => 'https://lumi-rezerwacje-wordpress-1/x', 'keys' => $keys]);
         $prefs = $client->call('PUT', '/notifications', ['reminders' => false, 'points' => true]);
         $badPrefs = $client->call('PUT', '/notifications', ['reminders' => 'yes', 'points' => true]);
         $client->call('PUT', '/notifications', ['reminders' => true, 'points' => true]);
 
         self::assertSame(422, $bad['status']);
+        self::assertSame(422, $internal['status']);
+        self::assertSame(422, $foreignHost['status']);
         self::assertSame(200, $prefs['status']);
         self::assertFalse($prefs['body']['reminders']);
         self::assertSame(422, $badPrefs['status']);

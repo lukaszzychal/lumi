@@ -8,7 +8,7 @@ function fakeSubscription() {
   const { publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
   const jwk = publicKey.export({ format: 'jwk' })
   const point = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x!, 'base64url'), Buffer.from(jwk.y!, 'base64url')])
-  return { endpoint: 'https://localhost:9/push/e2e', keys: { p256dh: point.toString('base64url'), auth: randomBytes(16).toString('base64url') } }
+  return { endpoint: 'https://push.test.invalid/push/e2e', keys: { p256dh: point.toString('base64url'), auth: randomBytes(16).toString('base64url') } }
 }
 
 test('turn notifications on, send a test one, turn them off', async ({ page, context }) => {

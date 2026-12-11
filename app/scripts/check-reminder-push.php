@@ -30,7 +30,7 @@ $wpdb->query($wpdb->prepare("UPDATE {$table} SET start_utc = %s, end_utc = DATE_
 $wpdb->query($wpdb->prepare("UPDATE {$table} SET reminder_utc = UTC_TIMESTAMP() WHERE reminder_utc IS NULL AND id <> %d", $visitId));
 // A device whose push service refuses connections: the send is attempted and fails without breaking the job.
 $point = base64_decode('BEyxNqpycXrgW3+x0/trC/L962JcxDSzC0N1PzfrZeSSZ0V4TdWZBJTddkQre28qgNVcAZyQ+DK+SpuPeKPuy9s=');
-(new Push())->subscribe($account['id'], 'https://localhost:9/push/check', rtrim(strtr(base64_encode((string) $point), '+/', '-_'), '='), rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='));
+(new Push())->subscribe($account['id'], 'https://push.test.invalid/push/check', rtrim(strtr(base64_encode((string) $point), '+/', '-_'), '='), rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '='));
 
 $seen = [];
 add_action('lumi_booking_reminded', static function (array $row) use (&$seen): void {
