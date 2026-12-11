@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 
 const props = defineProps<{ status: number }>();
 const text = computed(() => ({
@@ -19,7 +19,11 @@ const text = computed(() => ({
             <p class="label">Błąd {{ status }}</p>
             <h1>{{ text[0] }}</h1>
             <p>{{ text[1] }}</p>
-            <Link href="/" class="btn btn-primary">Wróć na start</Link>
+            <div class="toolbar">
+                <Link href="/" class="btn btn-primary">Wróć na start</Link>
+                <Link href="/logowanie" class="btn">Logowanie</Link>
+                <button type="button" class="btn btn-quiet" @click="router.post('/wyloguj')">Wyloguj</button>
+            </div>
         </div>
     </main>
 </template>

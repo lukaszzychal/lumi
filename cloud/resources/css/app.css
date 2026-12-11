@@ -253,3 +253,10 @@ dl.facts dd { margin: 0; }
 .hours-error { flex-basis: 100%; margin: 0; }
 .billing-intro { margin-bottom: 16px; }
 .admin-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--text-2); }
+.flash-info { background: var(--surface-low); border-color: var(--line-strong, var(--text-2)); }
+.credentials h3 { font-size: 16px; margin: 0; }
+.credentials dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.credentials dt { color: var(--text-2); }
+.credentials dd { margin: 0; overflow-wrap: anywhere; }
+.credentials p { font-size: 14px; margin: 0; }
+.disabled-reason { font-size: 13px; color: var(--text-2); }

@@ -14,6 +14,9 @@ enum DemoPersona: string
     case Stylist = 'stylistka';
     case Reception = 'recepcja';
 
+    /** The read-only account of the platform panel (/admin), seeded by PlatformSeeder. */
+    public const PLATFORM_EMAIL = 'platforma@lumi-cloud.test';
+
     public function email(): string
     {
         return match ($this) {

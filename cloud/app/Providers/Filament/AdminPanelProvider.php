@@ -14,6 +14,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -35,6 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => config('lumi.demo') ? view('filament.demo-credentials')->render() : '')
             ->brandName('Lumi Cloud · platforma')
             ->colors(['primary' => Color::hex('#9E4F2A'), 'gray' => Color::Stone])
             // No external font CDN (CSP, privacy): system fonts in the platform panel.

@@ -19,17 +19,15 @@ use Illuminate\Support\Facades\Route;
 
 // Paths are Polish: they are what people in the salon see in the address bar.
 
-Route::middleware('guest')->group(function (): void {
-    Route::get('/logowanie', [LoginController::class, 'show'])->name('login');
-    Route::post('/logowanie', [LoginController::class, 'store'])->middleware('throttle:login');
-    Route::post('/demo/{persona}', [LoginController::class, 'demo'])->middleware('throttle:demo-login');
-});
+// Open to anyone, logged in or not: signing in again (another persona, after the platform panel) replaces the session.
+Route::get('/logowanie', [LoginController::class, 'show'])->name('login');
+Route::post('/logowanie', [LoginController::class, 'store'])->middleware('throttle:login');
+Route::post('/demo/{persona}', [LoginController::class, 'demo'])->middleware('throttle:demo-login');
+Route::post('/wyloguj', [LoginController::class, 'destroy'])->middleware('auth');
 
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])->middleware('throttle:120,1');
 
 Route::middleware(['auth', 'tenant'])->group(function (): void {
-    Route::post('/wyloguj', [LoginController::class, 'destroy']);
-
     Route::get('/', DashboardController::class);
 
     Route::get('/kalendarz', [CalendarController::class, 'day']);

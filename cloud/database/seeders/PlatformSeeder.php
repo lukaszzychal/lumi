@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Features\Auth\DemoPersona;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -10,7 +11,7 @@ class PlatformSeeder extends Seeder
 {
     public function run(): void
     {
-        $demo = new User(['name' => 'Platforma (demo, tylko odczyt)', 'email' => 'platforma@lumi-cloud.test', 'password' => config('lumi.demo_password')]);
+        $demo = new User(['name' => 'Platforma (demo, tylko odczyt)', 'email' => DemoPersona::PLATFORM_EMAIL, 'password' => config('lumi.demo_password')]);
         $demo->forceFill(['is_platform_admin' => true, 'is_demo' => true])->save();
 
         $email = config('lumi.admin_email');

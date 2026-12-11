@@ -23,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // The tenant must be known before {model} parameters are resolved, otherwise the scope hides everything.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ScopeToTenant::class);
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo('/');
         $middleware->validateCsrfTokens(except: ['stripe/webhook']);
         $middleware->trustProxies(at: ['127.0.0.1', '172.16.0.0/12', '10.0.0.0/8']);
     })

@@ -21,9 +21,12 @@ final class ScopeToTenant
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
-        if (! $user instanceof User || $user->tenant_id === null) {
-            // Platform admins have no chain; their place is /admin.
+        if (! $user instanceof User) {
             abort(403);
+        }
+        if ($user->tenant_id === null) {
+            // Platform admins have no chain: their place is the platform panel, never a 403 on a tenant page.
+            return $user->is_platform_admin ? redirect('/admin') : redirect()->route('login');
         }
         if (! $user->is_active) {
             // Deactivated while logged in: the open session ends at the next request.

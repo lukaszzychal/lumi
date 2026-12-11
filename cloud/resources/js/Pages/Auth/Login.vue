@@ -7,6 +7,8 @@ import SunArc from '@/Components/SunArc.vue';
 const props = defineProps<{
     demoPersonas: { key: string; label: string; hint: string; email: string }[];
     demoPassword: string | null;
+    platformEmail: string | null;
+    signedInAs: string | null;
 }>();
 
 const page = usePage();
@@ -35,6 +37,7 @@ function demo(key: string): void {
                 <h1 id="h-login">System dla sieci salonów</h1>
                 <p class="muted">Kalendarz każdego salonu, klienci, magazyn z historią ruchów, raporty i przypomnienia SMS w jednym miejscu.</p>
                 <FlashMessages />
+                <p v-if="props.signedInAs" class="flash flash-info" role="status">Jesteś zalogowana(-y) jako {{ props.signedInAs }}. Wybór konta poniżej najpierw Cię wyloguje.</p>
                 <form class="form-grid card" novalidate @submit.prevent="submit">
                     <div class="field">
                         <label for="email">E-mail</label>
@@ -52,21 +55,29 @@ function demo(key: string): void {
             </section>
             <section v-if="props.demoPersonas.length" aria-labelledby="h-demo" class="stack-md">
                 <h2 id="h-demo">Wejdź jako</h2>
-                <p class="muted">
-                    Cztery konta demo sieci „Studio Lumi”, każde z innymi uprawnieniami. Hasło wszystkich kont demo:
-                    <strong>{{ props.demoPassword }}</strong>.
-                </p>
+                <p class="muted">Cztery konta demo sieci „Studio Lumi”, każde z innymi uprawnieniami. Jedno kliknięcie loguje; możesz też wpisać dane w formularz.</p>
                 <ul class="stack-sm" style="list-style: none; padding: 0; margin: 0">
                     <li v-for="p in props.demoPersonas" :key="p.key">
                         <button type="button" class="persona" :disabled="entering !== null" :aria-busy="entering === p.key" @click="demo(p.key)">
                             <strong>{{ p.label }}</strong>
-                            <span>{{ p.hint }} · {{ p.email }}</span>
+                            <span>{{ p.hint }}</span>
                         </button>
                     </li>
                 </ul>
-                <p class="muted" style="font-size: 13px">
-                    Panel platformy (tylko do odczytu): <a href="/admin">/admin</a>, konto platforma@lumi-cloud.test.
-                </p>
+                <div class="card stack-sm credentials">
+                    <h3>Dane testowe</h3>
+                    <dl>
+                        <template v-for="p in props.demoPersonas" :key="p.key">
+                            <dt>{{ p.label }}</dt>
+                            <dd><code>{{ p.email }}</code></dd>
+                        </template>
+                        <dt>Hasło (wszystkie konta)</dt>
+                        <dd><code>{{ props.demoPassword }}</code></dd>
+                    </dl>
+                    <p>
+                        Panel platformy, tylko odczyt: <a href="/admin">/admin</a>, e-mail <code>{{ props.platformEmail }}</code>, hasło <code>{{ props.demoPassword }}</code>.
+                    </p>
+                </div>
             </section>
         </div>
     </main>

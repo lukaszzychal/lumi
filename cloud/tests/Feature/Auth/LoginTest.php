@@ -66,3 +66,28 @@ it('sends security headers and noindex on every page', function () {
         ->assertSee('noindex', false);
     expect($this->get('/logowanie')->headers->get('Content-Security-Policy'))->toContain("script-src 'self' 'nonce-");
 });
+
+it('never strands the platform admin on a tenant page: the login screen still offers the personas', function () {
+    $admin = app(TenantContext::class)->runAsSystem(fn () => User::query()->where('email', 'platforma@lumi-cloud.test')->sole());
+
+    $this->actingAs($admin)->get('/')->assertRedirect('/admin');
+    $this->actingAs($admin)->get('/kalendarz')->assertRedirect('/admin');
+    $this->actingAs($admin)->get('/logowanie')->assertOk()
+        ->assertInertia(fn ($page) => $page->where('signedInAs', $admin->name)->has('demoPersonas', 4)->where('platformEmail', 'platforma@lumi-cloud.test'));
+
+    $this->actingAs($admin)->post('/demo/recepcja')->assertRedirect('/');
+    expect(auth()->user()->email)->toBe('recepcja@lumi-cloud.test');
+});
+
+it('switches from one persona to another without logging out first', function () {
+    $this->post('/demo/wlascicielka');
+    $this->get('/logowanie')->assertOk();
+
+    $this->post('/demo/stylistka')->assertRedirect('/moj-dzien');
+
+    expect(auth()->user()->email)->toBe('stylistka@lumi-cloud.test');
+});
+
+it('shows the test credentials on the platform login page', function () {
+    $this->get('/admin/login')->assertOk()->assertSee('platforma@lumi-cloud.test')->assertSee('lumi-demo');
+});
