@@ -5,7 +5,7 @@
 //    held the first paint back by about half a second (Lighthouse "render-blocking"); the file stays
 //    for the runtime, which may still link it after start;
 // 3. writes .output/csp.caddy: the Content-Security-Policy with hashes of the few inline scripts Nuxt prints
-//    (import map and runtime config) and of the inlined stylesheet, so the policy needs no 'unsafe-inline'. Caddy imports it (server/lumi-aplikacja.caddy).
+//    (import map and runtime config) and of the inlined stylesheet, so the policy needs no 'unsafe-inline'. Caddy imports it (server/Caddyfile.app).
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'

@@ -21,7 +21,7 @@ export interface Visit {
 }
 
 export interface Reward { id: string, name: string, cost: number, note: string, available: boolean }
-export interface PointsEntry { type: 'earn' | 'redeem', points: number, at: string, label: string, expired: boolean, code: string | null }
+export interface PointsEntry { id: number, type: 'earn' | 'redeem', points: number, at: string, label: string, expired: boolean, code: string | null }
 export interface PointsView {
   balance: number
   next_expiry: { points: number, at: string } | null
@@ -30,7 +30,7 @@ export interface PointsView {
   entries: PointsEntry[]
 }
 
-export interface NotificationSettings { reminders: boolean, points: boolean, devices: number, push_ready: boolean }
+export interface NotificationSettings { reminders: boolean, devices: number, push_ready: boolean }
 
 export interface OwnerStats {
   from: string

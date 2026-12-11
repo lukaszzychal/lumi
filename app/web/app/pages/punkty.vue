@@ -78,7 +78,7 @@ async function redeem(reward: Reward) {
 
       <h2 class="section-title">Historia punktów</h2>
       <ul v-if="data.entries.length" class="list card">
-        <li v-for="(e, i) in data.entries" :key="i" class="visit__line">
+        <li v-for="e in data.entries" :key="e.id" class="visit__line">
           <span>{{ e.label }}<br><small class="card__meta">{{ longDate(e.at) }}</small></span>
           <span class="visit__points">{{ e.type === 'earn' ? '+' : '−' }} {{ e.points }}<small v-if="e.expired" class="card__meta"><br>wygasły</small></span>
         </li>

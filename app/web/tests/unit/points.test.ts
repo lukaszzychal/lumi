@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arcPoint, progress } from '~/utils/points'
+import { arcPath, arcPoint, progress } from '~/utils/points'
 
 describe('points arc', () => {
   it('measures progress towards the next reward and clamps it', () => {
@@ -16,6 +16,11 @@ describe('points arc', () => {
   it('moves the dot from the left end over the top to the right end', () => {
     expect(arcPoint(0)).toEqual({ x: 12, y: 56 })
     expect(arcPoint(0.5)).toEqual({ x: 60, y: 8 })
+    expect(arcPoint(1)).toEqual({ x: 108, y: 56 })
+  })
+
+  it('draws the arc from the same geometry the dot moves on', () => {
+    expect(arcPath()).toBe('M12 56 A48 48 0 0 1 108 56')
     expect(arcPoint(1)).toEqual({ x: 108, y: 56 })
   })
 })

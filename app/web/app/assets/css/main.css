@@ -145,6 +145,7 @@ img, svg { display: block; }
 .balance { display: flex; align-items: center; gap: 16px; }
 .balance__number { font-family: var(--serif); font-size: 3rem; line-height: 1; }
 .balance__arc { width: 120px; height: 64px; flex: none; color: var(--outline); }
+.balance__dot { fill: var(--accent); }
 .reward { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .reward__cost { font-family: var(--serif); font-size: 1.1875rem; white-space: nowrap; }
 .code-box { font: 500 1.25rem/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0.08em; background: #fff; border: 1px dashed var(--outline); border-radius: var(--radius-md); padding: 10px 12px; display: inline-block; margin-top: 8px; }

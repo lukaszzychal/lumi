@@ -1,5 +1,5 @@
 // Dates and numbers as the salon says them: Polish, Warsaw time, whatever the phone's time zone.
-const ZONE = 'Europe/Warsaw'
+const ZONE = 'Europe/Warsaw' // same as the plugin's SalonTime::ZONE (PHP)
 
 const dayFormat = new Intl.DateTimeFormat('pl-PL', { timeZone: ZONE, weekday: 'long', day: 'numeric', month: 'long' })
 const yearFormat = new Intl.DateTimeFormat('pl-PL', { timeZone: ZONE, day: 'numeric', month: 'long', year: 'numeric' })

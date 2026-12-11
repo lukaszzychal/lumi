@@ -1,6 +1,7 @@
 import { errorFor } from '~/utils/api-error'
 
-const BASE = '/wp-json/lumi-client/v1'
+/** Same origin as the app (ADR 0002); the plugin namespace lives in Api\\Router::NS. */
+export const API_BASE = '/wp-json/lumi-client/v1'
 
 /**
  * Same-origin calls to the plugin API. The session is an HttpOnly cookie the browser sends by itself;
@@ -13,7 +14,7 @@ export async function api<T>(path: string, options: { method?: 'GET' | 'POST' | 
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
   let response: Response
   try {
-    response = await fetch(`${BASE}${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
       credentials: 'same-origin',

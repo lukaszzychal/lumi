@@ -35,7 +35,7 @@ async function remove() {
 
     <ul class="list card">
       <li><NuxtLink to="/konto/powiadomienia">Powiadomienia</NuxtLink><p class="card__meta">Przypomnienie o wizycie na telefon.</p></li>
-      <li><a href="/wp-json/lumi-client/v1/account/export" download="studio-lumi-moje-dane.json">Pobierz moje dane (JSON)</a><p class="card__meta">Konto, wizyty i punkty w jednym pliku.</p></li>
+      <li><a :href="`${API_BASE}/account/export`" download="studio-lumi-moje-dane.json">Pobierz moje dane (JSON)</a><p class="card__meta">Konto, wizyty i punkty w jednym pliku.</p></li>
     </ul>
 
     <div class="row">

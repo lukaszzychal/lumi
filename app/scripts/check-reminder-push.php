@@ -8,6 +8,7 @@
 use Lumi\Booking\Wp\ReminderJob;
 use Lumi\Booking\Wp\Schema as BookingSchema;
 use Lumi\Client\Domain\Auth\EmailAddress;
+use Lumi\Client\Domain\Visits\BookingStatus;
 use Lumi\Client\Wp\Accounts;
 use Lumi\Client\Wp\DemoData;
 use Lumi\Client\Wp\Push;
@@ -22,7 +23,7 @@ $account = (new Accounts())->findByEmail($email) ?? $fail('run make demo-data fi
 $table = BookingSchema::bookingsTable();
 
 // Arrange: the demo client's upcoming visit starts in 20 hours and was booked two days ago (due for a reminder).
-$visitId = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE customer_email = %s AND status = 'confirmed' AND start_utc > UTC_TIMESTAMP() ORDER BY start_utc LIMIT 1", $email->value));
+$visitId = (int) $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE customer_email = %s AND status = %s AND start_utc > UTC_TIMESTAMP() ORDER BY start_utc LIMIT 1", $email->value, BookingStatus::CONFIRMED));
 $visitId > 0 || $fail('no upcoming demo visit');
 $start = gmdate('Y-m-d H:00:00', time() + 20 * 3600);
 $wpdb->query($wpdb->prepare("UPDATE {$table} SET start_utc = %s, end_utc = DATE_ADD(%s, INTERVAL 1 HOUR), created_utc = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 2 DAY), reminder_utc = NULL WHERE id = %d", $start, $start, $visitId));

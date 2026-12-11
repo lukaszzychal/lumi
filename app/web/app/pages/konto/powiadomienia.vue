@@ -11,14 +11,14 @@ const busy = ref(false)
 
 onMounted(async () => {
   await loadConfig()
-  await push.inspect().catch(() => undefined)
+  // Best effort: without it the page still works, it only cannot tell whether this device is subscribed.
+  await push.inspect().catch((e: unknown) => console.warn('push state unknown', e))
 })
 
-async function save(key: 'reminders' | 'points', value: boolean) {
-  if (!data.value) return
+async function saveReminders(value: boolean) {
   problem.value = ''
   try {
-    data.value = await api<NotificationSettings>('/notifications', { method: 'PUT', body: { reminders: key === 'reminders' ? value : data.value.reminders, points: key === 'points' ? value : data.value.points } })
+    data.value = await api<NotificationSettings>('/notifications', { method: 'PUT', body: { reminders: value } })
     status.value = 'Zapisano.'
   }
   catch (e) {
@@ -87,12 +87,8 @@ const test = () => run(async () => {
       <section class="card" aria-labelledby="what-title">
         <h2 id="what-title">O czym powiadamiać</h2>
         <label class="switch">
-          <input type="checkbox" :checked="data.reminders" @change="save('reminders', ($event.target as HTMLInputElement).checked)">
+          <input type="checkbox" :checked="data.reminders" @change="saveReminders(($event.target as HTMLInputElement).checked)">
           <span>Przypomnienie o wizycie<small>Dzień przed wizytą, razem z mailem.</small></span>
-        </label>
-        <label class="switch">
-          <input type="checkbox" :checked="data.points" @change="save('points', ($event.target as HTMLInputElement).checked)">
-          <span>Punkty po wizycie<small>Gdy dostaniesz punkty za odbytą wizytę (wkrótce).</small></span>
         </label>
       </section>
       <NuxtLink to="/konto" class="btn btn--ghost">Wróć do konta</NuxtLink>

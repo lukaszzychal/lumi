@@ -1,4 +1,4 @@
-// Serves the static build like Caddy on the server (server/lumi-aplikacja.caddy): SPA fallback, gzip, the same security
+// Serves the static build like Caddy on the server (server/Caddyfile.app): SPA fallback, gzip, the same security
 // headers and CSP, and /wp-json proxied to the local WordPress. For e2e, axe and Lighthouse: http://localhost:3005.
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer, request } from 'node:http'
@@ -14,6 +14,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const security = {
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',

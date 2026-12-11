@@ -38,7 +38,8 @@ export async function loadAccount(): Promise<Account | null | undefined> {
 }
 
 export async function signOut(): Promise<void> {
-  await api('/auth/logout', { method: 'POST' }).catch(() => undefined)
+  // Signing out must finish on the device even offline; the server session then simply expires.
+  await api('/auth/logout', { method: 'POST' }).catch((e: unknown) => console.warn('logout not confirmed by the server', e))
   useAccount().value = null
   await navigateTo('/logowanie')
 }
