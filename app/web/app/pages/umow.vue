@@ -1,179 +1,32 @@
 <script setup lang="ts">
-// Booking in the app: service → person → day and hour → details → done. The slot picker follows bookings/DESIGN.md
-// (week strip, morning/midday/evening groups, only free hours, a fixed action bar within thumb reach).
-import type { BookingDay, BookingProfile, BookingService, BookingStaff, BookingWeekView, FreeStart, Visit } from '~/utils/types'
-import { ApiError } from '~/utils/api-error'
-import { type StaffChoice, dayCaption, dayName, dayParts, detailErrors, duration, staffToBook, weekday, weekRange } from '~/utils/booking'
+// Booking in the app: service → person → day and hour → details → done (ADR 0007). State and API calls live in
+// useBookingFlow; the page lays the steps out and moves the focus to each step's heading.
 import { visitDay, visitTime } from '~/utils/format'
 
-const STEPS = ['usługa', 'osoba', 'termin', 'dane']
 const route = useRoute()
 const config = useClientConfig()
-
-const step = ref(1)
+const flow = useBookingFlow()
+const { step, message, catalogue, people, peopleLoading, days, date, selected, week, lastWeek, weekLoading, form, errors, busy, booked, summary } = flow
 const heading = ref<HTMLElement | null>(null)
-const message = ref('')
 
-const catalogue = useResource<{ services: BookingService[], profile: BookingProfile }>('/booking/services')
-const service = ref<BookingService | null>(null)
-const people = ref<BookingStaff[]>([])
-const choice = ref<StaffChoice | null>(null)
-const peopleLoading = ref(false)
-
-const week = ref(0)
-const lastWeek = ref(7)
-const days = ref<BookingDay[]>([])
-const date = ref('')
-const selected = ref<FreeStart | null>(null)
-const weekLoading = ref(false)
-
-const form = reactive({ name: '', phone: '', notes: '', consent: false })
-const errors = ref<Record<string, string>>({})
-const busy = ref(false)
-const booked = ref<Visit | null>(null)
-
-const personName = computed(() => choice.value === 'any' ? 'dowolna osoba' : people.value.find(p => p.id === choice.value)?.name ?? '')
-const summary = computed(() => service.value ? [service.value.name, duration(service.value.duration), service.value.price, personName.value].filter(Boolean).join(' · ') : '')
-const day = computed(() => days.value.find(d => d.date === date.value) ?? null)
-const parts = computed(() => dayParts(day.value?.starts ?? []))
-const weekLabel = computed(() => days.value.length ? weekRange(days.value[0]!.date, days.value[days.value.length - 1]!.date) : '')
-
-async function show(n: number) {
-  step.value = n
+watch(step, async () => {
   await nextTick()
-  heading.value?.focus({ preventScroll: false })
-}
-
-function fail(e: unknown, fallback: string) {
-  message.value = e instanceof ApiError ? e.message : fallback
-}
-
-async function pickService(s: BookingService, preselect?: number) {
-  service.value = s
-  choice.value = null
-  message.value = ''
-  peopleLoading.value = true
-  try {
-    people.value = (await api<{ staff: BookingStaff[] }>(`/booking/services/${s.id}/staff`)).staff
-  }
-  catch (e) {
-    fail(e, 'Nie udało się pobrać listy osób.')
-    return
-  }
-  finally {
-    peopleLoading.value = false
-  }
-  const wanted = people.value.find(p => p.id === preselect)
-  if (wanted) return pickPerson(wanted.id)
-  if (people.value.length === 1) return pickPerson(people.value[0]!.id)
-  await show(2)
-}
-
-async function pickPerson(c: StaffChoice) {
-  choice.value = c
-  week.value = 0
-  selected.value = null
-  await show(3)
-  await loadWeek()
-}
-
-async function loadWeek(keepMessage = false) {
-  if (!service.value || choice.value === null) return
-  if (!keepMessage) message.value = ''
-  weekLoading.value = true
-  try {
-    const res = await api<BookingWeekView>(`/booking/week?service=${service.value.id}&staff=${choice.value}&week=${week.value}`)
-    days.value = res.days
-    lastWeek.value = res.last_week
-    const keep = res.days.find(d => d.date === date.value && d.starts.length)
-    date.value = (keep ?? res.days.find(d => d.starts.length))?.date ?? res.days[0]?.date ?? ''
-  }
-  catch (e) {
-    days.value = []
-    fail(e, 'Nie udało się pobrać wolnych terminów.')
-  }
-  finally {
-    weekLoading.value = false
-  }
-}
-
-function moveWeek(by: number) {
-  week.value += by
-  selected.value = null
-  loadWeek()
-}
-
-function pickDay(d: BookingDay) {
-  if (!d.starts.length) return
-  date.value = d.date
-  selected.value = null
-}
-
-async function toDetails() {
-  if (!selected.value) {
-    message.value = 'Wybierz godzinę.'
-    return
-  }
-  message.value = ''
-  await show(4)
-}
+  heading.value?.focus()
+})
 
 async function submit() {
-  errors.value = detailErrors(form)
-  if (Object.keys(errors.value).length) {
+  if (!(await flow.submit())) {
     await nextTick()
     document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-    return
-  }
-  const start = selected.value
-  const staff = start && choice.value !== null ? staffToBook(start, choice.value) : null
-  if (!start || !service.value || staff === null) return show(3)
-  busy.value = true
-  message.value = ''
-  try {
-    const res = await api<{ visit: Visit }>('/booking', { method: 'POST', body: {
-      service_id: service.value.id, staff_id: staff, start: start.start,
-      name: form.name, phone: form.phone, notes: form.notes, consent: form.consent,
-    } })
-    booked.value = res.visit
-    await show(5)
-  }
-  catch (e) {
-    if (e instanceof ApiError && e.status === 409) {
-      // Someone took the hour meanwhile: back to the hours, details stay in the form.
-      message.value = 'Ten termin przed chwilą zajęła inna osoba. Wybierz inny. Twoje dane zostały w formularzu.'
-      selected.value = null
-      await show(3)
-      await loadWeek(true)
-      return
-    }
-    if (e instanceof ApiError && Object.keys(e.fields).length) errors.value = e.fields
-    fail(e, 'Nie udało się umówić wizyty. Spróbuj ponownie.')
-  }
-  finally {
-    busy.value = false
   }
 }
 
-function back() {
-  message.value = ''
-  if (step.value === 3) return show(people.value.length > 1 ? 2 : 1)
-  show(step.value - 1)
-}
-
-// Start: fill the form from the last booking and honour "Umów ponownie" (?usluga=&osoba=).
-watch(() => catalogue.data.value, async (data) => {
-  if (!data) return
-  form.name = form.name || data.profile.name
-  form.phone = form.phone || data.profile.phone
-  const wanted = data.services.find(s => s.id === Number(route.query.usluga))
-  if (wanted) await pickService(wanted, Number(route.query.osoba) || undefined)
-}, { once: true })
+flow.start({ service: Number(route.query.usluga) || undefined, staff: Number(route.query.osoba) || undefined })
 </script>
 
 <template>
   <div class="booking">
-    <PageHeading title="Umów wizytę" :lead="step < 5 ? `Krok ${step} z ${STEPS.length}: ${STEPS[step - 1]}` : undefined" />
+    <PageHeading title="Umów wizytę" :lead="step < 5 ? `Krok ${step} z ${BOOKING_STEPS.length}: ${BOOKING_STEPS[step - 1]}` : undefined" />
     <p class="sr-only" role="status">{{ weekLoading ? 'Wczytujemy wolne terminy…' : '' }}</p>
     <div v-if="message" class="notice" role="alert">{{ message }}</div>
 
@@ -183,7 +36,7 @@ watch(() => catalogue.data.value, async (data) => {
       <h2 id="step-title" ref="heading" tabindex="-1" class="section-title">Wybierz usługę</h2>
       <ul class="list card">
         <li v-for="s in catalogue.data.value.services" :key="s.id">
-          <button type="button" class="choice" :disabled="peopleLoading" @click="pickService(s)">
+          <button type="button" class="choice" :disabled="peopleLoading" @click="flow.pickService(s)">
             <span class="choice__name">{{ s.name }}</span>
             <span class="card__meta">{{ duration(s.duration) }} · {{ s.price }}</span>
           </button>
@@ -196,57 +49,30 @@ watch(() => catalogue.data.value, async (data) => {
       <p class="card__meta gap-bottom">{{ summary }}</p>
       <ul class="list card">
         <li>
-          <button type="button" class="choice" @click="pickPerson('any')">
+          <button type="button" class="choice" @click="flow.pickPerson('any')">
             <span class="choice__name">Dowolna osoba</span>
             <span class="card__meta">Pierwszy wolny termin, bez wyboru</span>
           </button>
         </li>
         <li v-for="p in people" :key="p.id">
-          <button type="button" class="choice" @click="pickPerson(p.id)">
+          <button type="button" class="choice" @click="flow.pickPerson(p.id)">
             <span class="choice__name">{{ p.name }}</span>
             <span v-if="p.role" class="card__meta">{{ p.role }}</span>
           </button>
         </li>
       </ul>
-      <div class="row"><button type="button" class="btn btn--ghost" @click="back">Wróć</button></div>
+      <div class="row"><button type="button" class="btn btn--ghost" @click="flow.back">Wróć</button></div>
     </section>
 
     <section v-if="step === 3" aria-labelledby="step-title">
       <h2 id="step-title" ref="heading" tabindex="-1" class="section-title">Wybierz termin</h2>
       <p class="card__meta gap-bottom">{{ summary }}</p>
-      <div class="week-nav">
-        <button type="button" class="btn btn--ghost" :disabled="week === 0 || weekLoading" aria-label="Poprzedni tydzień" @click="moveWeek(-1)">‹</button>
-        <p class="week-nav__label">{{ weekLabel }}</p>
-        <button type="button" class="btn btn--ghost" :disabled="week >= lastWeek || weekLoading" aria-label="Następny tydzień" @click="moveWeek(1)">›</button>
-      </div>
-      <ul class="days" aria-label="Dni tygodnia">
-        <li v-for="d in days" :key="d.date">
-          <button type="button" class="day" :aria-pressed="d.date === date" :disabled="!d.starts.length || weekLoading" @click="pickDay(d)">
-            <span class="sr-only">{{ dayName(d.date) }}, </span>
-            <span class="day__dow" aria-hidden="true">{{ weekday(d.date) }}</span>
-            <span class="day__num" aria-hidden="true">{{ Number(d.date.slice(8)) }}</span>
-            <span class="day__caption">{{ dayCaption(d.starts.length) }}</span>
-          </button>
-        </li>
-      </ul>
-      <div class="hours" :aria-busy="weekLoading">
-        <p v-if="!weekLoading && days.length && !days.some(d => d.starts.length)" class="card__meta" role="status">W tym tygodniu nie ma wolnych godzin. Sprawdź następny tydzień.</p>
-        <template v-else-if="day">
-          <section v-for="p in parts" :key="p.id" :aria-labelledby="`part-${p.id}`" class="hours__part">
-            <h3 :id="`part-${p.id}`" class="label">{{ p.label }} · {{ p.starts.length ? dayCaption(p.starts.length) : 'brak wolnych godzin' }}</h3>
-            <ul v-if="p.starts.length" class="hours__grid">
-              <li v-for="s in p.starts" :key="s.start">
-                <button type="button" class="hour" :aria-pressed="selected?.start === s.start" @click="selected = s">{{ s.local }}</button>
-              </li>
-            </ul>
-          </section>
-        </template>
-      </div>
+      <SlotPicker :days="days" :date="date" :selected="selected" :week="week" :last-week="lastWeek" :loading="weekLoading" @move-week="flow.moveWeek" @pick-day="flow.pickDay" @pick-hour="selected = $event" />
       <div class="action-bar">
         <p class="action-bar__term">{{ selected ? `${visitDay(selected.start)}, ${selected.local}` : 'Wybierz godzinę' }}</p>
         <div class="action-bar__buttons">
-          <button type="button" class="btn btn--ghost" @click="back">Wróć</button>
-          <button type="button" class="btn" :aria-disabled="!selected" @click="toDetails">Dalej</button>
+          <button type="button" class="btn btn--ghost" @click="flow.back">Wróć</button>
+          <button type="button" class="btn" :aria-disabled="!selected" @click="flow.toDetails">Dalej</button>
         </div>
       </div>
     </section>
@@ -281,7 +107,7 @@ watch(() => catalogue.data.value, async (data) => {
         <span v-if="errors.consent" id="consent-error" class="field__error">{{ errors.consent }}</span>
         <div class="row">
           <button type="submit" class="btn" :disabled="busy">{{ busy ? 'Umawiamy…' : 'Umów wizytę' }}</button>
-          <button type="button" class="btn btn--ghost" @click="back">Wróć</button>
+          <button type="button" class="btn btn--ghost" @click="flow.back">Wróć</button>
         </div>
       </form>
     </section>
