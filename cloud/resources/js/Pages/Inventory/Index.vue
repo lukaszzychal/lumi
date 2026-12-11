@@ -26,7 +26,8 @@ const otherSalons = computed(() => props.allSalons.filter((s) => s.id !== props.
 const unit = computed(() => props.items.find((i) => i.productId === form.product_id)?.unit ?? '');
 
 function submit(): void {
-    form.post('/magazyn/ruchy', { preserveScroll: true, onSuccess: () => form.reset('quantity', 'note') });
+    // The salon shown now, even if the picker switched it without remounting the page.
+    form.transform((d) => ({ ...d, salon_id: props.salon.id })).post('/magazyn/ruchy', { preserveScroll: true, onSuccess: () => form.reset('quantity', 'note') });
 }
 </script>
 

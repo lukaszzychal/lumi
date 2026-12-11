@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -22,7 +22,19 @@ const props = defineProps<{
     canAdd: boolean;
 }>();
 
-const drafts = reactive(Object.fromEntries(props.offers.map((o) => [o.id, { price_zl: o.priceZl, minutes: o.minutes, active: o.active }])));
+type Draft = { price_zl: number; minutes: number; active: boolean };
+const drafts = reactive<Record<number, Draft>>({});
+const catalogueDrafts = reactive<Record<number, { name: string; category: string }>>({});
+
+// Props change without a remount (another salon, a newly added service): rebuild the editable copies from the server.
+watch(() => props.offers, (offers) => {
+    for (const key of Object.keys(drafts)) delete drafts[Number(key)];
+    for (const o of offers) drafts[o.id] = { price_zl: o.priceZl, minutes: o.minutes, active: o.active };
+}, { immediate: true });
+watch(() => props.catalogue, (catalogue) => {
+    for (const key of Object.keys(catalogueDrafts)) delete catalogueDrafts[Number(key)];
+    for (const s of catalogue ?? []) catalogueDrafts[s.id] = { name: s.name, category: s.category };
+}, { immediate: true });
 const errors = reactive<Record<number, string>>({});
 
 function save(id: number): void {
@@ -36,6 +48,12 @@ function save(id: number): void {
 const adding = ref(false);
 const add = useForm({ salon_id: props.salon.id, service_id: (props.addable[0]?.id ?? null) as number | null, name: '', category: '', price_zl: null as number | null, minutes: 60 });
 
+watch(() => [props.salon.id, props.addable] as const, ([salonId, addable]) => {
+    add.defaults({ ...add.data(), salon_id: salonId, service_id: addable[0]?.id ?? null });
+    add.salon_id = salonId;
+    add.service_id = addable[0]?.id ?? null;
+});
+
 function submitAdd(): void {
     add.transform((d) => (d.service_id === null ? d : { ...d, name: null, category: null })).post('/uslugi', {
         preserveScroll: true,
@@ -46,7 +64,6 @@ function submitAdd(): void {
     });
 }
 
-const catalogueDrafts = reactive(Object.fromEntries((props.catalogue ?? []).map((s) => [s.id, { name: s.name, category: s.category }])));
 const catalogueErrors = reactive<Record<number, string>>({});
 
 function saveCatalogue(entry: CatalogueEntry, archived: boolean): void {
