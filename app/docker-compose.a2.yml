@@ -7,7 +7,6 @@ x-a4-env: &a4-env
   LUMI_VAPID_PUBLIC_KEY: ${LUMI_VAPID_PUBLIC_KEY:-}
   LUMI_VAPID_PRIVATE_KEY: ${LUMI_VAPID_PRIVATE_KEY:-}
   LUMI_VAPID_SUBJECT: ${LUMI_VAPID_SUBJECT:-mailto:salon@lumi.example}
-  LUMI_BOOKING_URL: ${LUMI_BOOKING_URL:-}
 
 services:
   wordpress:

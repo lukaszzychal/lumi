@@ -25,12 +25,14 @@ final class Rest
     private const VERIFY_PER_IP = 30;
     private const TEST_PUSH_PER_ACCOUNT = 5;
     private const DEMO_LOGIN_PER_IP = 30;
+    private const BOOKINGS_PER_ACCOUNT = 10; // same as the A2 limit per address
 
     public function __construct(
         private readonly Accounts $accounts = new Accounts(),
         private readonly Sessions $sessions = new Sessions(),
         private readonly Visits $visits = new Visits(),
         private readonly Points $points = new Points(),
+        private readonly Booking $booking = new Booking(),
     ) {
     }
 
@@ -49,6 +51,10 @@ final class Rest
             $c->route('/me', 'GET', 'me', $public); // 200 with account null when signed out: no console error on every app start
             $c->route('/visits', 'GET', 'visitList', $customer);
             $c->route('/visits/(?P<id>\d+)/cancel', 'POST', 'cancelVisit', $customer);
+            $c->route('/booking/services', 'GET', 'bookingServices', $customer);
+            $c->route('/booking/services/(?P<id>\d+)/staff', 'GET', 'bookingStaff', $customer);
+            $c->route('/booking/week', 'GET', 'bookingWeek', $customer);
+            $c->route('/booking', 'POST', 'book', $customer);
             $c->route('/points', 'GET', 'pointsView', $customer);
             $c->route('/points/redeem', 'POST', 'redeem', $customer);
             $c->route('/notifications', 'GET', 'notifications', $customer);
@@ -139,7 +145,6 @@ final class Rest
         return new \WP_REST_Response([
             'demo' => Config::demo(),
             'vapid_public_key' => $vapid['public'] ?? null,
-            'booking_url' => Config::bookingUrl(),
         ]);
     }
 
@@ -242,6 +247,50 @@ final class Rest
         }
         $fresh = $this->visits->ownedRow($this->email(), (int) $row['id']) ?? $row;
         return new \WP_REST_Response(['visit' => $this->visits->view($fresh, Clock::now())]);
+    }
+
+    public function bookingServices(): \WP_REST_Response
+    {
+        return new \WP_REST_Response([
+            'services' => $this->booking->services(),
+            'profile' => Booking::profile($this->email(), $this->visits->rowsFor($this->email())),
+        ]);
+    }
+
+    public function bookingStaff(\WP_REST_Request $r): \WP_REST_Response|\WP_Error
+    {
+        $staff = $this->booking->staff((int) $r['id']);
+        return $staff === null
+            ? new \WP_Error('lumi_client_not_found', 'Nie ma takiej usługi.', ['status' => 404])
+            : new \WP_REST_Response(['staff' => $staff]);
+    }
+
+    public function bookingWeek(\WP_REST_Request $r): \WP_REST_Response|\WP_Error
+    {
+        $service = filter_var($r['service'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $staff = $r['staff'] === 'any' ? null : filter_var($r['staff'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $week = filter_var($r['week'] ?? 0, FILTER_VALIDATE_INT);
+        if ($service === false || $staff === false || $week === false) {
+            return new \WP_Error('lumi_client_invalid', 'Wybierz usługę, osobę i tydzień.', ['status' => 400]);
+        }
+        $days = $this->booking->week($service, $staff, $week);
+        return $days === null
+            ? new \WP_Error('lumi_client_not_found', 'Nie ma takiej usługi, osoby albo tygodnia.', ['status' => 404])
+            : new \WP_REST_Response(['week' => $week, 'last_week' => \Lumi\Client\Domain\Booking\BookingWeek::MAX_WEEKS - 1, 'days' => $days]);
+    }
+
+    public function book(\WP_REST_Request $r): \WP_REST_Response|\WP_Error
+    {
+        if (!RateLimit::allow('booking', (string) $this->current()['id'], self::BOOKINGS_PER_ACCOUNT)) {
+            return new \WP_Error('lumi_client_rate_limited', 'Zbyt wiele prób. Spróbuj za godzinę.', ['status' => 429]);
+        }
+        $result = $this->booking->book($this->email(), (array) $r->get_json_params());
+        if ($result['row'] === null) {
+            $body = $result['body'];
+            $status = $result['status'] >= 400 ? $result['status'] : 500;
+            return new \WP_Error((string) ($body['code'] ?? 'lumi_client_error'), (string) ($body['message'] ?? 'Nie udało się umówić wizyty.'), ['status' => $status, 'errors' => $body['errors'] ?? []]);
+        }
+        return new \WP_REST_Response(['visit' => $this->visits->view($result['row'], Clock::now())], 201);
     }
 
     public function pointsView(): \WP_REST_Response

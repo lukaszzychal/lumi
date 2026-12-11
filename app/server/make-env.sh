@@ -11,7 +11,6 @@ fi
 has A4_PLUGIN_DIR || echo "A4_PLUGIN_DIR=$A4_DIR/build/lumi-client" >> "$A2_ENV"
 has LUMI_CLIENT_SECRET || echo "LUMI_CLIENT_SECRET=$(openssl rand -hex 32)" >> "$A2_ENV"
 has LUMI_CLIENT_DEMO || echo "LUMI_CLIENT_DEMO=1" >> "$A2_ENV"
-has LUMI_BOOKING_URL || echo "LUMI_BOOKING_URL=https://lumi-rezerwacje.lukaszzychal.dev/rezerwacja/" >> "$A2_ENV"
 has LUMI_VAPID_SUBJECT || echo "LUMI_VAPID_SUBJECT=mailto:salon@lumi.example" >> "$A2_ENV"
 if ! has LUMI_VAPID_PUBLIC_KEY; then
   # The key pair comes from the plugin's own library, run in the WP-CLI image; only the settings file sees it.

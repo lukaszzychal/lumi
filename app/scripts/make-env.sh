@@ -14,6 +14,5 @@ umask 077
   echo "LUMI_CLIENT_DEMO=1"
   echo "$keys"
   echo "LUMI_VAPID_SUBJECT=mailto:salon@lumi.example"
-  echo "LUMI_BOOKING_URL=http://localhost:8082/rezerwacja/"
 } > "$target"
 echo "written: $target"

@@ -68,7 +68,8 @@ final class Visits
             'price' => self::price($serviceId),
             'points' => EarningPolicy::earns((string) $row['status'], $end, $now) ? PointsForPrice::fromPriceText(self::price($serviceId)) : 0,
             'can_cancel' => $upcoming && ($start->getTimestamp() - $now->getTimestamp()) >= CancellationPolicy::MIN_HOURS * 3600,
-            'rebook_url' => add_query_arg(['usluga' => $serviceId, 'osoba' => $staffId], Config::bookingUrl()),
+            'service_id' => $serviceId, // for "Umów ponownie" in the app
+            'staff_id' => $staffId,
         ];
         if ($upcoming) {
             $links = new CalendarLinks(VisitContext::calendarEvent($row));

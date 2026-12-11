@@ -33,12 +33,6 @@ final class Config
         return ['public' => $public, 'private' => $private, 'subject' => self::value('LUMI_VAPID_SUBJECT') ?: 'mailto:salon@lumi.example'];
     }
 
-    /** Where the A2 booking wizard lives (the app links to it for "Umów ponownie", ADR 0006). */
-    public static function bookingUrl(): string
-    {
-        return self::value('LUMI_BOOKING_URL') ?: home_url('/rezerwacja/');
-    }
-
     /** Cookies are Secure everywhere except plain-HTTP localhost during development. */
     public static function secureCookie(): bool
     {
