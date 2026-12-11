@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
+use App\Domain\Scheduling\BookingRules;
 use App\Http\Navigation;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -18,23 +22,6 @@ class HandleInertiaRequests extends Middleware
      */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
-    public function version(Request $request): ?string
-    {
-        return parent::version($request);
-    }
-
-    /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
-     * @return array<string, mixed>
-     */
     /** @return array<string, mixed>|null */
     private function authProps(Request $request): ?array
     {
@@ -60,6 +47,12 @@ class HandleInertiaRequests extends Middleware
         ];
     }
 
+    /**
+     * Props every page gets. "calendar" carries the booking rules the server owns, so the front end never
+     * guesses today's date (the browser's UTC date is wrong after midnight in Warsaw) or the grid.
+     *
+     * @return array<string, mixed>
+     */
     public function share(Request $request): array
     {
         return [
@@ -68,6 +61,7 @@ class HandleInertiaRequests extends Middleware
             'demo' => (bool) config('lumi.demo'),
             'auth' => fn () => $this->authProps($request),
             'nav' => fn () => $request->user() instanceof User ? Navigation::for($request->user()) : [],
+            'calendar' => fn () => ['today' => CarbonImmutable::today()->format('Y-m-d'), 'gridMinutes' => BookingRules::GRID_MINUTES],
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

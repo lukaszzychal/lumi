@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { formatLongDay } from '@/format';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import SlotPicker from '@/Components/SlotPicker.vue';
 import type { Option } from '@/types';
+import { useCalendarRules } from '@/calendarRules';
+import { useClientSearch, type ClientHit } from '@/useClientSearch';
 
 defineOptions({ layout: AppLayout });
 
@@ -13,11 +15,11 @@ const props = defineProps<{
     salon: Option;
     offers: { id: number; name: string; category: string; minutes: number; price: string }[];
     stylists: Option[];
-    today: string;
     defaults: { date: string; time: string | null; stylist_id: number | null; client_id: number | null };
     client: { id: number; first_name: string; last_name: string } | null;
-    gridMinutes: number;
 }>();
+
+const { today } = useCalendarRules();
 
 const form = useForm({
     salon_service_id: props.offers[0]?.id ?? null,
@@ -30,35 +32,16 @@ const form = useForm({
 });
 
 const categories = computed(() => [...new Set(props.offers.map((o) => o.category))]);
-const query = ref(props.client ? `${props.client.first_name} ${props.client.last_name}` : '');
-const results = ref<{ id: number; name: string; phone: string | null }[]>([]);
-const searching = ref(false);
-// Name of the picked client: typing anything else clears the choice and searches again.
-let chosenName = props.client ? `${props.client.first_name} ${props.client.last_name}` : '';
-let timer: ReturnType<typeof setTimeout> | undefined;
+const pickedName = props.client ? `${props.client.first_name} ${props.client.last_name}` : '';
+const query = ref(pickedName);
+// Typing anything other than the picked name clears the choice and searches again.
+const { results, searching, failed, keep } = useClientSearch(query, () => (form.client_id = null));
+if (pickedName !== '') keep(pickedName);
 
-watch(query, (value) => {
-    if (chosenName !== '' && value === chosenName) return;
-    chosenName = '';
-    form.client_id = null;
-    clearTimeout(timer);
-    if (value.trim().length < 2) {
-        results.value = [];
-        return;
-    }
-    timer = setTimeout(async () => {
-        searching.value = true;
-        const response = await fetch(`/klienci/szukaj?q=${encodeURIComponent(value)}`, { headers: { Accept: 'application/json' } });
-        results.value = response.ok ? await response.json() : [];
-        searching.value = false;
-    }, 250);
-});
-
-function choose(c: { id: number; name: string }): void {
+function choose(c: ClientHit): void {
     form.client_id = c.id;
-    chosenName = c.name;
+    keep(c.name);
     query.value = c.name;
-    results.value = [];
 }
 
 const slotQuery = computed(() => ({ usluga: form.salon_service_id, data: form.date, stylistka: form.stylist_id }));
@@ -95,6 +78,7 @@ function submit(): void {
                 </li>
             </ul>
             <p v-else-if="searching" class="hint" role="status">Szukam…</p>
+            <p v-else-if="failed" class="error" role="alert">Nie udało się wyszukać. Spróbuj jeszcze raz.</p>
             <p v-if="form.errors.client_id" class="error">{{ form.errors.client_id }}</p>
             <p class="hint">Nowa osoba? <a href="/klienci">Dodaj ją w Klientach</a>.</p>
         </div>

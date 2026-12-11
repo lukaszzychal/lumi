@@ -3,7 +3,9 @@
 use App\Features\Auth\LoginController;
 use App\Features\Billing\BillingController;
 use App\Features\Billing\StripeWebhookController;
+use App\Features\Calendar\AppointmentController;
 use App\Features\Calendar\CalendarController;
+use App\Features\Calendar\FreeSlotsController;
 use App\Features\Clients\ClientController;
 use App\Features\Dashboard\DashboardController;
 use App\Features\Inventory\InventoryController;
@@ -32,9 +34,9 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
 
     Route::get('/kalendarz', [CalendarController::class, 'day']);
     Route::get('/moj-dzien', [CalendarController::class, 'myDay']);
-    Route::get('/wizyty/nowa', [CalendarController::class, 'create']);
-    Route::get('/wizyty/wolne-terminy', [CalendarController::class, 'slots']);
-    Route::get('/wizyty/{appointment}', [CalendarController::class, 'show']);
+    Route::get('/wizyty/nowa', [AppointmentController::class, 'create']);
+    Route::get('/wizyty/wolne-terminy', FreeSlotsController::class);
+    Route::get('/wizyty/{appointment}', [AppointmentController::class, 'show']);
 
     Route::get('/klienci', [ClientController::class, 'index']);
     Route::get('/klienci/szukaj', [ClientController::class, 'search']);
@@ -55,9 +57,9 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/abonament', [BillingController::class, 'show']);
 
     Route::middleware('throttle:writes')->group(function (): void {
-        Route::post('/wizyty', [CalendarController::class, 'store']);
-        Route::put('/wizyty/{appointment}/termin', [CalendarController::class, 'move']);
-        Route::post('/wizyty/{appointment}/wynik', [CalendarController::class, 'close']);
+        Route::post('/wizyty', [AppointmentController::class, 'store']);
+        Route::put('/wizyty/{appointment}/termin', [AppointmentController::class, 'move']);
+        Route::post('/wizyty/{appointment}/wynik', [AppointmentController::class, 'close']);
         Route::post('/klienci', [ClientController::class, 'store']);
         Route::put('/klienci/{client}', [ClientController::class, 'update']);
         Route::post('/magazyn/ruchy', [InventoryController::class, 'store']);

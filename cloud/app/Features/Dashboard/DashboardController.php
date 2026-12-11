@@ -6,7 +6,7 @@ namespace App\Features\Dashboard;
 
 use App\Domain\Scheduling\AppointmentStatus;
 use App\Domain\Shared\Money;
-use App\Features\Calendar\CalendarController;
+use App\Features\Calendar\VisitRow;
 use App\Features\Reports\ReportPeriod;
 use App\Features\Reports\ReportQueries;
 use App\Http\Controllers\Controller;
@@ -57,7 +57,7 @@ final class DashboardController extends Controller
             ->orderBy('starts_at')
             ->limit(6)
             ->get()
-            ->map(fn (Appointment $a) => CalendarController::visitRow($a));
+            ->map(fn (Appointment $a) => VisitRow::from($a));
 
         return Inertia::render('Dashboard', [
             'scope' => count($salonIds) > 1 ? 'Cała sieć' : ($user->salon->name ?? ''),

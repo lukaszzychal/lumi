@@ -17,6 +17,8 @@ export interface SharedProps {
     auth: AuthProps | null;
     nav: NavItem[];
     flash: { success: string | null; error: string | null };
+    /** Booking rules the server owns: today's date in the salon's time zone and the grid in minutes. */
+    calendar: { today: string; gridMinutes: number };
     [key: string]: unknown;
 }
 

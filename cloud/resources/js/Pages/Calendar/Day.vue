@@ -8,6 +8,7 @@ import StatusBadge from '@/Components/StatusBadge.vue';
 import type { Option, Visit } from '@/types';
 import { addDays, formatLongDay, toMinutes } from '@/format';
 import { layoutDay } from '@/calendar';
+import { useCalendarRules } from '@/calendarRules';
 
 defineOptions({ layout: AppLayout });
 
@@ -21,15 +22,15 @@ const props = defineProps<{
     canBook: boolean;
 }>();
 
-const grid = computed(() => layoutDay(props.hours, props.stylists, props.visits));
-const today = new Date().toISOString().slice(0, 10);
+const { today, gridMinutes } = useCalendarRules();
+const grid = computed(() => layoutDay(props.hours, props.stylists, props.visits, gridMinutes.value));
 const nowRow = computed(() => {
-    if (props.date !== today || !props.hours) return null;
+    if (props.date !== today.value || !props.hours) return null;
     const now = new Date();
     const minutes = now.getHours() * 60 + now.getMinutes();
     const open = toMinutes(props.hours[0]);
     const close = toMinutes(props.hours[1]);
-    return minutes >= open && minutes <= close ? (minutes - open) / 15 : null;
+    return minutes >= open && minutes <= close ? (minutes - open) / gridMinutes.value : null;
 });
 
 function dayUrl(delta: number): string {

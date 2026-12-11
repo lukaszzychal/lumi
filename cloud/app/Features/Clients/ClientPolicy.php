@@ -28,4 +28,10 @@ final class ClientPolicy
     {
         return $this->view($user, $client);
     }
+
+    /** A client card may only be placed in a salon she works in (checked with the salon from the form). */
+    public function assignSalon(User $user, int $salonId): bool
+    {
+        return $this->viewAny($user) && $user->canSeeSalon($salonId);
+    }
 }

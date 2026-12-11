@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Clients;
 
-use App\Features\Calendar\CalendarController;
+use App\Features\Calendar\VisitRow;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Client;
@@ -64,10 +64,7 @@ final class ClientController extends Controller
 
     public function store(ClientRequest $request): RedirectResponse
     {
-        Gate::authorize('create', Client::class);
-        /** @var User $user */
-        $user = $request->user();
-        abort_unless($user->canSeeSalon($request->integer('salon_id')), 403);
+        Gate::authorize('assignSalon', [Client::class, $request->integer('salon_id')]);
         $client = Client::create($request->clientData());
 
         return redirect('/klienci/'.$client->id)->with('success', 'Dodano: '.$client->fullName().'.');
@@ -78,7 +75,8 @@ final class ClientController extends Controller
         Gate::authorize('view', $client);
         /** @var User $user */
         $user = $request->user();
-        $visits = Appointment::query()
+        // A one-salon manager or receptionist sees the visits of her salon only.
+        $visits = $user->limitToVisibleSalons(Appointment::query(), 'salon_id')
             ->with(['service:id,name', 'stylist:id,name', 'client:id,first_name,last_name'])
             ->where('client_id', $client->id)
             ->orderByDesc('starts_at')
@@ -95,17 +93,14 @@ final class ClientController extends Controller
                 'firstName' => $client->first_name,
                 'lastName' => $client->last_name,
             ],
-            'visits' => $visits->map(fn (Appointment $a) => CalendarController::visitRow($a)),
+            'visits' => $visits->map(fn (Appointment $a) => VisitRow::from($a)),
             'salons' => $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
     public function update(ClientRequest $request, Client $client): RedirectResponse
     {
-        Gate::authorize('update', $client);
-        /** @var User $user */
-        $user = $request->user();
-        abort_unless($user->canSeeSalon($request->integer('salon_id')), 403);
+        Gate::authorize('assignSalon', [Client::class, $request->integer('salon_id')]);
         $client->update($request->clientData());
 
         return back()->with('success', 'Zapisano zmiany.');

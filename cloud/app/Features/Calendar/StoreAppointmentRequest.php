@@ -5,13 +5,22 @@ declare(strict_types=1);
 namespace App\Features\Calendar;
 
 use App\Http\Rules\ExistsInTenant;
+use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\SalonService;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 final class StoreAppointmentRequest extends FormRequest
 {
+    /** Who may book at all; the salon of the chosen service is checked after validation (it comes from the input). */
+    public function authorize(): bool
+    {
+        return Gate::allows('useCalendar', Appointment::class);
+    }
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
@@ -35,5 +44,11 @@ final class StoreAppointmentRequest extends FormRequest
             'time.required' => 'Wybierz godzinę z listy wolnych terminów.',
             'time.date_format' => 'Wybierz godzinę z listy wolnych terminów.',
         ];
+    }
+
+    /** The chosen start in the salon's time zone; date and time are validated formats by now. */
+    public function start(): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat('Y-m-d H:i', $this->string('date').' '.$this->string('time'));
     }
 }

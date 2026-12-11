@@ -5,11 +5,21 @@ declare(strict_types=1);
 namespace App\Features\Calendar;
 
 use App\Http\Rules\ExistsInTenant;
+use App\Models\Appointment;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 final class MoveAppointmentRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        $appointment = $this->route('appointment');
+
+        return $appointment instanceof Appointment && Gate::allows('move', $appointment);
+    }
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
@@ -29,5 +39,11 @@ final class MoveAppointmentRequest extends FormRequest
             'time.required' => 'Wybierz godzinę z listy wolnych terminów.',
             'time.date_format' => 'Wybierz godzinę z listy wolnych terminów.',
         ];
+    }
+
+    /** The chosen start in the salon's time zone; date and time are validated formats by now. */
+    public function start(): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat('Y-m-d H:i', $this->string('date').' '.$this->string('time'));
     }
 }

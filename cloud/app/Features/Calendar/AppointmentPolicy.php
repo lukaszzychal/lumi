@@ -14,6 +14,18 @@ use App\Models\User;
  */
 final class AppointmentPolicy
 {
+    /** The salon calendar and booking: everybody at the front desk (reception, managers, the owner). */
+    public function useCalendar(User $user): bool
+    {
+        return $user->role?->managesFrontDesk() === true;
+    }
+
+    /** "Mój dzień": people who take appointments. */
+    public function viewOwnDay(User $user): bool
+    {
+        return $user->role?->takesAppointments() === true;
+    }
+
     public function view(User $user, Appointment $appointment): bool
     {
         if ($user->role === Role::Stylist) {
@@ -25,12 +37,12 @@ final class AppointmentPolicy
 
     public function book(User $user, int $salonId): bool
     {
-        return $user->role?->managesFrontDesk() === true && $user->canSeeSalon($salonId);
+        return $this->useCalendar($user) && $user->canSeeSalon($salonId);
     }
 
     public function move(User $user, Appointment $appointment): bool
     {
-        return $user->role?->managesFrontDesk() === true && $user->canSeeSalon($appointment->salon_id);
+        return $this->book($user, $appointment->salon_id);
     }
 
     public function cancel(User $user, Appointment $appointment): bool

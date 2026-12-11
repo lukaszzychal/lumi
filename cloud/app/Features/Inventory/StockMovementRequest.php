@@ -7,11 +7,19 @@ namespace App\Features\Inventory;
 use App\Http\Rules\ExistsInTenant;
 use App\Models\Product;
 use App\Models\Salon;
+use App\Models\StockLevel;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 final class StockMovementRequest extends FormRequest
 {
+    /** Who records stock at all; the salon in the form is checked after validation. */
+    public function authorize(): bool
+    {
+        return Gate::allows('viewAny', StockLevel::class);
+    }
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {

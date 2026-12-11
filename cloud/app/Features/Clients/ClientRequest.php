@@ -6,12 +6,22 @@ namespace App\Features\Clients;
 
 use App\Domain\Messaging\PhoneNumber;
 use App\Http\Rules\ExistsInTenant;
+use App\Models\Client;
 use App\Models\Salon;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 final class ClientRequest extends FormRequest
 {
+    /** The client on the route, or adding one at all; the salon picked in the form is checked after validation. */
+    public function authorize(): bool
+    {
+        $client = $this->route('client');
+
+        return $client instanceof Client ? Gate::allows('update', $client) : Gate::allows('create', Client::class);
+    }
+
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {

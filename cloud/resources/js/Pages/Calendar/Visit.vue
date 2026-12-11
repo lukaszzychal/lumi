@@ -7,18 +7,19 @@ import StatusBadge from '@/Components/StatusBadge.vue';
 import SlotPicker from '@/Components/SlotPicker.vue';
 import type { Option, Visit } from '@/types';
 import { formatLongDay } from '@/format';
+import { useCalendarRules } from '@/calendarRules';
 
 defineOptions({ layout: AppLayout });
 
 const props = defineProps<{
     visit: Visit & { salon: string; salonId: number; notes: string | null; clientId: number; clientPhone: string | null };
     stylists: Option[];
-    today: string;
     back: { href: string; label: string };
     can: { move: boolean; cancel: boolean; close: boolean; seeClient: boolean };
 }>();
 
-const move = useForm({ stylist_id: props.visit.stylistId, date: props.visit.date < props.today ? props.today : props.visit.date, time: null as string | null });
+const { today } = useCalendarRules();
+const move = useForm({ stylist_id: props.visit.stylistId, date: props.visit.date < today.value ? today.value : props.visit.date, time: null as string | null });
 const moveQuery = computed(() => ({ wizyta: props.visit.id, data: move.date, stylistka: move.stylist_id }));
 
 function close(status: 'completed' | 'no_show' | 'cancelled'): void {

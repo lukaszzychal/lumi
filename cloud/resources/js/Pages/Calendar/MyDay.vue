@@ -7,13 +7,14 @@ import StatusBadge from '@/Components/StatusBadge.vue';
 import SunArc from '@/Components/SunArc.vue';
 import type { Visit } from '@/types';
 import { addDays, formatLongDay } from '@/format';
+import { useCalendarRules } from '@/calendarRules';
 
 defineOptions({ layout: AppLayout });
 
 const props = defineProps<{ date: string; visits: (Visit & { clientNotes: string | null })[]; bookedMinutes: number }>();
 
 const hours = computed(() => `${Math.floor(props.bookedMinutes / 60)} h ${props.bookedMinutes % 60} min`);
-const today = new Date().toISOString().slice(0, 10);
+const { today } = useCalendarRules();
 
 function close(id: number, status: 'completed' | 'no_show'): void {
     router.post(`/wizyty/${id}/wynik`, { status }, { preserveScroll: true });
