@@ -32,7 +32,7 @@ final class SalonController extends Controller
                 'name' => $s->name,
                 'street' => $s->street,
                 'city' => $s->city,
-                'phone' => $s->phone,
+                'phone' => $s->phoneNumber()->display(),
                 'staff' => $s->staff_count,
                 'hours' => $s->openingHours()->toArray(),
                 'canEdit' => Gate::allows('update', $s),

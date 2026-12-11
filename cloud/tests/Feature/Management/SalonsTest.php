@@ -25,6 +25,7 @@ it('lets the owner add a salon with opening hours', function () {
 
     $salon = Salon::query()->withoutGlobalScopes()->where('name', 'Lumi Wola')->sole();
     expect($salon->tenant_id)->toBe($c->tenant->id)
+        ->and($salon->phone)->toBe('+48226001020')
         ->and($salon->openingHours()->toArray()[1])->toBe(['09:00', '19:00'])
         ->and($salon->openingHours()->toArray()[7])->toBeNull();
 });

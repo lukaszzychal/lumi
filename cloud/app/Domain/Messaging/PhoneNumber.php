@@ -6,7 +6,7 @@ namespace App\Domain\Messaging;
 
 use InvalidArgumentException;
 
-/** Polish mobile number normalised to E.164 (+48 and nine digits). */
+/** Polish phone number (mobile or landline) normalised to E.164: +48 and nine digits. Stored that way, displayed on read. */
 final readonly class PhoneNumber
 {
     private function __construct(public string $e164) {}
@@ -37,12 +37,21 @@ final readonly class PhoneNumber
         }
     }
 
-    /** "+48 601 234 567", how people read it. */
+    /** How people read it: mobiles "+48 601 234 567", landlines with the area code "+48 22 412 30 10". */
     public function display(): string
     {
         $n = substr($this->e164, 3);
+        if (! $this->isMobile()) {
+            return '+48 '.substr($n, 0, 2).' '.substr($n, 2, 3).' '.substr($n, 5, 2).' '.substr($n, 7, 2);
+        }
 
         return '+48 '.substr($n, 0, 3).' '.substr($n, 3, 3).' '.substr($n, 6, 3);
+    }
+
+    /** Polish mobile numbers start with 4–8 after the country code; others are landlines with a two-digit area code. */
+    private function isMobile(): bool
+    {
+        return in_array($this->e164[3], ['4', '5', '6', '7', '8'], true);
     }
 
     /** Masked for lists, the full number stays on the client's card. */

@@ -46,3 +46,8 @@ it('counts SMS parts, shorter for Polish letters', function () {
         ->and((new SmsMessage($to, str_repeat('ą', 70)))->parts())->toBe(1)
         ->and((new SmsMessage($to, str_repeat('ą', 71)))->parts())->toBe(2);
 });
+
+it('reads a landline with its area code and a mobile in threes', function () {
+    expect(PhoneNumber::fromInput('22 412 30 10')->display())->toBe('+48 22 412 30 10')
+        ->and(PhoneNumber::fromInput('601234567')->display())->toBe('+48 601 234 567');
+});

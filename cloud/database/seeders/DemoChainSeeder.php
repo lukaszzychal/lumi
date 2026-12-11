@@ -40,16 +40,16 @@ class DemoChainSeeder extends Seeder
         $this->now = CarbonImmutable::now();
 
         $lumi = $this->chain('Studio Lumi', 'studio-lumi', Plan::Chain, true, [
-            ['name' => 'Lumi Mokotów', 'street' => 'ul. Puławska 112', 'phone' => '22 412 30 10', 'priceFactor' => 1.1, 'hours' => self::hours('09:00', '20:00', '09:00', '16:00')],
-            ['name' => 'Lumi Żoliborz', 'street' => 'ul. Słowackiego 27', 'phone' => '22 412 30 20', 'priceFactor' => 1.0, 'hours' => self::hours('09:00', '20:00', '09:00', '15:00')],
-            ['name' => 'Lumi Praga', 'street' => 'ul. Ząbkowska 14', 'phone' => '22 412 30 30', 'priceFactor' => 0.9, 'hours' => self::hours('10:00', '19:00', '09:00', '15:00', mondayClosed: true)],
+            ['name' => 'Lumi Mokotów', 'street' => 'ul. Puławska 112', 'phone' => '+48224123010', 'priceFactor' => 1.1, 'hours' => self::hours('09:00', '20:00', '09:00', '16:00')],
+            ['name' => 'Lumi Żoliborz', 'street' => 'ul. Słowackiego 27', 'phone' => '+48224123020', 'priceFactor' => 1.0, 'hours' => self::hours('09:00', '20:00', '09:00', '15:00')],
+            ['name' => 'Lumi Praga', 'street' => 'ul. Ząbkowska 14', 'phone' => '+48224123030', 'priceFactor' => 0.9, 'hours' => self::hours('10:00', '19:00', '09:00', '15:00', mondayClosed: true)],
         ]);
         $this->lumiTeam($lumi);
         $this->history($lumi, clientsPerSalon: 140);
 
         $lipa = $this->chain('Fryzjernia Pod Lipą', 'pod-lipa', Plan::Salon, false, [
-            ['name' => 'Pod Lipą Bałuty', 'street' => 'ul. Limanowskiego 61', 'phone' => '42 630 11 22', 'priceFactor' => 0.8, 'hours' => self::hours('09:00', '18:00', '09:00', '14:00'), 'city' => 'Łódź'],
-            ['name' => 'Pod Lipą Widzew', 'street' => 'ul. Rokicińska 40', 'phone' => '42 630 11 33', 'priceFactor' => 0.8, 'hours' => self::hours('09:00', '18:00', null, null), 'city' => 'Łódź'],
+            ['name' => 'Pod Lipą Bałuty', 'street' => 'ul. Limanowskiego 61', 'phone' => '+48426301122', 'priceFactor' => 0.8, 'hours' => self::hours('09:00', '18:00', '09:00', '14:00'), 'city' => 'Łódź'],
+            ['name' => 'Pod Lipą Widzew', 'street' => 'ul. Rokicińska 40', 'phone' => '+48426301133', 'priceFactor' => 0.8, 'hours' => self::hours('09:00', '18:00', null, null), 'city' => 'Łódź'],
         ]);
         $this->smallTeam($lipa);
         $this->history($lipa, clientsPerSalon: 50);

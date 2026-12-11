@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Messaging\PhoneNumber;
 use App\Domain\Scheduling\OpeningHours;
 use App\Tenancy\BelongsToTenant;
 use Database\Factories\SalonFactory;
@@ -32,6 +33,11 @@ class Salon extends Model
     protected function casts(): array
     {
         return ['opening_hours' => 'array'];
+    }
+
+    public function phoneNumber(): PhoneNumber
+    {
+        return PhoneNumber::fromInput($this->phone);
     }
 
     public function openingHours(): OpeningHours

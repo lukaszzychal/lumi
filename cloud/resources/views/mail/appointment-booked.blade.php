@@ -14,7 +14,7 @@ Zapisaliśmy wizytę w salonie **{{ $visit->salon->name }}**:
 | Adres | {{ $visit->salon->street }}, {{ $visit->salon->city }} |
 </x-mail::table>
 
-Zmiana terminu lub odwołanie: zadzwoń pod {{ $visit->salon->phone }}.
+Zmiana terminu lub odwołanie: zadzwoń pod {{ $visit->salon->phoneNumber()->display() }}.
 
 {{ $visit->salon->name }}
 </x-mail::message>

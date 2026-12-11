@@ -103,7 +103,7 @@ final class SalonRequest extends FormRequest
             'name' => $this->string('name')->trim()->toString(),
             'street' => $this->string('street')->trim()->toString(),
             'city' => $this->string('city')->trim()->toString(),
-            'phone' => PhoneNumber::fromInput($this->string('phone')->toString())->display(),
+            'phone' => PhoneNumber::fromInput($this->string('phone')->toString())->e164,
         ];
     }
 

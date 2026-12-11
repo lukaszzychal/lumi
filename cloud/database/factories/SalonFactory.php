@@ -16,7 +16,7 @@ class SalonFactory extends Factory
             'name' => 'Salon '.fake()->unique()->city(),
             'street' => fake()->streetAddress(),
             'city' => 'Warszawa',
-            'phone' => '22 '.fake()->numerify('### ## ##'),
+            'phone' => '+4822'.fake()->numerify('#######'),
             'opening_hours' => self::standardHours(),
         ];
     }
