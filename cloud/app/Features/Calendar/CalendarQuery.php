@@ -23,12 +23,12 @@ final class CalendarQuery
     public static function salon(User $user, ?int $requested): Salon
     {
         if ($requested !== null && $user->canSeeSalon($requested)) {
-            return Salon::query()->findOrFail($requested);
+            return Salon::query()->open()->findOrFail($requested);
         }
         if ($user->salon_id !== null) {
-            return Salon::query()->findOrFail($user->salon_id);
+            return Salon::query()->open()->findOrFail($user->salon_id);
         }
 
-        return Salon::query()->orderBy('name')->firstOrFail();
+        return Salon::query()->open()->orderBy('name')->firstOrFail();
     }
 }

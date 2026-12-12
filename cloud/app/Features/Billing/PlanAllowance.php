@@ -14,7 +14,7 @@ final class PlanAllowance
 {
     public function salons(Tenant $tenant): int
     {
-        return Salon::query()->where('tenant_id', $tenant->id)->count();
+        return Salon::query()->open()->where('tenant_id', $tenant->id)->count();
     }
 
     public function staff(Tenant $tenant): int

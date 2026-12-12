@@ -55,3 +55,6 @@ declare module '@inertiajs/core' {
         sharedPageProps: SharedProps;
     }
 }
+
+/** Delete-or-archive action of a row (App\Http\Removal). */
+export interface Removal { url: string; label: string; confirm: string; note: string | null; blocked: string | null }

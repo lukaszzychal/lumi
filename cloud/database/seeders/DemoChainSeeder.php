@@ -62,7 +62,7 @@ class DemoChainSeeder extends Seeder
         foreach ($salons as $s) {
             DB::table('salons')->insert([
                 'tenant_id' => $tenant->id, 'name' => $s['name'], 'street' => $s['street'], 'city' => $s['city'] ?? 'Warszawa',
-                'phone' => $s['phone'], 'opening_hours' => json_encode($s['hours']), 'created_at' => $this->now, 'updated_at' => $this->now,
+                'phone' => $s['phone'], 'opening_hours' => json_encode($s['hours']), 'is_demo' => $demo, 'created_at' => $this->now, 'updated_at' => $this->now,
             ]);
         }
         $this->catalogue($tenant, collect($salons)->pluck('priceFactor', 'name')->all());
@@ -125,8 +125,12 @@ class DemoChainSeeder extends Seeder
         foreach ($products as $sku => [$name, $brand, $unit, $cost, $retail]) {
             DB::table('products')->insert([
                 'tenant_id' => $tenant->id, 'name' => $name, 'brand' => $brand, 'sku' => $sku, 'unit' => $unit,
-                'unit_cost_grosz' => $cost, 'retail_price_grosz' => $retail, 'created_at' => $this->now, 'updated_at' => $this->now,
+                'unit_cost_grosz' => $cost, 'retail_price_grosz' => $retail, 'category' => self::productCategory($sku),
+                'created_at' => $this->now, 'updated_at' => $this->now,
             ]);
+        }
+        foreach (array_unique(array_column($services, 0)) as $category) {
+            DB::table('service_categories')->insert(['tenant_id' => $tenant->id, 'name' => $category, 'created_at' => $this->now, 'updated_at' => $this->now]);
         }
         $productIds = DB::table('products')->where('tenant_id', $tenant->id)->pluck('id', 'sku');
         $salons = DB::table('salons')->where('tenant_id', $tenant->id)->pluck('id', 'name');
@@ -145,6 +149,16 @@ class DemoChainSeeder extends Seeder
                 DB::table('service_consumables')->insert(['tenant_id' => $tenant->id, 'service_id' => $serviceId, 'product_id' => $productIds[$sku], 'quantity' => $quantity]);
             }
         }
+    }
+
+    private static function productCategory(string $sku): string
+    {
+        return match (true) {
+            str_starts_with($sku, 'R-') => 'Sprzedaż',
+            str_starts_with($sku, 'KF'), str_starts_with($sku, 'OX'), str_starts_with($sku, 'BL') => 'Koloryzacja',
+            str_starts_with($sku, 'TS') => 'Stylizacja',
+            default => 'Pielęgnacja',
+        };
     }
 
     private function lumiTeam(Tenant $tenant): void

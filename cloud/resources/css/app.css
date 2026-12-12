@@ -260,3 +260,5 @@ dl.facts dd { margin: 0; }
 .credentials dd { margin: 0; overflow-wrap: anywhere; }
 .credentials p { font-size: 14px; margin: 0; }
 .disabled-reason { font-size: 13px; color: var(--text-2); }
+.remove { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 260px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }

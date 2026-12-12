@@ -2,6 +2,7 @@
 
 use App\Models\Appointment;
 use App\Models\ReportExport;
+use App\Models\ServiceCategory;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +18,9 @@ function foreignIds(DemoChain $b): array
         $visit = Appointment::factory()->visit($b->offer, $b->stylist, $b->client, now()->addDays(2)->setTime(10, 0)->toImmutable())->create();
         $export = ReportExport::create(['user_id' => $b->owner->id, 'kind' => 'visits', 'period_from' => '2026-12-01', 'period_to' => '2026-12-07', 'status' => 'ready', 'path' => 'exports/x.csv']);
 
-        return ['appointment' => $visit->id, 'client' => $b->client->id, 'product' => $b->product->id, 'offer' => $b->offer->id, 'export' => $export->id,
+        $category = ServiceCategory::query()->firstOrFail();
+
+        return ['category' => $category->id, 'appointment' => $visit->id, 'client' => $b->client->id, 'product' => $b->product->id, 'offer' => $b->offer->id, 'export' => $export->id,
             'service' => $b->offer->service_id, 'member' => $b->stylist->id, 'salon' => $b->salon->id];
     });
 }
@@ -27,7 +30,7 @@ function parameterisedRoutes(array $ids, DemoChain $a): array
 {
     return [
         ['GET', "/wizyty/{$ids['appointment']}", []],
-        ['PUT', "/wizyty/{$ids['appointment']}/termin", ['stylist_id' => $a->stylist->id, 'date' => now()->addDays(3)->format('Y-m-d'), 'time' => '10:00']],
+        ['PUT', "/wizyty/{$ids['appointment']}", ['stylist_id' => $a->stylist->id, 'date' => now()->addDays(3)->format('Y-m-d'), 'time' => '10:00']],
         ['POST', "/wizyty/{$ids['appointment']}/wynik", ['status' => 'cancelled']],
         ['GET', "/klienci/{$ids['client']}", []],
         ['PUT', "/klienci/{$ids['client']}", ['salon_id' => $a->salon->id, 'first_name' => 'X', 'last_name' => 'Y']],
@@ -37,6 +40,20 @@ function parameterisedRoutes(array $ids, DemoChain $a): array
         ['PUT', "/zespol/{$ids['member']}", ['name' => 'X', 'email' => 'x@example.com', 'role' => 'stylist', 'salon_id' => $a->salon->id]],
         ['PUT', "/salony/{$ids['salon']}", ['name' => 'X']],
         ['GET', "/raporty/eksporty/{$ids['export']}/pobierz", []],
+        ['DELETE', "/raporty/eksporty/{$ids['export']}", []],
+        ['DELETE', "/wizyty/{$ids['appointment']}", []],
+        ['DELETE', "/klienci/{$ids['client']}", []],
+        ['PUT', "/magazyn/produkty/{$ids['product']}", ['name' => 'X', 'brand' => 'X', 'sku' => 'X', 'category' => 'X', 'unit' => 'ml', 'unit_cost_zl' => 1]],
+        ['PUT', "/magazyn/produkty/{$ids['product']}/progi", ['thresholds' => [$a->salon->id => 1]]],
+        ['DELETE', "/magazyn/produkty/{$ids['product']}", []],
+        ['POST', "/magazyn/produkty/{$ids['product']}/przywroc", []],
+        ['DELETE', "/uslugi/{$ids['offer']}", []],
+        ['DELETE', "/uslugi/katalog/{$ids['service']}", []],
+        ['PUT', "/uslugi/kategorie/{$ids['category']}", ['name' => 'X']],
+        ['DELETE', "/uslugi/kategorie/{$ids['category']}", []],
+        ['DELETE', "/zespol/{$ids['member']}", []],
+        ['DELETE', "/salony/{$ids['salon']}", []],
+        ['POST', "/salony/{$ids['salon']}/otworz", []],
     ];
 }
 
@@ -56,7 +73,7 @@ it('answers 404 to chain A for every id of chain B', function () {
 
 it('covers every route that has a parameter', function () {
     $a = DemoChain::create();
-    $covered = collect(parameterisedRoutes(array_fill_keys(['appointment', 'client', 'product', 'offer', 'export', 'service', 'member', 'salon'], 1), $a))
+    $covered = collect(parameterisedRoutes(array_fill_keys(['category', 'appointment', 'client', 'product', 'offer', 'export', 'service', 'member', 'salon'], 1), $a))
         ->map(fn ($call) => $call[0].' '.preg_replace('/\d+/', '{}', $call[1]))
         ->unique()->sort()->values()->all();
 
@@ -85,7 +102,7 @@ it('does not let a platform admin into the tenant app, nor a member into /admin'
     $a = DemoChain::create();
     $admin = User::factory()->platformAdmin()->create();
 
-    $this->actingAs($admin)->get('/kalendarz')->assertForbidden();
+    $this->actingAs($admin)->get('/kalendarz')->assertRedirect('/admin');
     $this->actingAs($a->owner)->get('/admin')->assertForbidden();
 });
 

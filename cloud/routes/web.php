@@ -9,10 +9,12 @@ use App\Features\Calendar\FreeSlotsController;
 use App\Features\Clients\ClientController;
 use App\Features\Dashboard\DashboardController;
 use App\Features\Inventory\InventoryController;
+use App\Features\Inventory\ProductController;
 use App\Features\Messaging\SmsOutboxController;
 use App\Features\Notifications\NotificationController;
 use App\Features\Reports\ReportController;
 use App\Features\Salons\SalonController;
+use App\Features\Services\CategoryController;
 use App\Features\Services\ServiceController;
 use App\Features\Team\TeamController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +43,7 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/klienci/{client}', [ClientController::class, 'show']);
 
     Route::get('/magazyn', [InventoryController::class, 'index']);
+    Route::get('/magazyn/produkty', [ProductController::class, 'index']);
     Route::get('/magazyn/produkty/{product}', [InventoryController::class, 'history']);
 
     Route::get('/raporty', [ReportController::class, 'index']);
@@ -56,21 +59,37 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
 
     Route::middleware('throttle:writes')->group(function (): void {
         Route::post('/wizyty', [AppointmentController::class, 'store']);
-        Route::put('/wizyty/{appointment}/termin', [AppointmentController::class, 'move']);
+        Route::put('/wizyty/{appointment}', [AppointmentController::class, 'update']);
+        Route::delete('/wizyty/{appointment}', [AppointmentController::class, 'destroy']);
         Route::post('/wizyty/{appointment}/wynik', [AppointmentController::class, 'close']);
         Route::post('/klienci', [ClientController::class, 'store']);
         Route::put('/klienci/{client}', [ClientController::class, 'update']);
+        Route::delete('/klienci/{client}', [ClientController::class, 'destroy']);
         Route::post('/magazyn/ruchy', [InventoryController::class, 'store']);
-        Route::put('/magazyn/prog', [InventoryController::class, 'threshold']);
+        Route::post('/magazyn/produkty', [ProductController::class, 'store']);
+        Route::put('/magazyn/produkty/{product}', [ProductController::class, 'update']);
+        Route::put('/magazyn/produkty/{product}/progi', [ProductController::class, 'thresholds']);
+        Route::delete('/magazyn/produkty/{product}', [ProductController::class, 'destroy']);
+        Route::post('/magazyn/produkty/{product}/przywroc', [ProductController::class, 'restore']);
         Route::post('/raporty/eksporty', [ReportController::class, 'export'])->middleware('throttle:exports');
         Route::post('/uslugi', [ServiceController::class, 'store']);
         Route::put('/uslugi/katalog/{service}', [ServiceController::class, 'updateCatalogue']);
         Route::put('/uslugi/{offer}', [ServiceController::class, 'update']);
+        Route::delete('/uslugi/{offer}', [ServiceController::class, 'removeOffer']);
+        Route::delete('/uslugi/katalog/{service}', [ServiceController::class, 'destroyCatalogue']);
+        Route::post('/uslugi/kategorie', [CategoryController::class, 'store']);
+        Route::put('/uslugi/kategorie/{category}', [CategoryController::class, 'update']);
+        Route::delete('/uslugi/kategorie/{category}', [CategoryController::class, 'destroy']);
         Route::post('/zespol', [TeamController::class, 'store']);
         Route::put('/zespol/{member}', [TeamController::class, 'update']);
+        Route::delete('/zespol/{member}', [TeamController::class, 'destroy']);
         Route::post('/salony', [SalonController::class, 'store']);
         Route::put('/salony/{salon}', [SalonController::class, 'update']);
+        Route::delete('/salony/{salon}', [SalonController::class, 'destroy']);
+        Route::post('/salony/{salon}/otworz', [SalonController::class, 'reopen']);
         Route::post('/powiadomienia/przeczytane', [NotificationController::class, 'readAll']);
+        Route::delete('/powiadomienia/przeczytane', [NotificationController::class, 'deleteRead']);
+        Route::delete('/raporty/eksporty/{export}', [ReportController::class, 'destroyExport']);
         Route::post('/abonament/checkout', [BillingController::class, 'checkout']);
         Route::post('/abonament/portal', [BillingController::class, 'portal']);
     });

@@ -40,7 +40,7 @@ final class CalendarController extends Controller
 
         return Inertia::render('Calendar/Day', [
             'salon' => ['id' => $salon->id, 'name' => $salon->name],
-            'salons' => $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']),
+            'salons' => $user->limitToVisibleSalons(Salon::query()->open(), 'id')->orderBy('name')->get(['id', 'name']),
             'date' => $date->format('Y-m-d'),
             'hours' => $salon->openingHours()->forDay($date->toDateTimeImmutable()),
             'stylists' => $stylists,

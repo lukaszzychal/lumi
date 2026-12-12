@@ -7,7 +7,10 @@ namespace App\Models;
 use App\Domain\Messaging\PhoneNumber;
 use App\Domain\Scheduling\OpeningHours;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Database\Factories\SalonFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $city
  * @property string $phone
  * @property array<int, array{0: string, 1: string}|null> $opening_hours
+ * @property CarbonImmutable|null $closed_at
+ * @property bool $is_demo
  */
 class Salon extends Model
 {
@@ -30,9 +35,27 @@ class Salon extends Model
 
     protected $fillable = ['name', 'street', 'city', 'phone', 'opening_hours'];
 
+    protected $attributes = ['closed_at' => null, 'is_demo' => false];
+
     protected function casts(): array
     {
-        return ['opening_hours' => 'array'];
+        return ['opening_hours' => 'array', 'closed_at' => 'immutable_datetime', 'is_demo' => 'boolean'];
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closed_at !== null;
+    }
+
+    /**
+     * Salons that still work: closed ones keep their history but leave calendars, forms and plan counts.
+     *
+     * @param  Builder<Salon>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->whereNull('closed_at');
     }
 
     public function phoneNumber(): PhoneNumber
