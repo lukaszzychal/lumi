@@ -8,9 +8,11 @@ use App\Domain\Scheduling\AppointmentStatus;
 use App\Domain\Shared\Money;
 use App\Http\Controllers\Controller;
 use App\Http\Present;
+use App\Http\Removal;
 use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\SalonService;
+use App\Models\SmsMessage;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -92,9 +94,14 @@ final class AppointmentController extends Controller
                 'clientPhone' => $appointment->client->phoneNumber()?->display(),
             ],
             'stylists' => User::stylistsOf($appointment->salon_id)->get(['id', 'name']),
+            'offers' => $open ? $this->offers($appointment->salon_id) : [],
+            'offerId' => SalonService::query()->where('salon_id', $appointment->salon_id)->where('service_id', $appointment->service_id)->value('id'),
+            'removal' => Gate::allows('delete', $appointment)
+                ? Removal::delete("/wizyty/{$appointment->id}", 'tę odwołaną wizytę')->blockedBy(self::deletionBlockedBecause($appointment))->toArray()
+                : null,
             'back' => $this->backTo($user, $appointment),
             'can' => [
-                'move' => $open && Gate::allows('move', $appointment),
+                'edit' => $open && Gate::allows('move', $appointment),
                 'cancel' => $open && Gate::allows('cancel', $appointment),
                 'close' => $open && Gate::allows('close', $appointment),
                 'seeClient' => Gate::allows('view', $appointment->client),
@@ -102,12 +109,39 @@ final class AppointmentController extends Controller
         ]);
     }
 
-    public function move(MoveAppointmentRequest $request, Appointment $appointment): RedirectResponse
+    /** Edit a booked visit: service, stylist, time (from the slot picker) and note. */
+    public function update(MoveAppointmentRequest $request, Appointment $appointment): RedirectResponse
     {
         $stylist = User::query()->findOrFail($request->integer('stylist_id'));
-        $this->rejectionsAsErrors(fn () => $this->book->move($appointment, $stylist, $request->start()));
+        $offer = $request->filled('salon_service_id')
+            ? SalonService::query()->findOrFail($request->integer('salon_service_id'))
+            : SalonService::query()->where('salon_id', $appointment->salon_id)->where('service_id', $appointment->service_id)->firstOrFail();
+        $notes = $request->has('notes') ? $request->input('notes') : $appointment->notes;
+        $this->rejectionsAsErrors(fn () => $this->book->change($appointment, $offer, $stylist, $request->start(), $notes === null ? null : (string) $notes));
 
-        return back()->with('success', 'Wizyta przeniesiona.');
+        return back()->with('success', 'Zapisano zmiany wizyty.');
+    }
+
+    /** Only a cancelled visit without SMS history may disappear; everything else is history. */
+    public function destroy(Appointment $appointment): RedirectResponse
+    {
+        Gate::authorize('delete', $appointment);
+        $blocked = self::deletionBlockedBecause($appointment);
+        if ($blocked !== null) {
+            return back()->with('error', $blocked);
+        }
+        $appointment->delete();
+
+        return redirect('/kalendarz?salon='.$appointment->salon_id.'&data='.Present::date($appointment->starts_at))->with('success', 'Usunięto odwołaną wizytę.');
+    }
+
+    private static function deletionBlockedBecause(Appointment $appointment): ?string
+    {
+        return match (true) {
+            $appointment->status !== AppointmentStatus::Cancelled => 'Usunąć można tylko odwołaną wizytę; pozostałe są historią salonu (raporty, magazyn).',
+            SmsMessage::query()->where('appointment_id', $appointment->id)->exists() => 'Do tej wizyty wysłano SMS, więc zostaje w historii.',
+            default => null,
+        };
     }
 
     public function close(Request $request, Appointment $appointment): RedirectResponse

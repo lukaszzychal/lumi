@@ -50,25 +50,32 @@ final class AppointmentBook
         });
     }
 
-    public function move(Appointment $appointment, User $stylist, CarbonImmutable $start): Appointment
+    /**
+     * Edits a booked visit: service (same salon), stylist, start and note. The price follows the new service;
+     * the duration too. A moved visit gets a fresh reminder.
+     */
+    public function change(Appointment $appointment, SalonService $offer, User $stylist, CarbonImmutable $start, ?string $notes): Appointment
     {
         $this->assertStillBooked($appointment);
-        $range = TimeRange::startingAt($start->toDateTimeImmutable(), $appointment->timeRange()->minutes());
-        $offer = SalonService::query()
-            ->where('salon_id', $appointment->salon_id)
-            ->where('service_id', $appointment->service_id)
-            ->firstOrFail();
+        if ($offer->salon_id !== $appointment->salon_id) {
+            throw new BookingRejected(['Usługa musi być z tego samego salonu.']);
+        }
+        $range = TimeRange::startingAt($start->toDateTimeImmutable(), $offer->duration_minutes);
         $this->assertBookable($offer, $stylist, $range, $appointment);
 
-        return $this->guardOverlap(function () use ($appointment, $stylist, $range): Appointment {
+        return $this->guardOverlap(function () use ($appointment, $offer, $stylist, $range, $notes): Appointment {
             // Locked and checked again: a "Zakończona" clicked meanwhile must not be rescheduled.
             $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
             $this->assertStillBooked($locked);
+            $moved = ! $locked->starts_at->equalTo($range->start);
             $locked->forceFill([
+                'service_id' => $offer->service_id,
+                'price_grosz' => $offer->price_grosz,
                 'stylist_id' => $stylist->id,
                 'starts_at' => CarbonImmutable::instance($range->start),
                 'ends_at' => CarbonImmutable::instance($range->end),
-                'reminder_claimed_at' => null, // a moved visit deserves a fresh reminder
+                'notes' => $notes,
+                'reminder_claimed_at' => $moved ? null : $locked->reminder_claimed_at,
             ])->save();
             $appointment->setRawAttributes($locked->getAttributes(), true);
 
@@ -76,10 +83,21 @@ final class AppointmentBook
         });
     }
 
+    /** Same service and note, another stylist or time. */
+    public function move(Appointment $appointment, User $stylist, CarbonImmutable $start): Appointment
+    {
+        $offer = SalonService::query()
+            ->where('salon_id', $appointment->salon_id)
+            ->where('service_id', $appointment->service_id)
+            ->firstOrFail();
+
+        return $this->change($appointment, $offer, $stylist, $start, $appointment->notes);
+    }
+
     private function assertStillBooked(Appointment $appointment): void
     {
         if ($appointment->status !== AppointmentStatus::Booked) {
-            throw new BookingRejected(['Można przenieść tylko umówioną wizytę.']);
+            throw new BookingRejected(['Można zmienić tylko umówioną wizytę.']);
         }
     }
 

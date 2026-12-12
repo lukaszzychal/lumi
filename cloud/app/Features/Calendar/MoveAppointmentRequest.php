@@ -6,6 +6,7 @@ namespace App\Features\Calendar;
 
 use App\Http\Rules\ExistsInTenant;
 use App\Models\Appointment;
+use App\Models\SalonService;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,7 +25,9 @@ final class MoveAppointmentRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'salon_service_id' => ['nullable', 'integer', new ExistsInTenant(SalonService::class, 'Wybierz usługę.')],
             'stylist_id' => ['required', 'integer', new ExistsInTenant(User::class, 'Wybierz stylistkę.')],
+            'notes' => ['nullable', 'string', 'max:1000'],
             'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'time' => ['required', 'date_format:H:i'],
         ];

@@ -97,11 +97,11 @@ test('manager moves a visit to a free slot on another day', async ({ page }) => 
 
     await page.goto(`/kalendarz?data=${day}`);
     await page.locator('.cal a.cal-visit').first().click();
-    const move = page.getByRole('region', { name: 'Przenieś' });
+    const move = page.getByRole('region', { name: 'Edytuj wizytę' });
     await move.getByLabel('Dzień').fill(freeDay(18));
     await move.getByRole('radio').nth(2).check();
-    await move.getByRole('button', { name: 'Przenieś wizytę' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Wizyta przeniesiona' })).toBeVisible();
+    await move.getByRole('button', { name: 'Zapisz zmiany' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Zapisano zmiany wizyty' })).toBeVisible();
     expect(errors).toEqual([]);
 });
 

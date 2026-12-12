@@ -81,10 +81,10 @@ it('moves a visit and refuses to move it onto another one', function () {
     $b = Appointment::factory()->visit($this->chain->offer, $this->chain->stylist, $this->chain->client, $start->addHours(2))->create();
 
     $this->actingAs($this->chain->reception)
-        ->put("/wizyty/{$a->id}/termin", ['stylist_id' => $this->chain->stylist->id, 'date' => $start->format('Y-m-d'), 'time' => '15:00'])
+        ->put("/wizyty/{$a->id}", ['stylist_id' => $this->chain->stylist->id, 'date' => $start->format('Y-m-d'), 'time' => '15:00'])
         ->assertSessionHasNoErrors();
     $this->actingAs($this->chain->reception)
-        ->put("/wizyty/{$a->id}/termin", ['stylist_id' => $this->chain->stylist->id, 'date' => $start->format('Y-m-d'), 'time' => '12:30'])
+        ->put("/wizyty/{$a->id}", ['stylist_id' => $this->chain->stylist->id, 'date' => $start->format('Y-m-d'), 'time' => '12:30'])
         ->assertSessionHasErrors('time');
 
     expect($a->fresh()->starts_at->timezone(config('app.timezone'))->format('H:i'))->toBe('15:00')

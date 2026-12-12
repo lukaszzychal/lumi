@@ -36,7 +36,10 @@ final class FreeSlotsController extends Controller
             $appointment = Appointment::query()->findOrFail((int) $data['wizyta']);
             Gate::authorize('move', $appointment);
             $salon = $appointment->salon;
-            $minutes = $appointment->timeRange()->minutes();
+            // Editing the visit with another service: that service's duration, the visit itself does not block.
+            $minutes = isset($data['usluga'])
+                ? SalonService::query()->where('salon_id', $salon->id)->findOrFail((int) $data['usluga'])->duration_minutes
+                : $appointment->timeRange()->minutes();
             $ignore = $appointment->id;
         } else {
             $offer = SalonService::query()->with('salon')->findOrFail((int) $data['usluga']);

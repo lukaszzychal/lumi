@@ -50,6 +50,12 @@ final class AppointmentPolicy
         return $this->move($user, $appointment);
     }
 
+    /** Deleting a cancelled visit: whoever runs the salon (owner, its manager). */
+    public function delete(User $user, Appointment $appointment): bool
+    {
+        return $user->role?->runsSalon() === true && $user->canSeeSalon($appointment->salon_id);
+    }
+
     /** Stylists close their own visits (done or no-show); the desk can close any visit in its salon. */
     public function close(User $user, Appointment $appointment): bool
     {
