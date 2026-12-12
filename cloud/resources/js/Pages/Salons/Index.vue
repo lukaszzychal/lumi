@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import RemoveButton from '@/Components/RemoveButton.vue';
+import type { Removal } from '@/types';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import { useCalendarRules } from '@/calendarRules';
@@ -10,7 +12,7 @@ defineOptions({ layout: AppLayout });
 const { gridMinutes } = useCalendarRules();
 
 type Week = Record<string, [string, string] | null>;
-interface SalonRow { id: number; name: string; street: string; city: string; phone: string; staff: number; hours: Week; canEdit: boolean }
+interface SalonRow { id: number; name: string; street: string; city: string; phone: string; staff: number; hours: Week; canEdit: boolean; closed: boolean; demo: boolean; canReopen: boolean; removal: Removal | null }
 
 defineProps<{
     salons: SalonRow[];
@@ -107,11 +109,16 @@ function hourError(day: number): string | undefined {
     </form>
 
     <div class="grid two">
-        <section v-for="s in salons" :key="s.id" class="card" :aria-labelledby="`salon-${s.id}`">
+        <section v-for="s in salons" :key="s.id" class="card" :class="{ inactive: s.closed }" :aria-labelledby="`salon-${s.id}`">
             <div class="card-head">
                 <h2 :id="`salon-${s.id}`">{{ s.name }}</h2>
-                <button v-if="s.canEdit" type="button" class="btn btn-small" @click="show(s)">Edytuj<span class="sr-only">: {{ s.name }}</span></button>
+                <div class="row-actions">
+                    <button v-if="s.canEdit" type="button" class="btn btn-small" @click="show(s)">Edytuj<span class="sr-only">: {{ s.name }}</span></button>
+                    <RemoveButton v-if="s.removal" :removal="s.removal" :name="s.name" />
+                    <button v-if="s.canReopen" type="button" class="btn btn-small" @click="router.post(`/salony/${s.id}/otworz`, {}, { preserveScroll: true })">Otwórz ponownie<span class="sr-only">: {{ s.name }}</span></button>
+                </div>
             </div>
+            <p v-if="s.closed" class="badge">zamknięty: historia i raporty zostają</p>
             <p class="muted">{{ s.street }}, {{ s.city }} · {{ s.phone }} · {{ s.staff }} osób w zespole</p>
             <dl class="facts" style="font-size: 14px">
                 <template v-for="d in days" :key="d">

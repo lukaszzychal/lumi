@@ -31,6 +31,12 @@ final class SalonPolicy
             : Response::deny($user->tenant->plan->salonLimitMessage());
     }
 
+    /** Deleting or closing a salon, and opening a closed one again: the owner. */
+    public function delete(User $user, Salon $salon): bool
+    {
+        return $user->role === Role::Owner;
+    }
+
     public function update(User $user, Salon $salon): bool
     {
         return $user->role === Role::Owner || ($user->role === Role::Manager && $user->salon_id === $salon->id);
