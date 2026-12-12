@@ -101,4 +101,16 @@ final class ReportController extends Controller
 
         return Storage::disk('local')->download($export->path, basename($export->path), ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
+
+    /** Her own export, with its file. Exports are working files, not history, so they can simply go. */
+    public function destroyExport(ReportExport $export): RedirectResponse
+    {
+        Gate::authorize('delete-export', $export);
+        if ($export->path !== null) {
+            Storage::disk('local')->delete($export->path);
+        }
+        $export->delete();
+
+        return back()->with('success', 'Usunięto eksport.');
+    }
 }

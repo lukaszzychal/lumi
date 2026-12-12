@@ -39,4 +39,13 @@ final class NotificationController extends Controller
 
         return back();
     }
+
+    public function deleteRead(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->readNotifications()->delete();
+
+        return back()->with('success', 'Usunięto przeczytane powiadomienia.');
+    }
 }

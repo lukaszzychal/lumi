@@ -5,6 +5,10 @@ import PageHeader from '@/Components/PageHeader.vue';
 
 defineOptions({ layout: AppLayout });
 
+function deleteRead(): void {
+    if (window.confirm('Usunąć wszystkie przeczytane powiadomienia?')) router.delete('/powiadomienia/przeczytane', { preserveScroll: true });
+}
+
 defineProps<{ notifications: { id: string; text: string; url: string | null; read: boolean; at: string | null }[] }>();
 </script>
 
@@ -12,6 +16,7 @@ defineProps<{ notifications: { id: string; text: string; url: string | null; rea
     <Head title="Powiadomienia" />
     <PageHeader title="Powiadomienia">
         <button v-if="notifications.some((n) => !n.read)" type="button" class="btn" @click="router.post('/powiadomienia/przeczytane', {}, { preserveScroll: true })">Oznacz wszystkie jako przeczytane</button>
+        <button v-if="notifications.some((n) => n.read)" type="button" class="btn btn-danger" @click="deleteRead">Usuń przeczytane</button>
     </PageHeader>
     <ul v-if="notifications.length" class="visit-list">
         <li v-for="n in notifications" :key="n.id" class="card" style="padding: 12px">

@@ -18,6 +18,10 @@ onMounted(() => {
     }, 4000);
 });
 onBeforeUnmount(() => clearInterval(timer));
+
+function remove(id: number): void {
+    if (window.confirm('Usunąć ten eksport razem z plikiem?')) router.delete(`/raporty/eksporty/${id}`, { preserveScroll: true });
+}
 </script>
 
 <template>
@@ -27,7 +31,7 @@ onBeforeUnmount(() => clearInterval(timer));
     </PageHeader>
     <div v-if="exports.length" class="card table-wrap" style="padding: 0" aria-live="polite">
         <table class="stack">
-            <thead><tr><th scope="col">Okres</th><th scope="col">Salon</th><th scope="col">Zlecono</th><th scope="col">Status</th><th scope="col">Plik</th></tr></thead>
+            <thead><tr><th scope="col">Okres</th><th scope="col">Salon</th><th scope="col">Zlecono</th><th scope="col">Status</th><th scope="col">Plik</th><th scope="col"><span class="sr-only">Akcja</span></th></tr></thead>
             <tbody>
                 <tr v-for="e in exports" :key="e.id">
                     <td data-label="Okres">{{ e.period }}</td>
@@ -38,6 +42,7 @@ onBeforeUnmount(() => clearInterval(timer));
                         <a v-if="e.status === 'ready'" :href="`/raporty/eksporty/${e.id}/pobierz`">Pobierz CSV ({{ e.rows }} wierszy)</a>
                         <span v-else class="muted">–</span>
                     </td>
+                    <td><button v-if="e.status !== 'queued'" type="button" class="btn btn-small btn-danger" @click="remove(e.id)">Usuń<span class="sr-only">: eksport {{ e.period }}</span></button></td>
                 </tr>
             </tbody>
         </table>
