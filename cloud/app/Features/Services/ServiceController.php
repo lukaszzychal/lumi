@@ -6,9 +6,13 @@ namespace App\Features\Services;
 
 use App\Domain\Shared\Money;
 use App\Http\Controllers\Controller;
+use App\Http\Removal;
+use App\Models\Appointment;
 use App\Models\Salon;
 use App\Models\SalonService;
 use App\Models\Service;
+use App\Models\ServiceCategory;
+use App\Models\ServiceConsumable;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +34,7 @@ final class ServiceController extends Controller
         /** @var User $user */
         $user = $request->user();
         Gate::authorize('viewAny', SalonService::class);
-        $salons = $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']);
+        $salons = $user->limitToVisibleSalons(Salon::query()->open(), 'id')->orderBy('name')->get(['id', 'name']);
         $salon = $salons->firstWhere('id', $request->integer('salon')) ?? $salons->firstWhere('id', $user->salon_id) ?? $salons->first();
         abort_if($salon === null, 404);
 
@@ -38,6 +42,9 @@ final class ServiceController extends Controller
             ->sortBy(fn (SalonService $o) => $o->service->category.$o->service->name)->values();
         [$archived, $current] = $offers->partition(fn (SalonService $o) => $o->service->isArchived());
         $catalogue = Service::query()->orderBy('category')->orderBy('name')->get();
+        $categories = ServiceCategory::query()->withCount('services')->orderBy('name')->get();
+        $usedServiceIds = Appointment::query()->distinct()->pluck('service_id')->map(fn ($id) => (int) $id)->all();
+        $mayManage = Gate::allows('manageCatalogue', Service::class);
 
         return Inertia::render('Services/Index', [
             'salon' => ['id' => $salon->id, 'name' => $salon->name],
@@ -47,10 +54,17 @@ final class ServiceController extends Controller
             // Catalogue services this salon does not offer yet, so the form can add them.
             'addable' => $catalogue->filter(fn (Service $s) => ! $s->isArchived() && ! $offers->contains('service_id', $s->id))
                 ->map(fn (Service $s) => ['id' => $s->id, 'name' => $s->name, 'category' => $s->category])->values(),
-            'categories' => $catalogue->pluck('category')->unique()->values(),
-            'catalogue' => Gate::allows('manageCatalogue', Service::class)
-                ? $catalogue->map(fn (Service $s) => ['id' => $s->id, 'name' => $s->name, 'category' => $s->category, 'archived' => $s->isArchived()])->values()
+            'categories' => $categories->pluck('name')->values(),
+            'catalogue' => $mayManage
+                ? $catalogue->map(fn (Service $s) => $this->catalogueRow($s, in_array($s->id, $usedServiceIds, true)))->values()
                 : null,
+            'categoryList' => $mayManage ? $categories->map(fn (ServiceCategory $c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'services' => $c->services_count,
+                'removal' => Removal::delete("/uslugi/kategorie/{$c->id}", "kategorię „{$c->name}”")
+                    ->blockedBy($c->services_count > 0 ? "Są w niej usługi ({$c->services_count}); przenieś je, żeby usunąć kategorię." : null)->toArray(),
+            ])->values() : null,
             'canAdd' => Gate::allows('create', [SalonService::class, $salon->id]),
         ]);
     }
@@ -100,6 +114,33 @@ final class ServiceController extends Controller
             : 'Zapisano usługę „'.$service->name.'”.');
     }
 
+    /** A salon stops offering a service; the catalogue entry and past visits stay. */
+    public function removeOffer(SalonService $offer): RedirectResponse
+    {
+        Gate::authorize('update', $offer);
+        $offer->delete();
+
+        return back()->with('success', 'Usunięto z oferty salonu: '.$offer->service->name.'.');
+    }
+
+    /** Owner: deletes a catalogue service nobody ever booked; one with visits goes to the archive instead. */
+    public function destroyCatalogue(Service $service): RedirectResponse
+    {
+        Gate::authorize('manageCatalogue', Service::class);
+        if (Appointment::query()->where('service_id', $service->id)->exists()) {
+            $service->forceFill(['archived_at' => $service->archived_at ?? now()->toImmutable()])->save();
+
+            return back()->with('success', 'Usługa „'.$service->name.'” ma wizyty w historii, więc trafiła do archiwum zamiast zostać usunięta.');
+        }
+        DB::transaction(function () use ($service): void {
+            SalonService::query()->where('service_id', $service->id)->delete();
+            ServiceConsumable::query()->where('service_id', $service->id)->delete();
+            $service->delete();
+        });
+
+        return back()->with('success', 'Usunięto usługę: '.$service->name.'.');
+    }
+
     /**
      * The catalogue entry the salon adds. A manager may create a new entry this way (her salon needs the
      * service); renaming and archiving entries stays with the owner (ServicePolicy::manageCatalogue).
@@ -122,6 +163,17 @@ final class ServiceController extends Controller
     }
 
     /** @return array<string, mixed> */
+    private function catalogueRow(Service $s, bool $used): array
+    {
+        $url = "/uslugi/katalog/{$s->id}";
+        $removal = $used
+            ? Removal::instead($url, 'Do archiwum', "Przenieść „{$s->name}” do archiwum? Nie da się jej już umówić w żadnym salonie; historia wizyt zostaje.", 'Ma wizyty w historii: trafi do archiwum, nie zostanie usunięta.')
+            : Removal::delete($url, "usługę „{$s->name}” ze wszystkich salonów");
+
+        return ['id' => $s->id, 'name' => $s->name, 'category' => $s->category, 'archived' => $s->isArchived(), 'removal' => $s->isArchived() ? null : $removal->toArray()];
+    }
+
+    /** @return array<string, mixed> */
     private function offerRow(SalonService $o): array
     {
         return [
@@ -133,6 +185,9 @@ final class ServiceController extends Controller
             'price' => Money::format($o->price_grosz),
             'active' => $o->is_active,
             'canEdit' => Gate::allows('update', $o),
+            'removal' => Gate::allows('update', $o)
+                ? Removal::instead("/uslugi/{$o->id}", 'Usuń z salonu', "Usunąć „{$o->service->name}” z oferty salonu? Usługa zostaje w katalogu sieci i w historii wizyt.", 'Zostaje w katalogu sieci i w historii.')->toArray()
+                : null,
         ];
     }
 }

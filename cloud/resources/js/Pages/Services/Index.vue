@@ -5,9 +5,10 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import SalonPicker from '@/Components/SalonPicker.vue';
 import type { Option } from '@/types';
-import type { CatalogueEntry, CatalogueOption, Offer } from '@/Components/Services/types';
+import type { CatalogueEntry, CatalogueOption, CategoryRow, Offer } from '@/Components/Services/types';
 import AddServiceForm from '@/Components/Services/AddServiceForm.vue';
 import CatalogueEditor from '@/Components/Services/CatalogueEditor.vue';
+import CategoryList from '@/Components/Services/CategoryList.vue';
 import OfferTable from '@/Components/Services/OfferTable.vue';
 
 defineOptions({ layout: AppLayout });
@@ -20,6 +21,7 @@ defineProps<{
     addable: CatalogueOption[];
     categories: string[];
     catalogue: CatalogueEntry[] | null;
+    categoryList: CategoryRow[] | null;
     canAdd: boolean;
 }>();
 
@@ -39,4 +41,5 @@ const adding = ref(false);
         W archiwum (zostają w historii wizyt i raportach): {{ archivedOffers.map((o) => o.name).join(', ') }}.
     </p>
     <CatalogueEditor v-if="catalogue" :catalogue="catalogue" :categories="categories" />
+    <CategoryList v-if="categoryList" :categories="categoryList" />
 </template>

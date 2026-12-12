@@ -2,6 +2,7 @@
 import { watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import { useCalendarRules } from '@/calendarRules';
+import CategoryField from '@/Components/CategoryField.vue';
 import type { Option } from '@/types';
 import type { CatalogueOption } from './types';
 
@@ -45,12 +46,7 @@ function submit(): void {
                 <input id="a-name" v-model="form.name" type="text" maxlength="80" :aria-invalid="form.errors.name ? 'true' : undefined" />
                 <p v-if="form.errors.name" class="error">{{ form.errors.name }}</p>
             </div>
-            <div class="field">
-                <label for="a-category">Kategoria</label>
-                <input id="a-category" v-model="form.category" type="text" maxlength="40" list="categories" :aria-invalid="form.errors.category ? 'true' : undefined" />
-                <datalist id="categories"><option v-for="c in categories" :key="c" :value="c" /></datalist>
-                <p v-if="form.errors.category" class="error">{{ form.errors.category }}</p>
-            </div>
+            <CategoryField id="a-category" v-model="form.category" :categories="categories" :error="form.errors.category" />
         </div>
         <div class="form-grid two">
             <div class="field">

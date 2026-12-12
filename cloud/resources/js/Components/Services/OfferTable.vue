@@ -3,6 +3,7 @@ import { reactive } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { useCalendarRules } from '@/calendarRules';
 import { useDrafts } from '@/useDrafts';
+import RemoveButton from '@/Components/RemoveButton.vue';
 import type { Option } from '@/types';
 import type { Offer } from './types';
 
@@ -35,7 +36,10 @@ function save(id: number): void {
                         <td data-label="Czas"><label class="sr-only" :for="`m-${o.id}`">Czas: {{ o.name }}</label><input :id="`m-${o.id}`" v-model.number="drafts[o.id]!.minutes" type="number" :min="gridMinutes" :step="gridMinutes" style="max-width: 90px" /></td>
                         <td data-label="Można umówić"><label class="check" style="padding-top: 0"><input v-model="drafts[o.id]!.active" type="checkbox" /><span class="sr-only">Można umówić: {{ o.name }}</span></label></td>
                         <td>
-                            <button type="button" class="btn btn-small" @click="save(o.id)">Zapisz<span class="sr-only">: {{ o.name }}</span></button>
+                            <div class="row-actions">
+                                <button type="button" class="btn btn-small" @click="save(o.id)">Zapisz<span class="sr-only">: {{ o.name }}</span></button>
+                                <RemoveButton v-if="o.removal" :removal="o.removal" :name="o.name" />
+                            </div>
                             <p v-if="errors[o.id]" class="error" role="alert">{{ errors[o.id] }}</p>
                         </td>
                     </template>

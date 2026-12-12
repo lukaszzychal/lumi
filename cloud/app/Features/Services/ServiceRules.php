@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Features\Services;
 
 use App\Domain\Scheduling\BookingRules;
+use App\Domain\Shared\Money;
 
 /** Price and duration rules shared by the service forms; the duration follows the booking grid. */
 final class ServiceRules
@@ -50,6 +51,6 @@ final class ServiceRules
 
     public static function grosze(mixed $zloty): int
     {
-        return (int) round(((float) $zloty) * 100);
+        return Money::groszeFromZloty(is_numeric($zloty) ? $zloty : 0);
     }
 }
