@@ -24,9 +24,16 @@ final class ClientPolicy
         return $this->viewAny($user);
     }
 
+    /** An anonymised card has nothing left to edit. */
     public function update(User $user, Client $client): bool
     {
-        return $this->view($user, $client);
+        return $this->view($user, $client) && ! $client->isAnonymised();
+    }
+
+    /** Delete, or anonymise when she has visits (GDPR erasure): whoever looks after the salon's clients. */
+    public function delete(User $user, Client $client): bool
+    {
+        return $this->update($user, $client);
     }
 
     /** A client card may only be placed in a salon she works in (checked with the salon from the form). */

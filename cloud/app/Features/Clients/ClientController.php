@@ -6,6 +6,7 @@ namespace App\Features\Clients;
 
 use App\Features\Calendar\VisitRow;
 use App\Http\Controllers\Controller;
+use App\Http\Removal;
 use App\Models\Appointment;
 use App\Models\Client;
 use App\Models\Salon;
@@ -37,7 +38,7 @@ final class ClientController extends Controller
         return Inertia::render('Clients/Index', [
             'clients' => $clients,
             'search' => $search,
-            'salons' => $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']),
+            'salons' => $user->limitToVisibleSalons(Salon::query()->open(), 'id')->orderBy('name')->get(['id', 'name']),
             'defaultSalonId' => $user->salon_id,
         ]);
     }
@@ -94,7 +95,12 @@ final class ClientController extends Controller
                 'lastName' => $client->last_name,
             ],
             'visits' => $visits->map(fn (Appointment $a) => VisitRow::from($a)),
-            'salons' => $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']),
+            'canEdit' => Gate::allows('update', $client),
+            'anonymised' => $client->isAnonymised(),
+            'removal' => Gate::allows('delete', $client) ? (ClientErasure::hasVisits($client)
+                ? Removal::instead("/klienci/{$client->id}", 'Usuń dane (RODO)', 'Usunąć dane osobowe klienta? Imię, nazwisko, telefon, e-mail, notatki i treść SMS-ów znikną; wizyty zostaną w historii i raportach bez danych osobowych. Tego nie da się cofnąć.', 'Ma wizyty w historii: dane osobowe zostaną usunięte (anonimizacja), wizyty zostaną.')
+                : Removal::delete("/klienci/{$client->id}", "kartę klienta {$client->fullName()}"))->toArray() : null,
+            'salons' => $user->limitToVisibleSalons(Salon::query()->open(), 'id')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -104,6 +110,17 @@ final class ClientController extends Controller
         $client->update($request->clientData());
 
         return back()->with('success', 'Zapisano zmiany.');
+    }
+
+    public function destroy(Client $client, ClientErasure $erasure): RedirectResponse
+    {
+        Gate::authorize('delete', $client);
+        $name = $client->fullName();
+        if ($erasure->erase($client)) {
+            return redirect('/klienci')->with('success', 'Usunięto kartę: '.$name.'.');
+        }
+
+        return back()->with('success', 'Dane osobowe usunięte (RODO). Wizyty zostały w historii bez danych osobowych.');
     }
 
     /** @return Builder<Client> */

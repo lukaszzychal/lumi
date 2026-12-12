@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Messaging\PhoneNumber;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Database\Factories\ClientFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $email
  * @property bool $sms_consent
  * @property string|null $notes
+ * @property CarbonImmutable|null $anonymised_at
  * @property-read Salon $salon
  */
 class Client extends Model
@@ -37,7 +39,12 @@ class Client extends Model
 
     protected function casts(): array
     {
-        return ['sms_consent' => 'boolean'];
+        return ['sms_consent' => 'boolean', 'anonymised_at' => 'immutable_datetime'];
+    }
+
+    public function isAnonymised(): bool
+    {
+        return $this->anonymised_at !== null;
     }
 
     public function fullName(): string
