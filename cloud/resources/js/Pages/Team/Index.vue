@@ -3,13 +3,14 @@ import { nextTick, ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
-import type { Option, Role } from '@/types';
+import type { Option, Removal, Role } from '@/types';
+import RemoveButton from '@/Components/RemoveButton.vue';
 
 defineOptions({ layout: AppLayout });
 
 interface Person {
     id: number; name: string; email: string; phone: string | null; role: Role; roleLabel: string;
-    salonId: number | null; salon: string; active: boolean; demo: boolean; self: boolean; canEdit: boolean;
+    salonId: number | null; salon: string; active: boolean; demo: boolean; self: boolean; canEdit: boolean; removal: Removal | null;
 }
 
 const props = defineProps<{
@@ -110,7 +111,12 @@ function submit(): void {
                     <td data-label="Rola">{{ p.roleLabel }}</td>
                     <td data-label="Salon">{{ p.salon }}</td>
                     <td data-label="Konto">{{ p.active ? 'aktywne' : 'wyłączone' }}<template v-if="p.demo"> · demo</template></td>
-                    <td><button v-if="p.canEdit" type="button" class="btn btn-small" @click="startEdit(p)">Edytuj<span class="sr-only">: {{ p.name }}</span></button></td>
+                    <td>
+                        <div class="row-actions">
+                            <button v-if="p.canEdit" type="button" class="btn btn-small" @click="startEdit(p)">Edytuj<span class="sr-only">: {{ p.name }}</span></button>
+                            <RemoveButton v-if="p.removal" :removal="p.removal" :name="p.name" />
+                        </div>
+                    </td>
                 </tr>
             </tbody>
         </table>

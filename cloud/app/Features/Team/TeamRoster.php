@@ -6,6 +6,7 @@ namespace App\Features\Team;
 
 use App\Domain\Access\Role;
 use App\Features\Billing\PlanAllowance;
+use App\Models\Appointment;
 use App\Models\User;
 use Illuminate\Support\Str;
 
@@ -53,6 +54,43 @@ final class TeamRoster
         $member->save();
 
         return $member;
+    }
+
+    /**
+     * Why this person cannot be removed at all, or null. Shown next to the disabled button and checked again on removal.
+     */
+    public static function removalBlockedBecause(User $actor, User $member): ?string
+    {
+        return match (true) {
+            $member->is_demo => 'Konto demo: nie można usunąć.',
+            $member->id === $actor->id => 'Nie możesz usunąć własnego konta.',
+            $member->role === Role::Owner && User::query()->where('role', Role::Owner)->where('is_active', true)->whereKeyNot($member->id)->doesntExist() => 'W sieci musi zostać co najmniej jedna aktywna właścicielka.',
+            default => null,
+        };
+    }
+
+    /** Visits point at a stylist, so someone with visits is deactivated (history stays) instead of deleted. */
+    public static function hasVisits(User $member): bool
+    {
+        return Appointment::query()->where('stylist_id', $member->id)->exists();
+    }
+
+    /** @return bool true when deleted, false when deactivated because of her visits */
+    public function remove(User $actor, User $member): bool
+    {
+        $blocked = self::removalBlockedBecause($actor, $member);
+        if ($blocked !== null) {
+            throw new TeamChangeRefused('member', $blocked);
+        }
+        if (self::hasVisits($member)) {
+            $member->is_active = false;
+            $member->save();
+
+            return false;
+        }
+        $member->delete();
+
+        return true;
     }
 
     private function assertMayAssign(User $actor, TeamMemberData $data): void
