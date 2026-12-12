@@ -29,18 +29,18 @@ final class InventoryController extends Controller
         Gate::authorize('viewAny', StockLevel::class);
         /** @var User $user */
         $user = $request->user();
-        $salons = $user->limitToVisibleSalons(Salon::query(), 'id')->orderBy('name')->get(['id', 'name']);
+        $salons = $user->limitToVisibleSalons(Salon::query()->open(), 'id')->orderBy('name')->get(['id', 'name']);
         $requested = $request->integer('salon');
         $salon = $salons->firstWhere('id', $requested) ?? $salons->firstWhere('id', $user->salon_id) ?? $salons->first();
         abort_if($salon === null, 404);
 
         $levels = StockLevel::query()->where('salon_id', $salon->id)->get()->keyBy('product_id');
-        $products = Product::query()->orderBy('brand')->orderBy('name')->get();
+        $products = Product::query()->current()->orderBy('brand')->orderBy('name')->get();
 
         return Inertia::render('Inventory/Index', [
             'salon' => ['id' => $salon->id, 'name' => $salon->name],
             'salons' => $salons,
-            'allSalons' => Salon::query()->orderBy('name')->get(['id', 'name']),
+            'allSalons' => Salon::query()->open()->orderBy('name')->get(['id', 'name']),
             'kinds' => StockEntryKind::options(),
             'items' => $products->map(function (Product $p) use ($levels): array {
                 /** @var StockLevel|null $level */
@@ -61,6 +61,7 @@ final class InventoryController extends Controller
                 ];
             })->values(),
             'canRecord' => Gate::allows('record', [StockLevel::class, $salon->id]),
+            'canManageProducts' => Gate::allows('viewAny', Product::class),
         ]);
     }
 
@@ -98,6 +99,9 @@ final class InventoryController extends Controller
         $salonId = $request->integer('salon_id');
         Gate::authorize('record', [StockLevel::class, $salonId]);
         $product = Product::query()->findOrFail($request->integer('product_id'));
+        if ($product->isArchived()) {
+            throw ValidationException::withMessages(['product_id' => 'Ten produkt jest w archiwum. Przywróć go w katalogu produktów.']);
+        }
         $quantity = $request->integer('quantity');
         $note = $request->input('note');
 
@@ -114,22 +118,5 @@ final class InventoryController extends Controller
         }
 
         return back()->with('success', 'Zapisano ruch magazynowy: '.$product->name.'.');
-    }
-
-    public function threshold(Request $request): RedirectResponse
-    {
-        Gate::authorize('viewAny', StockLevel::class);
-        $data = $request->validate([
-            'salon_id' => ['required', 'integer'],
-            'product_id' => ['required', 'integer'],
-            'threshold' => ['required', 'integer', 'min:0', 'max:1000000'],
-        ]);
-        Gate::authorize('record', [StockLevel::class, (int) $data['salon_id']]);
-        $salon = Salon::query()->findOrFail($data['salon_id']);
-        $product = Product::query()->findOrFail($data['product_id']);
-        StockLevel::query()->firstOrCreate(['salon_id' => $salon->id, 'product_id' => $product->id])
-            ->forceFill(['low_stock_threshold' => $data['threshold']])->save();
-
-        return back()->with('success', 'Próg niskiego stanu zapisany.');
     }
 }

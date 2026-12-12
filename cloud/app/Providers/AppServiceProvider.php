@@ -9,6 +9,7 @@ use App\Domain\Messaging\SmsGateway;
 use App\Domain\Reporting\ExportStatus;
 use App\Features\Calendar\AppointmentPolicy;
 use App\Features\Clients\ClientPolicy;
+use App\Features\Inventory\ProductPolicy;
 use App\Features\Inventory\StockPolicy;
 use App\Features\Messaging\SandboxSmsGateway;
 use App\Features\Messaging\SmsApiGateway;
@@ -18,6 +19,7 @@ use App\Features\Team\TeamPolicy;
 use App\Filament\TenantPolicy;
 use App\Models\Appointment;
 use App\Models\Client;
+use App\Models\Product;
 use App\Models\ReportExport;
 use App\Models\Salon;
 use App\Models\SalonService;
@@ -96,9 +98,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SalonService::class, ServicePolicy::class);
         Gate::policy(Service::class, ServicePolicy::class);
         Gate::policy(StockLevel::class, StockPolicy::class);
+        Gate::policy(Product::class, ProductPolicy::class);
 
         Gate::define('view-reports', fn (User $user) => $user->role?->seesReports() === true);
         Gate::define('download-export', fn (User $user, ReportExport $export) => $export->user_id === $user->id && $export->status === ExportStatus::Ready);
+        Gate::define('delete-export', fn (User $user, ReportExport $export) => $export->user_id === $user->id && $export->status !== ExportStatus::Queued);
         Gate::define('view-sms-outbox', fn (User $user) => $user->role?->managesFrontDesk() === true);
         Gate::define('manage-billing', fn (User $user) => $user->role === Role::Owner);
     }

@@ -10,7 +10,7 @@ defineOptions({ layout: AppLayout });
 
 interface Item { productId: number; name: string; brand: string; sku: string; unit: string; quantity: number; threshold: number; isLow: boolean; value: string; forSale: boolean }
 
-const props = defineProps<{ salon: Option; salons: Option[]; allSalons: Option[]; items: Item[]; kinds: { value: string; label: string }[]; canRecord: boolean }>();
+const props = defineProps<{ salon: Option; salons: Option[]; allSalons: Option[]; items: Item[]; kinds: { value: string; label: string }[]; canRecord: boolean; canManageProducts: boolean }>();
 
 
 const onlyLow = ref(false);
@@ -29,6 +29,7 @@ function submit(): void {
     <Head :title="`Magazyn: ${salon.name}`" />
     <PageHeader title="Magazyn" :lead="salon.name">
         <SalonPicker :salons="salons" :current="salon.id" path="/magazyn" />
+        <Link v-if="canManageProducts" href="/magazyn/produkty" class="btn">Produkty i progi</Link>
     </PageHeader>
 
     <div class="grid three">
