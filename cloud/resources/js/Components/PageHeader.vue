@@ -6,7 +6,7 @@ defineProps<{ title: string; lead?: string }>();
     <div class="page-head">
         <div>
             <h1>{{ title }}</h1>
-            <p v-if="lead">{{ lead }}</p>
+            <p v-if="lead">{{ lead }}<slot name="lead-hint" /></p>
         </div>
         <div v-if="$slots.default" class="toolbar"><slot /></div>
     </div>

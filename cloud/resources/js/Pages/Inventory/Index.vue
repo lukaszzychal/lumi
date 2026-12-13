@@ -5,6 +5,8 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import SalonPicker from '@/Components/SalonPicker.vue';
 import type { Option } from '@/types';
+import Hint from '@/Components/Hint.vue';
+import { hints } from '@/hints';
 
 defineOptions({ layout: AppLayout });
 
@@ -70,7 +72,7 @@ function submit(): void {
             <p class="muted" style="font-size: 14px">Każdy ruch to nowa linia w historii; stanu nie da się nadpisać, tylko skorygować inwentaryzacją.</p>
             <form class="form-grid" novalidate @submit.prevent="submit">
                 <fieldset class="field" style="border: 0; padding: 0; margin: 0">
-                    <legend>Rodzaj</legend>
+                    <legend>Rodzaj <Hint :text="hints.stockKinds" about="rodzaje ruchów magazynu" /></legend>
                     <label v-for="k in kinds" :key="k.value" class="check" style="padding-top: 6px; min-height: 36px">
                         <input v-model="form.kind" type="radio" name="kind" :value="k.value" /> {{ k.label }}
                     </label>

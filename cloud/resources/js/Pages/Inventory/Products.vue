@@ -5,6 +5,8 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import CategoryField from '@/Components/CategoryField.vue';
 import RemoveButton from '@/Components/RemoveButton.vue';
+import Hint from '@/Components/Hint.vue';
+import { hints } from '@/hints';
 import type { Option, Removal } from '@/types';
 
 defineOptions({ layout: AppLayout });
@@ -146,6 +148,7 @@ function restore(p: Product): void {
             <li v-for="p in archived" :key="p.id" class="row-actions" style="align-items: center">
                 <span>{{ p.name }} <span class="muted">({{ p.sku }})</span></span>
                 <button v-if="p.canEdit" type="button" class="btn btn-small" @click="restore(p)">Przywróć<span class="sr-only">: {{ p.name }}</span></button>
+                <Hint v-if="p.canEdit" :text="hints.restoreProduct" :about="`Przywróć: ${p.name}`" />
             </li>
         </ul>
     </section>

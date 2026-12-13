@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Hint from '@/Components/Hint.vue';
+import { hints } from '@/hints';
 import { computed, ref, watch } from 'vue';
 import { emptyDayMessage, groupByPartOfDay, type FreeSlot, type SlotDay } from '@/slots';
 
@@ -51,7 +53,7 @@ const chosen = computed<FreeSlot | undefined>(() => day.value?.slots.find((s) =>
 
 <template>
     <fieldset class="slot-picker" :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? 'slot-error' : undefined">
-        <legend>Godzina</legend>
+        <legend>Godzina <Hint :text="hints.slotPicker" about="skąd są wolne godziny" /></legend>
         <p v-if="loading" class="hint" role="status">Sprawdzam wolne terminy…</p>
         <p v-else-if="failed" class="error" role="alert">Nie udało się pobrać wolnych terminów. Odśwież stronę.</p>
         <template v-else-if="day">

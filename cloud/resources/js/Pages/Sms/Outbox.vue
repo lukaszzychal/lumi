@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Hint from '@/Components/Hint.vue';
+import { hints } from '@/hints';
 import { Head } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -18,7 +20,9 @@ defineProps<{
 
 <template>
     <Head title="Skrzynka SMS (demo)" />
-    <PageHeader title="Skrzynka SMS (demo)" :lead="usage ? `W tym miesiącu ${usage.used} z ${usage.limit} części SMS w planie` : undefined" />
+    <PageHeader title="Skrzynka SMS (demo)" :lead="usage ? `W tym miesiącu ${usage.used} z ${usage.limit} części SMS w planie` : undefined">
+        <template v-if="usage" #lead-hint><Hint :text="hints.smsUsage" about="limit SMS w planie" /></template>
+    </PageHeader>
     <p class="card muted" style="margin-bottom: 16px; font-size: 14px">
         Przypomnienia o wizytach wychodzą dzień wcześniej, raz na wizytę. Bramka: <strong>{{ gateway === 'sandbox' ? 'sandbox' : gateway }}</strong>:
         wiadomości trafiają tylko tutaj, nikt ich nie dostaje. Numery są częściowo ukryte.

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Hint from '@/Components/Hint.vue';
+import { hints } from '@/hints';
 import { nextTick, ref } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import RemoveButton from '@/Components/RemoveButton.vue';
@@ -72,6 +74,7 @@ function hourError(day: number): string | undefined {
 <template>
     <Head :title="isOwner ? 'Salony' : 'Salon'" />
     <PageHeader :title="isOwner ? 'Salony' : 'Salon'" :lead="isOwner && usage ? `${usage.used} z ${usage.limit} salonów w planie` : undefined">
+        <template v-if="isOwner && usage" #lead-hint><Hint :text="hints.salons" about="limit salonów w planie" /></template>
         <button v-if="canCreate" type="button" class="btn btn-primary" @click="show(null)">Dodaj salon</button>
         <Link v-else-if="isOwner" href="/abonament" class="btn">Zmień plan, aby dodać salon</Link>
     </PageHeader>
@@ -116,6 +119,7 @@ function hourError(day: number): string | undefined {
                     <button v-if="s.canEdit" type="button" class="btn btn-small" @click="show(s)">Edytuj<span class="sr-only">: {{ s.name }}</span></button>
                     <RemoveButton v-if="s.removal" :removal="s.removal" :name="s.name" />
                     <button v-if="s.canReopen" type="button" class="btn btn-small" @click="router.post(`/salony/${s.id}/otworz`, {}, { preserveScroll: true })">Otwórz ponownie<span class="sr-only">: {{ s.name }}</span></button>
+                    <Hint v-if="s.canReopen" :text="hints.reopenSalon" :about="`Otwórz ponownie: ${s.name}`" />
                 </div>
             </div>
             <p v-if="s.closed" class="badge">zamknięty: historia i raporty zostają</p>

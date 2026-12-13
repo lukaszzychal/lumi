@@ -5,6 +5,8 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import type { Option, Removal, Role } from '@/types';
 import RemoveButton from '@/Components/RemoveButton.vue';
+import Hint from '@/Components/Hint.vue';
+import { hints } from '@/hints';
 
 defineOptions({ layout: AppLayout });
 
@@ -71,6 +73,7 @@ function submit(): void {
 <template>
     <Head title="Zespół" />
     <PageHeader title="Zespół" :lead="usage ? `${usage.used} z ${usage.limit} aktywnych kont w planie` : `${people.length} kont`">
+        <template v-if="usage" #lead-hint><Hint :text="hints.seats" about="limit kont w planie" /></template>
         <button v-if="canAdd" type="button" class="btn btn-primary" @click="startAdd">Dodaj osobę</button>
         <Link v-else-if="usage" href="/abonament" class="btn">Limit planu: zobacz abonament</Link>
     </PageHeader>
@@ -132,6 +135,7 @@ function submit(): void {
                                 <button type="button" class="btn btn-small" :disabled="p.reactivation.blocked !== null" :aria-describedby="p.reactivation.blocked ? `on-${p.id}` : undefined" @click="reactivate(p)">
                                     Włącz konto<span class="sr-only">: {{ p.name }}</span>
                                 </button>
+                                <Hint :text="hints.reactivate" :about="`Włącz konto: ${p.name}`" />
                                 <span v-if="p.reactivation.blocked" :id="`on-${p.id}`" class="disabled-reason">{{ p.reactivation.blocked }}</span>
                             </span>
                             <RemoveButton v-if="p.removal" :removal="p.removal" :name="p.name" />
