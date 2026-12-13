@@ -54,7 +54,7 @@ const screens: [string, Persona | null, string, Step?][] = [
     }],
     ['magazyn', 'kierowniczka', '/magazyn'],
     ['magazyn-historia', 'kierowniczka', '/magazyn', async (p) => {
-        await p.locator('table a').first().click();
+        await p.getByRole('link', { name: /^historia\s*:/ }).first().click();
         await expect(p.getByRole('table')).toBeVisible();
     }],
     ['raporty', 'wlascicielka', '/raporty'],
@@ -96,6 +96,11 @@ const screens: [string, Persona | null, string, Step?][] = [
         await p.getByRole('button', { name: 'Dodaj produkt' }).last().click();
         await expect(p.getByText('Podaj nazwę produktu.')).toBeVisible();
     }],
+    ['produkt-edycja-z-magazynu', 'wlascicielka', '/magazyn', async (p) => {
+        await p.getByRole('link', { name: /\s*: edytuj$/ }).first().click();
+        await expect(p.locator('#product-form')).toBeVisible();
+    }],
+    ['zespol-wylaczona', 'wlascicielka', '/zespol'],
     ['produkt-progi', 'kierowniczka', '/magazyn/produkty', async (p) => {
         await p.getByRole('button', { name: /^Progi/ }).first().click();
     }],
@@ -159,5 +164,28 @@ for (const width of [320, 390, 1440]) {
                 }
             });
         }
+    });
+}
+
+// The platform panel (Filament) in both colour modes: its login page with the demo note, and the dashboard.
+for (const scheme of ['light', 'dark'] as const) {
+    test(`panel platformy, tryb ${scheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.addInitScript((mode) => window.localStorage.setItem('theme', mode), scheme);
+        await page.context().clearCookies();
+        await page.goto('/admin/login');
+        await expect(page.locator('.lumi-note').first()).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(scheme === 'dark');
+
+        const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+        const login = await new AxeBuilder({ page }).include('.lumi-note').withTags(tags).analyze();
+        expect(login.violations.map((v) => v.id), `login @ ${scheme}`).toEqual([]);
+
+        await page.getByLabel('Adres e-mail').fill('platforma@lumi-cloud.test');
+        await page.locator('input[type="password"]').fill('lumi-demo');
+        await page.getByRole('button', { name: 'Zaloguj się' }).click();
+        await expect(page.getByText('Panel operatora platformy Lumi Cloud')).toBeVisible();
+        const dashboard = await new AxeBuilder({ page }).include('.lumi-note').withTags(tags).analyze();
+        expect(dashboard.violations.map((v) => v.id), `dashboard @ ${scheme}`).toEqual([]);
     });
 }

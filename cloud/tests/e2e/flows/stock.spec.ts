@@ -24,6 +24,6 @@ test('manager records a delivery and a stock-take, and cannot sell more than the
     await page.getByRole('button', { name: 'Zapisz ruch' }).click();
     await expect(page.getByRole('row', { name: new RegExp(product) })).toContainText('7 szt');
 
-    await page.getByRole('link', { name: product }).click();
+    await page.getByRole('link', { name: new RegExp(`^historia\\s*: ${product}$`) }).click();
     await expect(page.getByRole('cell', { name: /Korekta po inwentaryzacji/ }).first()).toBeVisible();
 });
