@@ -36,7 +36,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => config('lumi.demo') ? view('filament.demo-credentials')->render() : '')
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => view('filament.demo-credentials')->render())
+            ->renderHook(PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE, fn (): string => view('filament.panel-purpose')->render(), scopes: Dashboard::class)
             ->brandName('Lumi Cloud · platforma')
             ->colors(['primary' => Color::hex('#9E4F2A'), 'gray' => Color::Stone])
             // No external font CDN (CSP, privacy): system fonts in the platform panel.

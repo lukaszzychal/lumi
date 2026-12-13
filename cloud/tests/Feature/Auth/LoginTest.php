@@ -92,6 +92,13 @@ it('shows the test credentials on the platform login page', function () {
     $this->get('/admin/login')->assertOk()->assertSee('platforma@lumi-cloud.test')->assertSee('lumi-demo');
 });
 
+it('says what the platform panel is for, on its login page and dashboard', function () {
+    $purpose = 'Panel operatora platformy Lumi Cloud';
+    $this->get('/admin/login')->assertOk()->assertSee($purpose);
+
+    $this->actingAs(User::factory()->platformAdmin()->create())->get('/admin')->assertOk()->assertSee($purpose);
+});
+
 it('sends a salon account that opens the panel back to the login page, which can log out into the panel', function () {
     $this->post('/demo/recepcja');
     $this->get('/admin')->assertRedirect('/logowanie');

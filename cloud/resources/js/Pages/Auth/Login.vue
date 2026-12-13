@@ -79,6 +79,7 @@ function demo(key: string): void {
                         <button v-if="props.signedInAs" type="button" class="link-button" @click="router.post('/wyloguj', { dalej: 'panel' })">wyloguj i otwórz /admin</button>
                         <a v-else href="/admin">/admin</a>, e-mail <code>{{ props.platformEmail }}</code>, hasło <code>{{ props.demoPassword }}</code>.
                     </p>
+                    <p class="muted" style="font-size: 14px">To konto operatora platformy, czyli firmy, która sprzedaje Lumi Cloud: widzi listę sieci salonów, abonamenty i użycie, a nie kalendarze salonów.</p>
                 </div>
             </section>
         </div>
