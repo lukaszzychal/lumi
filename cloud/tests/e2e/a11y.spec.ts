@@ -86,7 +86,27 @@ const screens: [string, Persona | null, string, Step?][] = [
     ['powiadomienia', 'wlascicielka', '/powiadomienia'],
     ['abonament', 'wlascicielka', '/abonament'],
     ['brak-strony', 'recepcja', '/wizyty/999999'],
+    ['brak-dostepu', 'stylistka', '/raporty'],
+    ['produkty', 'wlascicielka', '/magazyn/produkty'],
+    ['produkt-nowy-blad', 'wlascicielka', '/magazyn/produkty', async (p) => {
+        await p.getByRole('button', { name: 'Dodaj produkt' }).click();
+        await p.getByLabel('Kategoria', { exact: true }).selectOption({ label: '+ Nowa kategoria' });
+        await p.getByRole('button', { name: 'Dodaj produkt' }).last().click();
+        await expect(p.getByText('Podaj nazwę produktu.')).toBeVisible();
+    }],
+    ['produkt-progi', 'kierowniczka', '/magazyn/produkty', async (p) => {
+        await p.getByRole('button', { name: /^Progi/ }).first().click();
+    }],
+    ['uslugi-katalog-kategorie', 'wlascicielka', '/uslugi', async (p) => {
+        await expect(p.getByRole('heading', { name: 'Kategorie usług' })).toBeVisible();
+    }],
+    ['wizyta-edycja', 'recepcja', `/kalendarz?data=${nextTuesday()}`, async (p) => {
+        // Grid on desktop, list on phones: any link to a visit of that day.
+        await p.locator('main a[href^="/wizyty/"]:not([href*="nowa"]):visible').first().click();
+        await expect(p.getByRole('heading', { name: 'Edytuj wizytę' })).toBeVisible();
+    }],
 ];
+
 
 /** A day every demo salon is open, so the slot list is never empty, whatever time the suite runs. */
 function nextTuesday(): string {
