@@ -161,6 +161,7 @@ function restart() {
       </div>
     </section>
 
+    <StaffPanelNote />
     <p class="footer-note">
       Studio Lumi to salon fikcyjny, a ta aplikacja jest częścią portfolio. Bez cookies śledzących i analityki; jedno ciasteczko trzyma sesję logowania.
       <a href="https://lumi.lukaszzychal.dev/">Wszystkie etapy projektu Lumi</a>

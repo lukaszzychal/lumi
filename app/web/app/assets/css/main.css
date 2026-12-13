@@ -243,3 +243,11 @@ dialog::backdrop { background: rgb(39 24 17 / 0.45); }
 @media (min-width: 900px) {
   .hours__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* InfoTip: a quiet text button with an "i" mark; the explanation opens below it, inside the flow (no overflow at 320 px). */
+.info { margin: 0 0 16px; }
+.info__button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 0.9375rem; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.info__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 0.75rem; font-weight: 600; font-style: normal; text-decoration: none; }
+.info__panel { margin-top: 4px; padding: 12px 14px; background: var(--surface-low); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 0.9375rem; }
+.info__panel p + p, .info__panel ul { margin-top: 8px; }
+.info__panel ul { padding-left: 18px; list-style: disc; }

@@ -55,6 +55,18 @@ const STATES: State[] = [
     await p.goto('/konto'); await p.getByRole('button', { name: 'Usuń konto' }).click()
     await expect(p.getByRole('dialog')).toBeVisible()
   } },
+  { name: 'punkty: podpowiedź', role: 'klientka', open: async (p) => {
+    await p.goto('/punkty'); await p.getByRole('button', { name: 'Jak zbierać i wymieniać punkty?' }).click()
+    await expect(p.getByText('1 punkt za 1 zł')).toBeVisible()
+  } },
+  { name: 'start: podpowiedź', role: 'klientka', open: async (p) => {
+    await p.goto('/'); await p.getByRole('button', { name: 'Czym różnią się te przyciski?' }).click()
+    await expect(p.getByText('zostaje tylko wybór terminu')).toBeVisible()
+  } },
+  { name: 'powiadomienia: podpowiedź', role: 'klientka', open: async (p) => {
+    await p.goto('/konto/powiadomienia'); await p.getByRole('button', { name: 'Jak działają powiadomienia?' }).click()
+    await expect(p.getByText('Mail z przypomnieniem przychodzi zawsze')).toBeVisible()
+  } },
   { name: 'punkty: potwierdzenie wymiany', role: 'klientka', open: async (p) => {
     await p.goto('/punkty'); await p.getByRole('button', { name: 'Wymień: Kawa i ekspresowe modelowanie' }).click()
     await expect(p.getByText('Odejmiemy 300 punktów.')).toBeVisible()

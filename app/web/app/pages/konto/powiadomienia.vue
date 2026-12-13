@@ -54,6 +54,13 @@ const test = () => run(async () => {
 <template>
   <div>
     <PageHeading title="Powiadomienia" lead="Przypomnimy o wizycie dzień wcześniej, tak jak w mailu." />
+    <InfoTip label="Jak działają powiadomienia?">
+      <ul>
+        <li>„Włącz powiadomienia” pyta przeglądarkę o zgodę na tym jednym urządzeniu. Na każdym telefonie czy komputerze włączasz je osobno.</li>
+        <li>„Przypomnienie o wizycie” decyduje, czy w ogóle wysyłamy przypomnienia, na wszystkie Twoje urządzenia.</li>
+        <li>Mail z przypomnieniem przychodzi zawsze, niezależnie od tych ustawień.</li>
+      </ul>
+    </InfoTip>
     <p class="sr-only" role="status">{{ status }}</p>
     <p v-if="status" class="notice">{{ status }}</p>
     <p v-if="problem" class="notice" role="alert">{{ problem }}</p>

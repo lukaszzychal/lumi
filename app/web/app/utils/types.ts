@@ -1,7 +1,7 @@
 // Shapes of the lumi-client/v1 API (app/plugins/lumi-client/src/Wp/Rest.php).
 
 export interface Account { email: string, is_owner: boolean }
-export interface AppConfig { demo: boolean, vapid_public_key: string | null }
+export interface AppConfig { demo: boolean, vapid_public_key: string | null, staff_panel_url: string }
 export interface DemoMail { subject: string, text: string }
 
 export type VisitState = 'upcoming' | 'in_progress' | 'completed' | 'cancelled'

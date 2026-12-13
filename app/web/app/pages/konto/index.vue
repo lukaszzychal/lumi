@@ -43,6 +43,8 @@ async function remove() {
       <button v-if="!account?.is_owner" type="button" class="btn btn--danger" @click="dialog?.showModal()">Usuń konto</button>
     </div>
 
+    <StaffPanelNote />
+
     <dialog ref="dialog" aria-labelledby="delete-title">
       <h2 id="delete-title">Usunąć konto?</h2>
       <p class="gap-top">Usuniemy punkty, kody nagród i powiadomienia. W historii salonu Twoje wizyty zostaną bez imienia, telefonu i adresu e-mail.</p>

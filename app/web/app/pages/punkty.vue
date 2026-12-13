@@ -36,6 +36,13 @@ async function redeem(reward: Reward) {
 <template>
   <div>
     <PageHeading title="Punkty" lead="1 punkt za każdy złoty wizyty. Punkty ważne 12 miesięcy od wizyty." />
+    <InfoTip label="Jak zbierać i wymieniać punkty?">
+      <ul>
+        <li>Punkty dopisujemy po odbytej wizycie, według ceny usługi: 1 punkt za 1 zł. Odwołana wizyta nie daje punktów.</li>
+        <li>Gdy masz dość punktów, przy nagrodzie pojawia się „Wymień”. Po potwierdzeniu dostajesz kod, który pokazujesz w salonie.</li>
+        <li>Każde punkty wygasają 12 miesięcy po wizycie, za którą je dostałaś. Najpierw wydajemy te najstarsze.</li>
+      </ul>
+    </InfoTip>
     <LoadState :loading="loading" :error="error" :offline="offline" @retry="reload" />
     <template v-if="data">
       <section class="card card--accent" aria-labelledby="balance-title">

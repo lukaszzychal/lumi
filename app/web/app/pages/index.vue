@@ -72,6 +72,10 @@ async function cancel() {
         <NuxtLink v-if="last" class="btn btn--block" :to="{ path: '/umow', query: { usluga: last.service_id, osoba: last.staff_id } }">Umów ponownie: {{ last.service }}, {{ last.staff }}</NuxtLink>
         <NuxtLink class="btn btn--block" :class="{ 'btn--ghost': last }" to="/umow">Umów nową wizytę</NuxtLink>
       </div>
+      <InfoTip v-if="last" label="Czym różnią się te przyciski?">
+        <p>„Umów ponownie” zaczyna od tej samej usługi i osoby co ostatnio, zostaje tylko wybór terminu.</p>
+        <p>„Umów nową wizytę” zaczyna od wyboru usługi. W obu przypadkach wizyta trafia od razu do kalendarza salonu.</p>
+      </InfoTip>
     </template>
 
     <section class="card gap-section" aria-labelledby="points-title">
