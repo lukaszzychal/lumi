@@ -1,4 +1,4 @@
-.PHONY: env up down stop wp install demo-data dev build preview test plugin-test plugin-integration reminders web-test typecheck lint e2e a11y lighthouse audit release
+.PHONY: env up down stop wp install panel demo-data dev build preview test plugin-test plugin-integration reminders web-test typecheck lint e2e a11y lighthouse audit release
 
 # Local A4 = the A2 bookings stack (WordPress, MariaDB, Mailpit) with the lumi-client plugin mounted, under its own
 # Compose project name and ports, so it never touches a running A2 checkout (8080/8025) or the shop (8081/8026).
@@ -37,11 +37,21 @@ wp:
 	docker compose run --rm -T wpcli $(ARGS)
 
 # A2 install (catalogue, pages, demo week), then this plugin and its demo accounts. Idempotent.
-install:
+install: panel
 	$(A2_DIR)/scripts/wp-install.sh
 	docker compose run --rm -T wpcli plugin activate lumi-client
 	docker compose run --rm -T wpcli lumi demo-bookings
 	$(MAKE) demo-data
+
+# The A2 salon panel (Vue, built into the plugin's admin/dist); rebuilt only when its sources or lockfile changed.
+PANEL_DIR := $(A2_DIR)/plugins/lumi-booking/admin
+panel: $(PANEL_DIR)/dist/panel.js
+
+$(PANEL_DIR)/node_modules/.package-lock.json: $(PANEL_DIR)/package-lock.json
+	$(MAKE) -C $(A2_DIR) panel-install
+
+$(PANEL_DIR)/dist/panel.js: $(PANEL_DIR)/node_modules/.package-lock.json $(PANEL_DIR)/vite.config.ts $(shell find $(PANEL_DIR)/src -type f)
+	$(MAKE) -C $(A2_DIR) panel-build
 
 # A4 demo accounts and the A2 panel login demo / lumi-demo (both commands are idempotent).
 demo-data:

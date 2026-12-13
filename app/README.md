@@ -5,7 +5,7 @@ Aplikacja dla klientek Studio Lumi (PWA w Nuxt) i wtyczka WordPressa `lumi-clien
 ## Lokalnie
 
 ```sh
-make env up install   # WordPress A2 + wtyczka, dane demo
+make env up install   # WordPress A2 + wtyczka, panel salonu A2 (budowany, gdy się zmienił), dane demo
 make build preview    # aplikacja: http://localhost:3005 (albo make dev: http://localhost:3004)
 ```
 
