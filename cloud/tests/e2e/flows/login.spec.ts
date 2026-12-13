@@ -8,7 +8,7 @@ test('after the platform panel, /logowanie still offers the personas and switchi
     const errors = watchErrors(page);
     await page.context().clearCookies();
     await page.goto('/admin/login');
-    await expect(page.getByText('platforma@lumi-cloud.test')).toBeVisible();
+    await expect(page.getByText('platforma@lumi-cloud.test').first()).toBeVisible();
     await page.locator('input[type="email"]').fill('platforma@lumi-cloud.test');
     await page.locator('input[type="password"]').fill('lumi-demo');
     await page.locator('form button[type="submit"]').click();
