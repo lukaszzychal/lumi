@@ -34,10 +34,10 @@ test('owner: products, categories, salons, team and clients end to end', async (
     // Product: add with a new category, edit, delete (no history).
     await page.goto('/magazyn/produkty');
     await page.getByRole('button', { name: 'Dodaj produkt' }).click();
-    await page.getByLabel('Nazwa', { exact: true }).fill('Serum e2e 30 ml');
+    await page.getByRole('textbox', { name: 'Nazwa', exact: true }).fill('Serum e2e 30 ml');
     await page.getByLabel('Marka').fill('Lumi Pro');
     await page.getByLabel('Kod (SKU)').fill('E2E-30');
-    await page.getByLabel('Kategoria', { exact: true }).selectOption({ label: '+ Nowa kategoria' });
+    await page.getByRole('combobox', { name: 'Kategoria', exact: true }).selectOption({ label: '+ Nowa kategoria' });
     await page.getByLabel('Nazwa nowej kategorii').fill('Serum');
     await page.getByLabel(/^Cena zakupu/).fill('0.9');
     await page.getByLabel('Lumi Mokotów').fill('100');
@@ -46,7 +46,7 @@ test('owner: products, categories, salons, team and clients end to end', async (
     await expect(page.getByRole('cell', { name: 'Serum', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: /^Edytuj\s*: Serum e2e 30 ml$/ }).click();
-    await page.getByLabel('Nazwa', { exact: true }).fill('Serum e2e 50 ml');
+    await page.getByRole('textbox', { name: 'Nazwa', exact: true }).fill('Serum e2e 50 ml');
     await page.getByRole('button', { name: 'Zapisz', exact: true }).click();
     await expect(flash(page, 'Zapisano produkt: Serum e2e 50 ml')).toBeVisible();
     await page.getByRole('button', { name: /^Usuń\s*: Serum e2e 50 ml$/ }).click();

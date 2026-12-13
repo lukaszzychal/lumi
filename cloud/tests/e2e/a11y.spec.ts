@@ -23,10 +23,12 @@ const screens: [string, Persona | null, string, Step?][] = [
     }],
     ['kalendarz', 'recepcja', '/kalendarz'],
     ['nowa-wizyta', 'recepcja', `/wizyty/nowa?data=${nextTuesday()}`, async (p) => {
+        await pickShortService(p);
         await p.locator('.slot input').first().check();
     }],
     ['nowa-wizyta-dowolna', 'recepcja', `/wizyty/nowa?data=${nextTuesday()}`, async (p) => {
         await p.getByLabel('Stylistka').selectOption({ label: 'Dowolna stylistka' });
+        await pickShortService(p);
         await p.locator('.slot input').first().check();
         await expect(p.getByText(/Wizytę przyjmie/)).toBeVisible();
     }],
@@ -90,7 +92,7 @@ const screens: [string, Persona | null, string, Step?][] = [
     ['produkty', 'wlascicielka', '/magazyn/produkty'],
     ['produkt-nowy-blad', 'wlascicielka', '/magazyn/produkty', async (p) => {
         await p.getByRole('button', { name: 'Dodaj produkt' }).click();
-        await p.getByLabel('Kategoria', { exact: true }).selectOption({ label: '+ Nowa kategoria' });
+        await p.getByRole('combobox', { name: 'Kategoria', exact: true }).selectOption({ label: '+ Nowa kategoria' });
         await p.getByRole('button', { name: 'Dodaj produkt' }).last().click();
         await expect(p.getByText('Podaj nazwę produktu.')).toBeVisible();
     }],
@@ -107,6 +109,11 @@ const screens: [string, Persona | null, string, Step?][] = [
     }],
 ];
 
+
+/** A 15-minute service fits a gap on any day; the default (first) service is 180 min and a busy day may have none. */
+async function pickShortService(p: Page): Promise<void> {
+    await p.getByLabel('Usługa').selectOption({ label: 'Konsultacja koloru · 15 min · 0 zł' });
+}
 
 /** A day every demo salon is open, so the slot list is never empty, whatever time the suite runs. */
 function nextTuesday(): string {
