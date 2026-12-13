@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 final class LoginController extends Controller
 {
@@ -52,12 +53,13 @@ final class LoginController extends Controller
         return $this->enter($request);
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): SymfonyResponse
     {
         $this->endCurrentSession($request);
 
         // "Wyloguj i otwórz panel" on the login page: the platform panel only signs in a guest.
-        return $request->input('dalej') === 'panel' ? redirect('/admin/login') : redirect()->route('login');
+        // Inertia::location makes the browser load the panel itself (Filament is not an Inertia page).
+        return $request->input('dalej') === 'panel' ? Inertia::location('/admin/login') : redirect()->route('login');
     }
 
     /** Whoever was signed in (a persona, the platform panel) is signed out before the next person signs in. */
