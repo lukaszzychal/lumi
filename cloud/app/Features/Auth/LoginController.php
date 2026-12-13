@@ -25,8 +25,8 @@ final class LoginController extends Controller
         return Inertia::render('Auth/Login', [
             'demoPersonas' => $demo ? DemoPersona::forLoginScreen() : [],
             'demoPassword' => $demo ? config('lumi.demo_password') : null,
-            'platformEmail' => $demo ? DemoPersona::PLATFORM_EMAIL : null,
             'signedInAs' => $current?->name,
+            'guide' => $demo ? WhoUsesWhat::entries() : [],
         ]);
     }
 

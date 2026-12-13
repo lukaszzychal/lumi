@@ -73,7 +73,7 @@ it('never strands the platform admin on a tenant page: the login screen still of
     $this->actingAs($admin)->get('/')->assertRedirect('/admin');
     $this->actingAs($admin)->get('/kalendarz')->assertRedirect('/admin');
     $this->actingAs($admin)->get('/logowanie')->assertOk()
-        ->assertInertia(fn ($page) => $page->where('signedInAs', $admin->name)->has('demoPersonas', 4)->where('platformEmail', 'platforma@lumi-cloud.test'));
+        ->assertInertia(fn ($page) => $page->where('signedInAs', $admin->name)->has('demoPersonas', 4)->where('guide.4.email', 'platforma@lumi-cloud.test'));
 
     $this->actingAs($admin)->post('/demo/recepcja')->assertRedirect('/');
     expect(auth()->user()->email)->toBe('recepcja@lumi-cloud.test');

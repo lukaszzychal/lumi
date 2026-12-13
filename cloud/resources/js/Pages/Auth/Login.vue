@@ -7,8 +7,8 @@ import SunArc from '@/Components/SunArc.vue';
 const props = defineProps<{
     demoPersonas: { key: string; label: string; hint: string; email: string }[];
     demoPassword: string | null;
-    platformEmail: string | null;
     signedInAs: string | null;
+    guide: { url: string; who: string; does: string; email: string }[];
 }>();
 
 const page = usePage();
@@ -65,21 +65,20 @@ function demo(key: string): void {
                     </li>
                 </ul>
                 <div class="card stack-sm credentials">
-                    <h3>Dane testowe</h3>
-                    <dl>
-                        <template v-for="p in props.demoPersonas" :key="p.key">
-                            <dt>{{ p.label }}</dt>
-                            <dd><code>{{ p.email }}</code></dd>
-                        </template>
-                        <dt>Hasło (wszystkie konta)</dt>
-                        <dd><code>{{ props.demoPassword }}</code></dd>
-                    </dl>
-                    <p>
-                        Panel platformy, tylko odczyt:
-                        <button v-if="props.signedInAs" type="button" class="link-button" @click="router.post('/wyloguj', { dalej: 'panel' })">wyloguj i otwórz /admin</button>
-                        <a v-else href="/admin">/admin</a>, e-mail <code>{{ props.platformEmail }}</code>, hasło <code>{{ props.demoPassword }}</code>.
-                    </p>
-                    <p class="muted" style="font-size: 14px">To konto operatora platformy, czyli firmy, która sprzedaje Lumi Cloud: widzi listę sieci salonów, abonamenty i użycie, a nie kalendarze salonów.</p>
+                    <h3 id="h-guide">Kto czego używa</h3>
+                    <ul class="guide" aria-labelledby="h-guide">
+                        <li v-for="g in props.guide" :key="g.email">
+                            <p>
+                                <strong>{{ g.who }}</strong> ·
+                                <button v-if="g.url === '/admin' && props.signedInAs" type="button" class="link-button" @click="router.post('/wyloguj', { dalej: 'panel' })">wyloguj i otwórz /admin</button>
+                                <a v-else :href="g.url">{{ g.url }}</a>
+                            </p>
+                            <p class="muted">{{ g.does }}</p>
+                            <p>E-mail: <code>{{ g.email }}</code></p>
+                        </li>
+                    </ul>
+                    <p>Hasło do wszystkich kont demo: <code>{{ props.demoPassword }}</code></p>
+                    <p class="muted">Lumi Cloud (etap A5) to system dla sieci salonów. Pozostałe etapy Studio Lumi to strona salonu (A1), rezerwacje online (A2) i sklep z kosmetykami (A3); tu ta sama marka działa jako sieć kilku salonów.</p>
                 </div>
             </section>
         </div>

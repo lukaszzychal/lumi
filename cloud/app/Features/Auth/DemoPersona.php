@@ -47,6 +47,17 @@ enum DemoPersona: string
         };
     }
 
+    /** What this role does in the app, for the "Kto czego używa" guide. */
+    public function duties(): string
+    {
+        return match ($this) {
+            self::Owner => 'Cała sieć: pulpit z wynikami, raporty i eksporty, salony, zespół, katalog usług i produktów, magazyn każdego salonu, abonament.',
+            self::Manager => 'Swój salon (Mokotów): kalendarz i wizyty, klienci, zespół salonu, ceny usług, magazyn i progi niskiego stanu, SMS-y.',
+            self::Stylist => '„Mój dzień”: własne wizyty z notatkami o klientkach, oznaczanie wizyt jako zakończonych albo nieobecności.',
+            self::Reception => 'Kalendarz salonu Mokotów: umawianie, zmiana i odwoływanie wizyt, klienci, skrzynka SMS.',
+        };
+    }
+
     /** @return list<array{key: string, label: string, hint: string, email: string}> */
     public static function forLoginScreen(): array
     {
