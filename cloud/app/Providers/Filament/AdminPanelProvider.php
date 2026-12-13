@@ -39,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => view('filament.demo-credentials')->render())
             ->renderHook(PanelsRenderHook::PAGE_HEADER_WIDGETS_BEFORE, fn (): string => view('filament.panel-purpose')->render(), scopes: Dashboard::class)
             ->brandName('Lumi Cloud · platforma')
-            ->colors(['primary' => Color::hex('#9E4F2A'), 'gray' => Color::Stone])
+            ->colors(['primary' => self::primaryPalette(), 'gray' => Color::Stone])
             // No external font CDN (CSP, privacy): system fonts in the platform panel.
             ->font('ui-sans-serif, system-ui, sans-serif', provider: LocalFontProvider::class)
             ->strictAuthorization()
@@ -63,5 +63,19 @@ class AdminPanelProvider extends PanelProvider
                 Authenticate::class,
                 EnterPlatformMode::class,
             ], isPersistent: true);
+    }
+
+    /**
+     * The brand colour as a Filament palette. Dark mode puts white text on shade 600, which reaches only
+     * 4.26:1 in the generated palette, so 600 takes the darker 700 (light mode uses 400 with dark text).
+     *
+     * @return array<int, string>
+     */
+    private static function primaryPalette(): array
+    {
+        $palette = Color::hex('#9E4F2A');
+        $palette[600] = $palette[700];
+
+        return $palette;
     }
 }
