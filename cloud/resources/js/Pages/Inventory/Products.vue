@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -57,6 +57,14 @@ function submit(): void {
     else form.put(`/magazyn/produkty/${editing.value.id}`, options);
 }
 
+// "?edytuj=<id>" from the stock list opens that product's form (thresholds only for a manager).
+onMounted(() => {
+    const id = Number(new URLSearchParams(window.location.search).get('edytuj'));
+    const product = current.value.find((p) => p.id === id);
+    if (product?.canEdit) void show(product);
+    else if (product?.canSetThresholds) void show(product, true);
+});
+
 function restore(p: Product): void {
     router.post(`/magazyn/produkty/${p.id}/przywroc`, {}, { preserveScroll: true });
 }
@@ -68,6 +76,11 @@ function restore(p: Product): void {
         <Link href="/magazyn" class="btn">Magazyn</Link>
         <button v-if="canCreate" type="button" class="btn btn-primary" @click="show(null)">Dodaj produkt</button>
     </PageHeader>
+
+    <p v-if="canCreate" class="muted" style="margin: -8px 0 16px">
+        <strong>Usuń</strong> usuwa produkt bez ruchów magazynowych. <strong>Do archiwum</strong> ukrywa produkt z historią:
+        znika z list i formularzy, ale jego ruchy i raporty zostają, a z archiwum można go przywrócić.
+    </p>
 
     <form v-if="open" id="product-form" class="card form-grid" style="margin-bottom: 16px" novalidate @submit.prevent="submit">
         <h2>{{ editing === null ? 'Nowy produkt' : onlyThresholds ? `Progi: ${editing.name}` : `Edycja: ${editing.name}` }}</h2>

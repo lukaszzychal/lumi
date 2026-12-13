@@ -62,6 +62,7 @@ final class InventoryController extends Controller
             })->values(),
             'canRecord' => Gate::allows('record', [StockLevel::class, $salon->id]),
             'canManageProducts' => Gate::allows('viewAny', Product::class),
+            'canEditProducts' => Gate::allows('create', Product::class),
         ]);
     }
 

@@ -10,7 +10,7 @@ defineOptions({ layout: AppLayout });
 
 interface Item { productId: number; name: string; brand: string; sku: string; unit: string; quantity: number; threshold: number; isLow: boolean; value: string; forSale: boolean }
 
-const props = defineProps<{ salon: Option; salons: Option[]; allSalons: Option[]; items: Item[]; kinds: { value: string; label: string }[]; canRecord: boolean; canManageProducts: boolean }>();
+const props = defineProps<{ salon: Option; salons: Option[]; allSalons: Option[]; items: Item[]; kinds: { value: string; label: string }[]; canRecord: boolean; canManageProducts: boolean; canEditProducts: boolean }>();
 
 
 const onlyLow = ref(false);
@@ -29,8 +29,13 @@ function submit(): void {
     <Head :title="`Magazyn: ${salon.name}`" />
     <PageHeader title="Magazyn" :lead="salon.name">
         <SalonPicker :salons="salons" :current="salon.id" path="/magazyn" />
-        <Link v-if="canManageProducts" href="/magazyn/produkty" class="btn">Produkty i progi</Link>
+        <Link v-if="canManageProducts" href="/magazyn/produkty" class="btn">{{ canEditProducts ? 'Produkty: dodaj, edytuj, usuń' : 'Progi niskiego stanu' }}</Link>
     </PageHeader>
+    <p class="muted" style="margin: -8px 0 16px">
+        <template v-if="canEditProducts">Kliknij nazwę produktu, żeby go edytować; nowy produkt dodasz przyciskiem „Produkty”. </template>
+        <template v-else-if="canManageProducts">Kliknij nazwę produktu, żeby ustawić jego próg niskiego stanu. </template>
+        Magazyn należy do salonu; zamyka się go razem z salonem w <Link v-if="canEditProducts" href="/salony">Salony</Link><template v-else>Salony</template>.
+    </p>
 
     <div class="grid three">
         <section class="card" aria-labelledby="h-stock" style="padding: 0">
@@ -45,8 +50,9 @@ function submit(): void {
                     <tbody>
                         <tr v-for="i in shown" :key="i.productId">
                             <td data-label="Produkt">
-                                <Link :href="`/magazyn/produkty/${i.productId}`">{{ i.name }}</Link><br />
-                                <span class="muted">{{ i.brand }} · {{ i.sku }}</span>
+                                <Link v-if="canManageProducts" :href="`/magazyn/produkty?edytuj=${i.productId}`">{{ i.name }}<span class="sr-only">: edytuj</span></Link>
+                                <template v-else>{{ i.name }}</template><br />
+                                <span class="muted">{{ i.brand }} · {{ i.sku }} · <Link :href="`/magazyn/produkty/${i.productId}`">historia<span class="sr-only">: {{ i.name }}</span></Link></span>
                                 <span v-if="i.isLow" class="badge badge-low" style="margin-left: 6px">niski stan</span>
                             </td>
                             <td data-label="Stan" class="num">{{ i.quantity }} {{ i.unit }}</td>
