@@ -30,4 +30,3 @@ it('translates every validation rule the app uses', function () {
         expect(trans("validation.{$rule}", [], 'pl'))->not->toBe("validation.{$rule}", "validation.{$rule} has no Polish text");
     }
 });
-
