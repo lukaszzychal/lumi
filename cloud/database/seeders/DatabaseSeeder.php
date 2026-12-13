@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
     {
         // Seeding writes every chain, so it runs as system code.
         app(TenantContext::class)->runAsSystem(function (): void {
-            $this->call([PlatformSeeder::class, DemoChainSeeder::class]);
+            $this->call([PlatformSeeder::class, DemoChainSeeder::class, PlatformCustomersSeeder::class]);
         });
     }
 }

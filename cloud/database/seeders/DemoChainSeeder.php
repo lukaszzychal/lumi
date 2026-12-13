@@ -60,6 +60,8 @@ class DemoChainSeeder extends Seeder
     private function chain(string $name, string $slug, Plan $plan, bool $demo, array $salons): Tenant
     {
         $tenant = Tenant::create(['name' => $name, 'slug' => $slug, 'plan' => $plan, 'is_demo' => $demo, 'trial_ends_at' => $this->now->addDays(30)->startOfDay()]);
+        // The chain has been a customer since its history starts (the operator dashboard counts new chains per month).
+        $tenant->forceFill(['created_at' => $this->now->subWeeks(self::WEEKS_BACK + 4)->startOfDay()])->save();
         foreach ($salons as $s) {
             DB::table('salons')->insert([
                 'tenant_id' => $tenant->id, 'name' => $s['name'], 'street' => $s['street'], 'city' => $s['city'] ?? 'Warszawa',

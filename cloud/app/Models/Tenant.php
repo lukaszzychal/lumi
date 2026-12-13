@@ -21,6 +21,7 @@ use Laravel\Cashier\Billable;
  * @property Plan $plan
  * @property bool $is_demo
  * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $created_at
  */
 class Tenant extends Model
 {
@@ -52,6 +53,12 @@ class Tenant extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /** @return HasMany<SmsMessage, $this> */
+    public function smsMessages(): HasMany
+    {
+        return $this->hasMany(SmsMessage::class);
     }
 
     public function stripeName(): string
