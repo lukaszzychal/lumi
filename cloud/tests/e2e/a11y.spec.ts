@@ -101,6 +101,13 @@ const screens: [string, Persona | null, string, Step?][] = [
         await expect(p.locator('#product-form')).toBeVisible();
     }],
     ['zespol-wylaczona', 'wlascicielka', '/zespol'],
+    ['zespol-podpowiedz', 'wlascicielka', '/zespol', async (p) => {
+        await p.getByRole('button', { name: /^Wyjaśnienie: Wyłącz konto/ }).first().click();
+        await expect(p.getByText(/dawne wizyty, raporty i prowizje zostają/)).toBeVisible();
+    }],
+    ['magazyn-podpowiedz', 'kierowniczka', '/magazyn', async (p) => {
+        await p.getByRole('button', { name: 'Wyjaśnienie: rodzaje ruchów magazynu' }).click();
+    }],
     ['produkt-progi', 'kierowniczka', '/magazyn/produkty', async (p) => {
         await p.getByRole('button', { name: /^Progi/ }).first().click();
     }],
@@ -178,14 +185,16 @@ for (const scheme of ['light', 'dark'] as const) {
         expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(scheme === 'dark');
 
         const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-        const login = await new AxeBuilder({ page }).include('.lumi-note').withTags(tags).analyze();
-        expect(login.violations.map((v) => v.id), `login @ ${scheme}`).toEqual([]);
+        await page.getByText('Kto czego używa').click();
+        const login = await new AxeBuilder({ page }).withTags(tags).analyze();
+        expect(login.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), `login @ ${scheme}`).toEqual([]);
 
         await page.getByLabel('Adres e-mail').fill('platforma@lumi-cloud.test');
         await page.locator('input[type="password"]').fill('lumi-demo');
         await page.getByRole('button', { name: 'Zaloguj się' }).click();
         await expect(page.getByText('Panel operatora platformy Lumi Cloud')).toBeVisible();
-        const dashboard = await new AxeBuilder({ page }).include('.lumi-note').withTags(tags).analyze();
-        expect(dashboard.violations.map((v) => v.id), `dashboard @ ${scheme}`).toEqual([]);
+        await expect(page.getByText('Nowe sieci w miesiącu')).toBeVisible();
+        const dashboard = await new AxeBuilder({ page }).withTags(tags).analyze();
+        expect(dashboard.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), `dashboard @ ${scheme}`).toEqual([]);
     });
 }

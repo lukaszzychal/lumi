@@ -70,8 +70,68 @@ test('owner finds product editing from the stock list', async ({ page }) => {
     await expect(page.getByText(/Do archiwum ukrywa produkt z historią/)).toBeVisible();
 });
 
-test('the app login page says what the platform account is', async ({ page }) => {
+test('hints open on click, are announced, close with Esc and return focus', async ({ page }) => {
+    await loginAs(page, 'wlascicielka');
+    await page.goto('/zespol');
+
+    const seats = page.getByRole('button', { name: 'Wyjaśnienie: limit kont w planie' });
+    await seats.click();
+    await expect(seats).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('status').filter({ hasText: 'Wyłączone konta się nie liczą' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(seats).toHaveAttribute('aria-expanded', 'false');
+    await expect(seats).toBeFocused();
+
+    // A disable action explains what stays; a demo-protected one explains why it is off.
+    await page.getByRole('button', { name: /^Wyjaśnienie: Wyłącz konto: Ewa Sosnowska$/ }).click();
+    await expect(page.getByText(/dawne wizyty, raporty i prowizje zostają/)).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(page.getByText(/dawne wizyty, raporty i prowizje zostają/)).toHaveCount(0);
+    await page.getByRole('button', { name: /^Wyjaśnienie: Usuń: Joanna Lis$/ }).click();
+    await expect(page.getByText(/Konta i salony demo są chronione/)).toBeVisible();
+});
+
+test('stock movement types and free slots have hints', async ({ page }) => {
+    await loginAs(page, 'kierowniczka');
+    await page.goto('/magazyn');
+    await page.getByRole('button', { name: 'Wyjaśnienie: rodzaje ruchów magazynu' }).click();
+    await expect(page.getByText(/Inwentaryzacja ustawia stan na policzony/)).toBeVisible();
+
+    await page.goto('/wizyty/nowa');
+    await page.getByRole('button', { name: 'Wyjaśnienie: skąd są wolne godziny' }).click();
+    await expect(page.getByText(/jest wolna przez cały czas usługi/)).toBeVisible();
+});
+
+test('login pages say who uses which address', async ({ page }) => {
     await page.context().clearCookies();
     await page.goto('/logowanie');
-    await expect(page.getByText(/To konto operatora platformy, czyli firmy, która sprzedaje Lumi Cloud/)).toBeVisible();
+    const guide = page.getByRole('list', { name: 'Kto czego używa' });
+    await expect(guide.getByRole('listitem')).toHaveCount(5);
+    await expect(guide).toContainText('Operator platformy');
+    await expect(guide).toContainText('recepcja@lumi-cloud.test');
+    await expect(page.getByText(/Pozostałe etapy Studio Lumi/)).toBeVisible();
+
+    await page.goto('/admin/login');
+    await page.getByText('Kto czego używa').click();
+    await expect(page.getByText('stylistka@lumi-cloud.test')).toBeVisible();
+});
+
+test('the operator dashboard shows revenue, plans, new chains and plan usage from the data', async ({ page }) => {
+    await page.context().clearCookies();
+    await page.goto('/admin/login');
+    await page.locator('input[type="email"]').fill('platforma@lumi-cloud.test');
+    await page.locator('input[type="password"]').fill('lumi-demo');
+    await page.locator('form button[type="submit"]').click();
+    await page.waitForURL(/\/admin$/);
+
+    await expect(page.getByText('Panel operatora platformy Lumi Cloud')).toBeVisible();
+    await expect(page.getByText('2 325 zł', { exact: true })).toBeVisible(); // MRR of the seeded paying chains
+    await expect(page.getByText('27 900 zł', { exact: true })).toBeVisible(); // ARR
+    await expect(page.getByText('7 z 10 zakończonych prób płaci')).toBeVisible();
+    await expect(page.getByText('Płacące abonamenty według planu')).toBeVisible();
+    await expect(page.getByText('Nowe sieci w miesiącu')).toBeVisible();
+    await expect(page.locator('canvas')).toBeVisible();
+    const usage = page.getByRole('row', { name: /Fryzjernie Wisła/ });
+    await expect(usage).toContainText('41 / 60');
+    await expect(usage).toContainText('1630 / 2000');
 });
