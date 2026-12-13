@@ -32,6 +32,7 @@ final class TeamController extends Controller
             ->orderByDesc('is_active')->orderBy('role')->orderBy('name')->get();
 
         $canAdd = Gate::inspect('create', User::class);
+        $reactivationBlocked = $this->roster->reactivationBlockedBecause($user);
 
         return Inertia::render('Team/Index', [
             'people' => $people->map(fn (User $p) => [
@@ -48,6 +49,7 @@ final class TeamController extends Controller
                 'self' => $p->id === $user->id,
                 'canEdit' => Gate::allows('update', $p),
                 'removal' => Gate::allows('update', $p) ? $this->removal($user, $p)->toArray() : null,
+                'reactivation' => ! $p->is_active && Gate::allows('update', $p) ? ['blocked' => $reactivationBlocked] : null,
             ]),
             'salons' => $user->limitToVisibleSalons(Salon::query()->open(), 'id')->orderBy('name')->get(['id', 'name']),
             'roles' => array_map(fn (Role $r) => ['value' => $r->value, 'label' => $r->label()], TeamPolicy::assignableRoles($user)),
@@ -91,6 +93,23 @@ final class TeamController extends Controller
             : $member->name.' ma wizyty w historii, więc konto zostało wyłączone zamiast usunięte.');
     }
 
+    public function reactivate(Request $request, User $member): RedirectResponse
+    {
+        Gate::authorize('update', $member);
+        /** @var User $user */
+        $user = $request->user();
+        if ($member->is_active) {
+            return back();
+        }
+        try {
+            $this->roster->reactivate($user, $member);
+        } catch (TeamChangeRefused $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Włączono konto: '.$member->name.'. Znowu się loguje i przyjmuje wizyty.');
+    }
+
     private function removal(User $actor, User $member): Removal
     {
         $url = "/zespol/{$member->id}";
@@ -100,7 +119,7 @@ final class TeamController extends Controller
                 ? Removal::instead($url, 'Wyłącz konto', "Wyłączyć konto osoby {$member->name}? Nie zaloguje się ani nie przyjmie wizyt; jej wizyty zostają w historii.", 'Ma wizyty w historii: konto zostanie wyłączone, nie usunięte.')
                 : Removal::delete($url, "konto osoby {$member->name}"));
         if (! $member->is_active && TeamRoster::hasVisits($member)) {
-            return $removal->blockedBy('Konto wyłączone; wizyty w historii nie pozwalają go usunąć.');
+            return $removal->blockedBy('Ma wizyty w historii, więc nie da się go usunąć; można je włączyć.');
         }
 
         return $removal->blockedBy(TeamRoster::removalBlockedBecause($actor, $member));

@@ -89,3 +89,27 @@ it('authorizes before validating, so the team form cannot be used to probe e-mai
     $this->actingAs($c->owner)->post('/zespol', ['name' => 'X', 'email' => $other->owner->email, 'role' => 'stylist', 'salon_id' => $c->salon->id])
         ->assertSessionHasErrors(['email' => 'Nie można użyć tego adresu e-mail.']);
 });
+
+it('turns a disabled person back on, unless the plan has no free seat', function () {
+    $c = $this->chain;
+    $c->stylist->forceFill(['is_active' => false])->save();
+
+    $this->actingAs($c->owner)->get('/zespol')
+        ->assertInertia(fn ($page) => $page->where('people', fn ($people) => collect($people)->firstWhere('id', $c->stylist->id)['reactivation'] === ['blocked' => null]));
+    $this->actingAs($c->owner)->post("/zespol/{$c->stylist->id}/wlacz")->assertSessionHas('success');
+    expect($c->stylist->fresh()->is_active)->toBeTrue();
+
+    $full = DemoChain::create(Plan::Start); // 6 users on a 4-seat plan
+    $full->stylist->forceFill(['is_active' => false])->save();
+    $this->actingAs($full->owner)->get('/zespol')
+        ->assertInertia(fn ($page) => $page->where('people', fn ($people) => str_contains((string) collect($people)->firstWhere('id', $full->stylist->id)['reactivation']['blocked'], 'Plan Start')));
+    $this->actingAs($full->owner)->post("/zespol/{$full->stylist->id}/wlacz")->assertSessionHas('error');
+    expect($full->stylist->fresh()->is_active)->toBeFalse();
+});
+
+it('does not let reception turn accounts on', function () {
+    $c = $this->chain;
+    $c->stylist->forceFill(['is_active' => false])->save();
+
+    $this->actingAs($c->reception)->post("/zespol/{$c->stylist->id}/wlacz")->assertForbidden();
+});

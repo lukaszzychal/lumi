@@ -83,6 +83,7 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
         Route::post('/zespol', [TeamController::class, 'store']);
         Route::put('/zespol/{member}', [TeamController::class, 'update']);
         Route::delete('/zespol/{member}', [TeamController::class, 'destroy']);
+        Route::post('/zespol/{member}/wlacz', [TeamController::class, 'reactivate']);
         Route::post('/salony', [SalonController::class, 'store']);
         Route::put('/salony/{salon}', [SalonController::class, 'update']);
         Route::delete('/salony/{salon}', [SalonController::class, 'destroy']);

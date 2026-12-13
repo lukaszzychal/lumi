@@ -52,6 +52,7 @@ function parameterisedRoutes(array $ids, DemoChain $a): array
         ['PUT', "/uslugi/kategorie/{$ids['category']}", ['name' => 'X']],
         ['DELETE', "/uslugi/kategorie/{$ids['category']}", []],
         ['DELETE', "/zespol/{$ids['member']}", []],
+        ['POST', "/zespol/{$ids['member']}/wlacz", []],
         ['DELETE', "/salony/{$ids['salon']}", []],
         ['POST', "/salony/{$ids['salon']}/otworz", []],
     ];

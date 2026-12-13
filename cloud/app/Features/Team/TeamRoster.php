@@ -93,6 +93,26 @@ final class TeamRoster
         return true;
     }
 
+    /** Why a disabled person cannot be turned back on, or null: she takes a plan seat again. */
+    public function reactivationBlockedBecause(User $actor): ?string
+    {
+        if ($actor->tenant !== null && ! $this->allowance->canAddStaff($actor->tenant)) {
+            return $actor->tenant->plan->staffLimitMessage();
+        }
+
+        return null;
+    }
+
+    public function reactivate(User $actor, User $member): void
+    {
+        $blocked = $this->reactivationBlockedBecause($actor);
+        if ($blocked !== null) {
+            throw new TeamChangeRefused('member', $blocked);
+        }
+        $member->is_active = true;
+        $member->save();
+    }
+
     private function assertMayAssign(User $actor, TeamMemberData $data): void
     {
         if (! TeamPolicy::mayAssign($actor, $data->role, $data->salonId)) {

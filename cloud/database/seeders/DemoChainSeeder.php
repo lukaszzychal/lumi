@@ -46,6 +46,7 @@ class DemoChainSeeder extends Seeder
         ]);
         $this->lumiTeam($lumi);
         $this->history($lumi, clientsPerSalon: 140);
+        $this->disabledAccount($lumi);
 
         $lipa = $this->chain('Fryzjernia Pod Lipą', 'pod-lipa', Plan::Salon, false, [
             ['name' => 'Pod Lipą Bałuty', 'street' => 'ul. Limanowskiego 61', 'phone' => '+48426301122', 'priceFactor' => 0.8, 'hours' => self::hours('09:00', '18:00', '09:00', '14:00'), 'city' => 'Łódź'],
@@ -192,6 +193,17 @@ class DemoChainSeeder extends Seeder
         foreach ([['Dorota Wąs', 'Pod Lipą Bałuty'], ['Iwona Rak', 'Pod Lipą Bałuty'], ['Klara Lis', 'Pod Lipą Widzew']] as [$name, $salon]) {
             $this->person($tenant, $name, null, Role::Stylist, $salons[$salon]);
         }
+    }
+
+    /**
+     * One switched-off account, so the team page shows the "wyłączone" state and "Włącz konto".
+     * Added after the visit history so the seeded random sequence (and every other visit) stays the same.
+     */
+    private function disabledAccount(Tenant $tenant): void
+    {
+        $praga = (int) DB::table('salons')->where('tenant_id', $tenant->id)->where('name', 'Lumi Praga')->value('id');
+        $this->person($tenant, 'Lena Kowal', null, Role::Stylist, $praga);
+        DB::table('users')->where('tenant_id', $tenant->id)->where('name', 'Lena Kowal')->update(['is_active' => false]);
     }
 
     /** Demo personas get the public demo password; everybody else a random one nobody knows. */

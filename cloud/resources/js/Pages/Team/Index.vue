@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import type { Option, Removal, Role } from '@/types';
@@ -11,6 +11,7 @@ defineOptions({ layout: AppLayout });
 interface Person {
     id: number; name: string; email: string; phone: string | null; role: Role; roleLabel: string;
     salonId: number | null; salon: string; active: boolean; demo: boolean; self: boolean; canEdit: boolean; removal: Removal | null;
+    reactivation: { blocked: string | null } | null;
 }
 
 const props = defineProps<{
@@ -54,6 +55,10 @@ async function startEdit(p: Person): Promise<void> {
 function close(): void {
     open.value = false;
     editing.value = null;
+}
+
+function reactivate(p: Person): void {
+    router.post(`/zespol/${p.id}/wlacz`, {}, { preserveScroll: true });
 }
 
 function submit(): void {
@@ -101,6 +106,11 @@ function submit(): void {
         </div>
     </form>
 
+    <p class="muted" style="margin: 0 0 12px">
+        <strong>Usuń</strong> usuwa osobę bez historii wizyt. <strong>Wyłącz konto</strong> blokuje logowanie i nowe wizyty,
+        ale zostawia jej dawne wizyty, raporty i prowizje, nie zajmuje miejsca w planie i można je znowu włączyć.
+    </p>
+
     <div class="card table-wrap" style="padding: 0">
         <table class="stack">
             <caption class="sr-only">Zespół</caption>
@@ -110,10 +120,20 @@ function submit(): void {
                     <td data-label="Osoba"><span>{{ p.name }}<br /><span class="muted">{{ p.email }}<template v-if="p.phone"> · {{ p.phone }}</template></span></span></td>
                     <td data-label="Rola">{{ p.roleLabel }}</td>
                     <td data-label="Salon">{{ p.salon }}</td>
-                    <td data-label="Konto">{{ p.active ? 'aktywne' : 'wyłączone' }}<template v-if="p.demo"> · demo</template></td>
+                    <td data-label="Konto">
+                        <span v-if="p.active">aktywne</span>
+                        <span v-else class="badge badge-off">wyłączone</span>
+                        <template v-if="p.demo"> · demo</template>
+                    </td>
                     <td>
                         <div class="row-actions">
                             <button v-if="p.canEdit" type="button" class="btn btn-small" @click="startEdit(p)">Edytuj<span class="sr-only">: {{ p.name }}</span></button>
+                            <span v-if="p.reactivation" class="remove">
+                                <button type="button" class="btn btn-small" :disabled="p.reactivation.blocked !== null" :aria-describedby="p.reactivation.blocked ? `on-${p.id}` : undefined" @click="reactivate(p)">
+                                    Włącz konto<span class="sr-only">: {{ p.name }}</span>
+                                </button>
+                                <span v-if="p.reactivation.blocked" :id="`on-${p.id}`" class="disabled-reason">{{ p.reactivation.blocked }}</span>
+                            </span>
                             <RemoveButton v-if="p.removal" :removal="p.removal" :name="p.name" />
                         </div>
                     </td>
