@@ -3,8 +3,9 @@ import { Link } from '@inertiajs/vue3';
 
 defineProps<{ links: { url: string | null; label: string; active: boolean }[] }>();
 
+// The server sends translated labels (lang/pl/pagination.php) with &laquo;/&raquo; arrows; text only here.
 function label(raw: string): string {
-    return raw.replace('&laquo; Previous', 'Poprzednia').replace('Next &raquo;', 'Następna').replace(/&[a-z]+;/g, '').trim();
+    return raw.replace(/&[a-z]+;/g, '').trim();
 }
 </script>
 
