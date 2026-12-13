@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Salon;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -69,6 +70,19 @@ final class CalendarController extends Controller
             'date' => $date->format('Y-m-d'),
             'visits' => $visits->map(fn (Appointment $a) => VisitRow::from($a) + ['clientNotes' => $a->client->notes])->values(),
             'bookedMinutes' => $visits->filter(fn (Appointment $a) => $a->status->occupiesChair())->sum(fn (Appointment $a) => $a->timeRange()->minutes()),
+            // An empty day points to her next working day instead of a dead end.
+            'nextVisitDay' => $visits->isEmpty() ? $this->nextVisitDay($user, $date) : null,
         ]);
+    }
+
+    private function nextVisitDay(User $user, CarbonImmutable $after): ?string
+    {
+        $next = Appointment::query()
+            ->where('stylist_id', $user->id)
+            ->where('starts_at', '>=', $after->addDay()->startOfDay())
+            ->orderBy('starts_at')
+            ->value('starts_at');
+
+        return $next === null ? null : CarbonImmutable::parse($next)->format('Y-m-d');
     }
 }

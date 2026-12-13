@@ -271,6 +271,7 @@ class DemoChainSeeder extends Seeder
         $rows = [];
         $from = $this->now->startOfDay()->subWeeks(self::WEEKS_BACK);
         $to = $this->now->startOfDay()->addWeeks(self::WEEKS_AHEAD);
+        $personaId = (int) DB::table('users')->where('email', DemoPersona::Stylist->email())->value('id');
 
         for ($day = $from; $day <= $to; $day = $day->addDay()) {
             $open = $hours[(string) $day->isoWeekday()] ?? $hours[$day->isoWeekday()] ?? null;
@@ -280,10 +281,13 @@ class DemoChainSeeder extends Seeder
             $closeAt = $day->setTimeFromTimeString($open[1]);
             $isFuture = $day > $this->now->startOfDay();
             foreach ($stylists as $stylistId) {
-                // Each stylist has one day off a week, on a different weekday.
-                if ((($stylistId + $day->isoWeekday()) % 6) === 0) {
+                $persona = (int) $stylistId === $personaId;
+                // Each stylist has one day off a week, on a different weekday. The demo persona works every open
+                // day, so "Mój dzień" is never empty on a day the salon is open.
+                if (! $persona && (($stylistId + $day->isoWeekday()) % 6) === 0) {
                     continue;
                 }
+                $placed = 0;
                 $cursor = $day->setTimeFromTimeString($open[0])->addMinutes(15 * mt_rand(0, 3));
                 // Further ahead the calendar is emptier, as in a real salon.
                 $fill = $isFuture ? max(30, 85 - 4 * (int) $this->now->startOfDay()->diffInDays($day)) : 82;
@@ -293,9 +297,10 @@ class DemoChainSeeder extends Seeder
                     if ($end > $closeAt) {
                         break;
                     }
-                    if (mt_rand(1, 100) <= $fill) {
+                    if (mt_rand(1, 100) <= $fill || ($persona && $placed === 0)) {
                         $rows[] = $this->visitRow($tenant, $salon, (int) $stylistId, $clientIds[array_rand($clientIds)], $offer, $cursor, $end);
                         $cursor = $end;
+                        $placed++;
                     }
                     $cursor = $cursor->addMinutes(15 * mt_rand(0, 2));
                 }

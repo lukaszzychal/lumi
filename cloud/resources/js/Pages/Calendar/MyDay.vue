@@ -11,7 +11,7 @@ import { useCalendarRules } from '@/calendarRules';
 
 defineOptions({ layout: AppLayout });
 
-const props = defineProps<{ date: string; visits: (Visit & { clientNotes: string | null })[]; bookedMinutes: number }>();
+const props = defineProps<{ date: string; visits: (Visit & { clientNotes: string | null })[]; bookedMinutes: number; nextVisitDay: string | null }>();
 
 const hours = computed(() => `${Math.floor(props.bookedMinutes / 60)} h ${props.bookedMinutes % 60} min`);
 const { today } = useCalendarRules();
@@ -48,5 +48,10 @@ function close(id: number, status: 'completed' | 'no_show'): void {
             </div>
         </li>
     </ol>
-    <p v-else class="empty">Brak wizyt tego dnia.</p>
+    <div v-else class="empty">
+        <p style="margin: 0">Brak wizyt tego dnia.</p>
+        <p v-if="nextVisitDay" style="margin: 8px 0 0">
+            Najbliższe wizyty: <Link :href="`/moj-dzien?data=${nextVisitDay}`">{{ formatLongDay(nextVisitDay).replace(',', '') }}</Link>
+        </p>
+    </div>
 </template>
