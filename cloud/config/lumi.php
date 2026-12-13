@@ -19,6 +19,9 @@ return [
         'siec' => env('STRIPE_PRICE_SIEC'),
     ],
 
+    // Per-IP budget for one-click demo logins.
+    'demo_logins_per_minute' => (int) env('LUMI_DEMO_LOGINS_PER_MINUTE', 30),
+
     // Private platform admin created by the seeder only when both are set (server .env, never in git).
     'admin_email' => env('LUMI_ADMIN_EMAIL'),
     'admin_password' => env('LUMI_ADMIN_PASSWORD'),

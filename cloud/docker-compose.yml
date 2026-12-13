@@ -34,6 +34,8 @@ services:
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"
       PHP_OPCACHE_ENABLE: "0"
+      # The a11y and e2e suites log in a persona for every state; production keeps the default of 30.
+      LUMI_DEMO_LOGINS_PER_MINUTE: "600"
 
   queue:
     <<: *app
