@@ -72,17 +72,18 @@ function restore(p: Product): void {
     <form v-if="open" id="product-form" class="card form-grid" style="margin-bottom: 16px" novalidate @submit.prevent="submit">
         <h2>{{ editing === null ? 'Nowy produkt' : onlyThresholds ? `Progi: ${editing.name}` : `Edycja: ${editing.name}` }}</h2>
         <template v-if="!onlyThresholds">
+            <p class="muted" style="margin: 0">Pola oznaczone * są wymagane.</p>
             <div class="form-grid two">
-                <div class="field"><label for="pr-name">Nazwa</label><input id="pr-name" v-model="form.name" type="text" maxlength="120" :aria-invalid="form.errors.name ? 'true' : undefined" /><p v-if="form.errors.name" class="error">{{ form.errors.name }}</p></div>
-                <div class="field"><label for="pr-brand">Marka</label><input id="pr-brand" v-model="form.brand" type="text" maxlength="60" :aria-invalid="form.errors.brand ? 'true' : undefined" /><p v-if="form.errors.brand" class="error">{{ form.errors.brand }}</p></div>
-                <div class="field"><label for="pr-sku">Kod (SKU)</label><input id="pr-sku" v-model="form.sku" type="text" maxlength="40" :aria-invalid="form.errors.sku ? 'true' : undefined" /><p v-if="form.errors.sku" class="error">{{ form.errors.sku }}</p></div>
-                <CategoryField id="pr-category" v-model="form.category" :categories="categories" :error="form.errors.category" />
+                <div class="field"><label for="pr-name">Nazwa<span class="req" aria-hidden="true"> *</span></label><input id="pr-name" aria-required="true" v-model="form.name" type="text" maxlength="120" :aria-invalid="form.errors.name ? 'true' : undefined" /><p v-if="form.errors.name" class="error">{{ form.errors.name }}</p></div>
+                <div class="field"><label for="pr-brand">Marka<span class="req" aria-hidden="true"> *</span></label><input id="pr-brand" aria-required="true" v-model="form.brand" type="text" maxlength="60" :aria-invalid="form.errors.brand ? 'true' : undefined" /><p v-if="form.errors.brand" class="error">{{ form.errors.brand }}</p></div>
+                <div class="field"><label for="pr-sku">Kod (SKU)<span class="req" aria-hidden="true"> *</span></label><input id="pr-sku" aria-required="true" v-model="form.sku" type="text" maxlength="40" :aria-invalid="form.errors.sku ? 'true' : undefined" /><p v-if="form.errors.sku" class="error">{{ form.errors.sku }}</p></div>
+                <CategoryField id="pr-category" v-model="form.category" :categories="categories" :error="form.errors.category" required />
                 <div class="field">
-                    <label for="pr-unit">Jednostka</label>
-                    <select id="pr-unit" v-model="form.unit" :aria-invalid="form.errors.unit ? 'true' : undefined"><option v-for="u in units" :key="u" :value="u">{{ u }}</option></select>
+                    <label for="pr-unit">Jednostka<span class="req" aria-hidden="true"> *</span></label>
+                    <select id="pr-unit" aria-required="true" v-model="form.unit" :aria-invalid="form.errors.unit ? 'true' : undefined"><option v-for="u in units" :key="u" :value="u">{{ u }}</option></select>
                     <p v-if="form.errors.unit" class="error">{{ form.errors.unit }}</p>
                 </div>
-                <div class="field"><label for="pr-cost">Cena zakupu za {{ form.unit }} (zł)</label><input id="pr-cost" v-model.number="form.unit_cost_zl" type="number" min="0" step="0.01" inputmode="decimal" :aria-invalid="form.errors.unit_cost_zl ? 'true' : undefined" /><p v-if="form.errors.unit_cost_zl" class="error">{{ form.errors.unit_cost_zl }}</p></div>
+                <div class="field"><label for="pr-cost">Cena zakupu za {{ form.unit }} (zł)<span class="req" aria-hidden="true"> *</span></label><input id="pr-cost" aria-required="true" v-model.number="form.unit_cost_zl" type="number" min="0" step="0.01" inputmode="decimal" :aria-invalid="form.errors.unit_cost_zl ? 'true' : undefined" /><p v-if="form.errors.unit_cost_zl" class="error">{{ form.errors.unit_cost_zl }}</p></div>
                 <div class="field"><label for="pr-retail">Cena sprzedaży (zł, puste = nie na sprzedaż)</label><input id="pr-retail" v-model.number="form.retail_price_zl" type="number" min="0" step="0.01" inputmode="decimal" :aria-invalid="form.errors.retail_price_zl ? 'true' : undefined" /><p v-if="form.errors.retail_price_zl" class="error">{{ form.errors.retail_price_zl }}</p></div>
             </div>
         </template>

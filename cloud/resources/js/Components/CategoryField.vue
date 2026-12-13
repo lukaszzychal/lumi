@@ -6,7 +6,7 @@ import { computed, ref, watch } from 'vue';
  * opens a text field. (A datalist only suggests values matching what is already typed.)
  */
 const NEW = '__new__';
-const props = defineProps<{ id: string; categories: string[]; error?: string }>();
+const props = defineProps<{ id: string; categories: string[]; error?: string; required?: boolean }>();
 const model = defineModel<string>({ required: true });
 
 const known = computed(() => props.categories.includes(model.value));
@@ -23,15 +23,15 @@ watch([choice, typed], ([c, t]) => {
 
 <template>
     <div class="field">
-        <label :for="id">Kategoria</label>
-        <select :id="id" v-model="choice" :aria-invalid="error && choice !== NEW ? 'true' : undefined">
+        <label :for="id">Kategoria<span v-if="required" class="req" aria-hidden="true"> *</span></label>
+        <select :id="id" :aria-required="required ? 'true' : undefined" v-model="choice" :aria-invalid="error && choice !== NEW ? 'true' : undefined">
             <option value="" disabled>Wybierz</option>
             <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
             <option :value="NEW">+ Nowa kategoria</option>
         </select>
         <template v-if="choice === NEW">
-            <label :for="`${id}-new`">Nazwa nowej kategorii</label>
-            <input :id="`${id}-new`" v-model="typed" type="text" maxlength="40" :aria-invalid="error ? 'true' : undefined" />
+            <label :for="`${id}-new`">Nazwa nowej kategorii<span v-if="required" class="req" aria-hidden="true"> *</span></label>
+            <input :id="`${id}-new`" :aria-required="required ? 'true' : undefined" v-model="typed" type="text" maxlength="40" :aria-invalid="error ? 'true' : undefined" />
         </template>
         <p v-if="error" class="error">{{ error }}</p>
     </div>
