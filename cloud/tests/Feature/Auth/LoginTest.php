@@ -91,3 +91,11 @@ it('switches from one persona to another without logging out first', function ()
 it('shows the test credentials on the platform login page', function () {
     $this->get('/admin/login')->assertOk()->assertSee('platforma@lumi-cloud.test')->assertSee('lumi-demo');
 });
+
+it('sends a salon account that opens the panel back to the login page, which can log out into the panel', function () {
+    $this->post('/demo/recepcja');
+    $this->get('/admin')->assertRedirect('/logowanie');
+
+    $this->post('/wyloguj', ['dalej' => 'panel'])->assertRedirect('/admin/login');
+    $this->assertGuest();
+});

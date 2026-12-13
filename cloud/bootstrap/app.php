@@ -30,6 +30,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Friendly error screens in the app's own look; never a stack trace (APP_DEBUG=false on the server).
         $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
             $status = $response->getStatusCode();
+            // A salon account opening the platform panel: back to the login page, which can switch accounts.
+            if ($status === 403 && $request->is('admin*') && $request->user()?->tenant_id !== null) {
+                return redirect()->route('login')->with('error', 'Panel platformy jest dla konta platformy. Wybierz je poniżej albo wróć do swojego konta.');
+            }
             if (($status >= 500 && app()->hasDebugModeEnabled()) || $request->is('admin*', 'livewire*', 'stripe/*', 'up') || ($request->expectsJson() && ! $request->header('X-Inertia'))) {
                 return $response;
             }

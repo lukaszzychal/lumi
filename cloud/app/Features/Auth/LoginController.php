@@ -56,7 +56,8 @@ final class LoginController extends Controller
     {
         $this->endCurrentSession($request);
 
-        return redirect()->route('login');
+        // "Wyloguj i otwórz panel" on the login page: the platform panel only signs in a guest.
+        return $request->input('dalej') === 'panel' ? redirect('/admin/login') : redirect()->route('login');
     }
 
     /** Whoever was signed in (a persona, the platform panel) is signed out before the next person signs in. */

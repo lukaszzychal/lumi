@@ -75,7 +75,9 @@ function demo(key: string): void {
                         <dd><code>{{ props.demoPassword }}</code></dd>
                     </dl>
                     <p>
-                        Panel platformy, tylko odczyt: <a href="/admin">/admin</a>, e-mail <code>{{ props.platformEmail }}</code>, hasło <code>{{ props.demoPassword }}</code>.
+                        Panel platformy, tylko odczyt:
+                        <button v-if="props.signedInAs" type="button" class="link-button" @click="router.post('/wyloguj', { dalej: 'panel' })">wyloguj i otwórz /admin</button>
+                        <a v-else href="/admin">/admin</a>, e-mail <code>{{ props.platformEmail }}</code>, hasło <code>{{ props.demoPassword }}</code>.
                     </p>
                 </div>
             </section>

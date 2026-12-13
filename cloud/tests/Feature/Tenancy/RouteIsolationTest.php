@@ -103,7 +103,7 @@ it('does not let a platform admin into the tenant app, nor a member into /admin'
     $admin = User::factory()->platformAdmin()->create();
 
     $this->actingAs($admin)->get('/kalendarz')->assertRedirect('/admin');
-    $this->actingAs($a->owner)->get('/admin')->assertForbidden();
+    $this->actingAs($a->owner)->get('/admin')->assertRedirect('/logowanie');
 });
 
 it('shows the platform panel to a read-only demo admin who cannot edit a demo chain', function () {
