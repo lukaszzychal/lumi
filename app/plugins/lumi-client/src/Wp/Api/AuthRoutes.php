@@ -44,7 +44,11 @@ final class AuthRoutes
 
     private function config(): \WP_REST_Response
     {
-        return new \WP_REST_Response(['demo' => Config::demo(), 'vapid_public_key' => Config::vapid()['public'] ?? null]);
+        return new \WP_REST_Response([
+            'demo' => Config::demo(),
+            'vapid_public_key' => Config::vapid()['public'] ?? null,
+            'staff_panel_url' => Config::staffPanelUrl(), // salon staff work in the A2 panel, not in the app
+        ]);
     }
 
     private function requestCode(\WP_REST_Request $r): \WP_REST_Response|\WP_Error

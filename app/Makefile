@@ -11,6 +11,9 @@ export WP_PORT ?= 8082
 export MAIL_UI_PORT ?= 8027
 # Push subscriptions in e2e and integration tests point here (.invalid never resolves, nothing leaves the machine).
 export LUMI_PUSH_TEST_HOST ?= push.test.invalid
+# Who uses which address (README): the app for customers, the A2 panel for staff.
+export LUMI_APP_URL ?= http://localhost:3005
+export LUMI_STAFF_PANEL_URL ?= http://localhost:$(WP_PORT)/wp-login.php
 
 # Nuxt 4 needs Node 22.21+ or 24: prefer Homebrew's current Node when the default one on PATH is older.
 ifneq (,$(wildcard /usr/local/opt/node/bin/node))

@@ -33,6 +33,23 @@ final class Config
         return ['public' => $public, 'private' => $private, 'subject' => self::value('LUMI_VAPID_SUBJECT') ?: 'mailto:salon@lumi.example'];
     }
 
+    /** Address of the customer app, for the staff login screen; empty when not set or not an http(s) URL. */
+    public static function appUrl(): string
+    {
+        $url = self::value('LUMI_APP_URL');
+        return preg_match('#^https?://[^\s"<>]+$#', $url) === 1 ? rtrim($url, '/') : '';
+    }
+
+    /**
+     * The A2 staff login. On the server WordPress has a fixed address, so its own login URL is right; locally WordPress
+     * takes the address from the request, which through the app proxy is the app's, hence the setting.
+     */
+    public static function staffPanelUrl(): string
+    {
+        $url = self::value('LUMI_STAFF_PANEL_URL');
+        return preg_match('#^https?://[^\s"<>]+$#', $url) === 1 ? $url : wp_login_url();
+    }
+
     /** @return list<string> an extra push host for local tests; empty on the server */
     public static function pushTestHosts(): array
     {

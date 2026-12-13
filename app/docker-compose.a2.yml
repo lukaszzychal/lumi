@@ -9,6 +9,9 @@ x-a4-env: &a4-env
   LUMI_VAPID_SUBJECT: ${LUMI_VAPID_SUBJECT:-mailto:salon@lumi.example}
   # Local tests only (app/Makefile): one extra push host that never resolves, so tests send nothing out.
   LUMI_PUSH_TEST_HOST: ${LUMI_PUSH_TEST_HOST:-}
+  LUMI_APP_URL: ${LUMI_APP_URL:-}
+  # Local only (app/Makefile); unset on the server, where WordPress gives its own login address.
+  LUMI_STAFF_PANEL_URL: ${LUMI_STAFF_PANEL_URL:-}
 
 services:
   wordpress:
