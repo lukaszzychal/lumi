@@ -31,7 +31,7 @@ test('manager transfers stock to another salon', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('owner adds a service, changes its price, archives it and it leaves the booking form', async ({ page }) => {
+test('owner adds a service, changes its price, deletes it (never booked) and it leaves the booking form', async ({ page }) => {
     const errors = watchErrors(page);
     page.on('dialog', (d) => d.accept());
     await loginAs(page, 'wlascicielka');
@@ -39,7 +39,7 @@ test('owner adds a service, changes its price, archives it and it leaves the boo
     await page.getByRole('button', { name: 'Dodaj usługę' }).click();
     await page.getByLabel('Usługa', { exact: true }).selectOption({ label: 'Nowa usługa, której nie ma w katalogu' });
     await page.getByLabel('Nazwa', { exact: true }).fill('Laminacja brwi');
-    await page.getByLabel('Kategoria', { exact: true }).fill('Pielęgnacja');
+    await page.getByLabel('Kategoria', { exact: true }).selectOption('Pielęgnacja');
     await page.getByLabel('Cena (zł)').fill('120');
     await page.getByLabel('Czas (min)').fill('45');
     await page.getByRole('button', { name: 'Dodaj do salonu' }).click();
@@ -49,8 +49,9 @@ test('owner adds a service, changes its price, archives it and it leaves the boo
     await page.getByRole('button', { name: /^Zapisz\s*: Laminacja brwi$/ }).first().click();
     await expect(flash(page, 'Zapisano: Laminacja brwi')).toBeVisible();
 
-    await page.getByRole('button', { name: /^Do archiwum\s*: Laminacja brwi$/ }).click();
-    await expect(flash(page, /w archiwum/)).toBeVisible();
+    // Never booked, so the catalogue row offers a real delete, not the archive.
+    await page.getByRole('region', { name: 'Katalog sieci' }).getByRole('button', { name: /^Usuń\s*: Laminacja brwi$/ }).click();
+    await expect(flash(page, 'Usunięto usługę: Laminacja brwi')).toBeVisible();
     await page.goto('/wizyty/nowa');
     await expect(page.locator('#service option', { hasText: 'Laminacja brwi' })).toHaveCount(0);
     expect(errors).toEqual([]);
