@@ -1,6 +1,6 @@
 # Wdrożenie A5 (Lumi Cloud) na serwer demo (runbook)
 
-Stan: **przygotowane, niewdrożone**. Próba generalna lokalnie 2026-12-10 (niżej). Serwer: wspólny serwer demo (alias `portfolio-demo`), ten sam co A2 i A3. Wdrożenie, DNS, Caddy i zmiany w Stripe tylko po wyraźnej zgodzie autora.
+Stan: **wdrożone 2026-12-14**: https://lumi-cloud.lukaszzychal.dev (przebieg niżej). Stripe (krok 6) czeka na autora: do tego czasu Checkout jest wyłączony z notką dla administratora. Serwer: wspólny serwer demo (alias `portfolio-demo`), ten sam co A2 i A3. Zmiany na serwerze, w DNS, Caddy i Stripe tylko po wyraźnej zgodzie autora.
 
 ## Co gdzie działa
 | Element | Rozwiązanie |
@@ -22,7 +22,10 @@ Stan: **przygotowane, niewdrożone**. Próba generalna lokalnie 2026-12-10 (niż
 1. Lokalnie: `make lint test`, `make e2e a11y crawl`, `make audit` (wyniki w `docs/audit/`).
 2. DNS (Cloudflare): rekord A `lumi-cloud` na adres serwera demo, tylko DNS, bez proxy (Caddy sam wystawia certyfikat).
 3. Na serwerze: katalog `/srv/apps/lumi-cloud` (właściciel `deploy`). Sprawdzić wolny port `8028` na `127.0.0.1`, sieć `docker network inspect proxy`, wolną pamięć (`free -m`, potrzeba ok. 1,3 GB zapasu) i dysk (obraz ok. 760 MB + baza).
-4. Skopiować zawartość `cloud/` (bez `vendor/`, `node_modules/`, `.env`, `storage/logs/*`).
+4. Skopiować zawartość `cloud/` (bez `vendor/`, `node_modules/`, `.env`, `storage/logs/*`). Z Maca: pliki z gita, bez metadanych macOS (inaczej przy każdym pliku powstaje `._plik`):
+   ```sh
+   cd cloud && COPYFILE_DISABLE=1 git ls-files -z | tar --null -T - -czf - | ssh portfolio-demo 'tar -C /srv/apps/lumi-cloud -xzf -'
+   ```
 5. `server/install.sh`: tworzy `.env`, buduje obraz, uruchamia kontenery, robi reset demo i sprawdza `/up`, `/logowanie`, `/robots.txt`.
 6. Stripe (tryb testowy, konto sandbox autora): autor wpisuje do `.env` na serwerze `STRIPE_KEY` (`pk_test_…`) i `STRIPE_SECRET` (`sk_test_…`) edytorem. Potem `server/stripe-sandbox.sh` (wymaga `jq`): przez `scripts/stripe-prices.sh`, tego samego co lokalne `make stripe-prices`, znajduje albo zakłada 3 ceny miesięczne (lookup key `lumi_cloud_<plan>_monthly`, PLN), zakłada endpoint webhooka z listą zdarzeń z tabeli, zapisuje id cen i sekret webhooka do `.env` bez wypisywania i odtwarza kontenery. Klucz idzie do Stripe przez stdin, nie w argumentach procesu.
 7. Plik `server/lumi-cloud.caddy` do `/srv/proxy/sites/`, `caddy validate`, przeładowanie Caddy.
@@ -33,6 +36,20 @@ Stan: **przygotowane, niewdrożone**. Próba generalna lokalnie 2026-12-10 (niż
    Próbny reset: `server/demo-reset.sh` (ok. 6 s).
 9. Weryfikacja na żywo: 200 i certyfikat; `noindex` w nagłówku i w meta; nagłówki (CSP z nonce, `X-Frame-Options: DENY` raz, HSTS); `/.env` zwraca 403; logowanie każdą z 4 ról; rezerwacja w kalendarzu i odmowa podwójnej; ruch magazynowy; eksport CSV (kolejka) i powiadomienie; Skrzynka SMS; Checkout kartą 4242 4242 4242 4242 kończy się zmianą planu po webhooku (Stripe pokazuje odpowiedzi 200); `npx playwright test --project=e2e --project=a11y` z `LUMI_URL=https://lumi-cloud.lukaszzychal.dev`; Lighthouse mobile.
 10. Po wdrożeniu: adres w monitoringu (`URLS` w `demo-uptime.yml` w Portfolio360); README repo i hub (koordynator); karta na stronie autora; zrzuty do galerii portfolio.
+
+## Wdrożenie (2026-12-14)
+- Krok 1: Pint, Larastan, vue-tsc, Pest 232, Vitest 15, e2e 40, crawl 4, axe 125 stanów bez naruszeń; `composer audit` i `npm audit` czyste; gitleaks wskazał hasło testowe w `TeamTest.php` (fałszywy alarm, teraz generowane w teście; zostaje w historii gita).
+- Krok 2: rekord A `lumi-cloud` → 156.67.101.245, tylko DNS. Lokalny resolver dostawcy trzymał jeszcze ok. 30 min odpowiedź „brak nazwy” (minimum SOA 1800 s); testy z Maca szły w tym czasie z przypiętym adresem.
+- Kroki 3–5: 7,7 GB wolnej pamięci, 168 GB dysku, port 8028 wolny, sieć `proxy` jest; `install.sh` przeszedł (`.env` z prawami 600), reset demo na serwerze 16–25 s (lokalnie 5 s).
+- Krok 6 (Stripe): pominięty, czeka na autora (niżej).
+- Krok 7: `caddy validate` przed przeładowaniem (w tym samym czasie przybył plik A4 `lumi-aplikacja.caddy`), certyfikat Let's Encrypt wydany od razu; A2 i A3 dalej zwracają 200.
+- Krok 8: wpis w `projects.conf` (kopia `projects.conf.bak-2026-12-14`), próbny reset przeszedł.
+- Krok 9: 200 i ważny certyfikat; `X-Robots-Tag: noindex, nofollow` i meta robots; CSP z nonce, `X-Frame-Options: DENY` raz, HSTS; `/.env` 403, nieznany adres 404, webhook bez kluczy 403; 4 role i panel `/admin` w obu trybach kolorów sprawdzone w przeglądarce przy 390 i 1440 px; e2e i axe na żywym adresie: axe 125/125, e2e 39/39 po świeżym resecie (40. test, „sesja sprzed resetu”, resetuje lokalny Docker, więc sprawdzony ręcznie resetem na serwerze; dane demo zmienione przez testy wracają po resecie); stara sesja po resecie kończy się na `/logowanie` z przyciskami ról.
+
+### Krok 6 dla autora (Stripe, tryb testowy)
+1. `ssh portfolio-demo`, potem `cd /srv/apps/lumi-cloud` i edytorem (`nano .env`) wpisać `STRIPE_KEY=pk_test_…` i `STRIPE_SECRET=sk_test_…` z panelu Stripe w trybie testowym (Developers → API keys). Klucze nie trafiają do czatu ani do gita.
+2. `bash server/stripe-sandbox.sh` (wymaga `jq` na serwerze): zakłada albo znajduje 3 ceny (Start, Salon, Sieć), endpoint webhooka `https://lumi-cloud.lukaszzychal.dev/stripe/webhook`, zapisuje id cen i sekret webhooka do `.env` bez wypisywania i odtwarza kontenery.
+3. Sprawdzić: zalogować się jako „Właścicielka sieci”, „Abonament”, „Wybierz ten plan”, karta `4242 4242 4242 4242`; po powrocie plan się zmienia, a w Stripe (Developers → Webhooks) odpowiedzi to 200.
 
 ## Aktualizacja
 Skopiować nowe pliki, potem `server/update.sh`: oznacza bieżący obraz jako `lumi-cloud-app:previous`, buduje nowy, odtwarza `app`, `queue`, `scheduler`, robi reset demo (schemat mógł się zmienić) i sprawdza strony.
