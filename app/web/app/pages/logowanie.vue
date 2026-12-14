@@ -16,8 +16,12 @@ const demoMail = ref<DemoMail | null>(null)
 const codeField = ref<HTMLInputElement | null>(null)
 const emailField = ref<HTMLInputElement | null>(null)
 
+/** The demo box sits above the form; showing the screen only once the config is known keeps the form from jumping (CLS). */
+const ready = ref(false)
+
 onMounted(async () => {
   await loadConfig()
+  ready.value = true
   if (await loadAccount()) await navigateTo('/')
 })
 
@@ -110,61 +114,63 @@ function restart() {
     </NuxtLink>
     <PageHeading title="Twoje wizyty i punkty" lead="Zaloguj się adresem e-mail, którego używasz przy rezerwacji. Bez hasła: wyślemy kod." />
 
-    <section v-if="config?.demo && step === 'email'" class="card gap-bottom" aria-labelledby="demo-accounts-title">
-      <h2 id="demo-accounts-title">Konta demo</h2>
-      <p class="card__meta">To wersja demo: kod pokażemy na ekranie, prawdziwy mail nie wychodzi. Stuknij adres, a wpiszemy go w pole poniżej.</p>
-      <ul class="list">
-        <li v-for="a in demoAddresses" :key="a.email">
-          <button type="button" class="choice" @click="useAddress(a.email)">
-            <span class="choice__name">{{ a.email }}</span>
-            <span class="card__meta">{{ a.who }}</span>
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <form v-if="step === 'email'" novalidate @submit.prevent="requestCode">
-      <label class="field">
-        <span class="field__label">E-mail</span>
-        <span v-if="config?.demo" id="email-hint" class="field__hint">W demo działają tylko adresy testowe: te powyżej albo dowolny w domenie example.com.</span>
-        <input ref="emailField" v-model="email" type="email" name="email" autocomplete="email" inputmode="email" required :aria-invalid="error ? 'true' : undefined" :aria-describedby="config?.demo ? 'email-hint login-error' : 'login-error'">
-      </label>
-      <p id="login-error" class="field__error" role="alert">{{ error }}</p>
-      <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Wysyłamy…' : 'Wyślij kod' }}</button>
-    </form>
-
-    <form v-else novalidate @submit.prevent="verify">
-      <p class="notice" role="status">{{ message }}</p>
-      <label class="field">
-        <span class="field__label">Kod z wiadomości</span>
-        <span id="code-hint" class="field__hint">6 cyfr, wysłany na {{ email }}</span>
-        <input ref="codeField" v-model="code" class="code-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required :aria-invalid="error ? 'true' : undefined" aria-describedby="code-hint code-error">
-      </label>
-      <p id="code-error" class="field__error" role="alert">{{ error }}</p>
-      <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Sprawdzamy…' : 'Zaloguj się' }}</button>
-      <div class="row"><button type="button" class="btn btn--ghost" @click="restart">Zmień adres lub wyślij kod ponownie</button></div>
-
-      <section v-if="demoMail" class="card gap-section" aria-labelledby="mail-title">
-        <h2 id="mail-title">Wiadomość, którą właśnie wysłaliśmy</h2>
-        <p class="card__meta">W demo maile trafiają do skrzynki testowej salonu, więc pokazujemy ją tutaj.</p>
-        <p class="gap-top"><strong>{{ demoMail.subject }}</strong></p>
-        <p class="mail-preview">{{ demoMail.text }}</p>
+    <div v-if="ready">
+      <section v-if="config?.demo && step === 'email'" class="card gap-bottom" aria-labelledby="demo-accounts-title">
+        <h2 id="demo-accounts-title">Konta demo</h2>
+        <p class="card__meta">To wersja demo: kod pokażemy na ekranie, prawdziwy mail nie wychodzi. Stuknij adres, a wpiszemy go w pole poniżej.</p>
+        <ul class="list">
+          <li v-for="a in demoAddresses" :key="a.email">
+            <button type="button" class="choice" @click="useAddress(a.email)">
+              <span class="choice__name">{{ a.email }}</span>
+              <span class="card__meta">{{ a.who }}</span>
+            </button>
+          </li>
+        </ul>
       </section>
-    </form>
 
-    <section v-if="config?.demo" class="card gap-section" aria-labelledby="demo-title">
-      <h2 id="demo-title">Albo bez kodu</h2>
-      <p class="card__meta">Te same konta demo jednym kliknięciem. Zmiany znikają w nocy.</p>
-      <div class="row">
-        <button type="button" class="btn btn--ghost" :disabled="sending" @click="demo('client')">Wejdź jako klientka (demo)</button>
-        <button type="button" class="btn btn--ghost" :disabled="sending" @click="demo('owner')">Wejdź jako właścicielka (demo)</button>
-      </div>
-    </section>
+      <form v-if="step === 'email'" novalidate @submit.prevent="requestCode">
+        <label class="field">
+          <span class="field__label">E-mail</span>
+          <span v-if="config?.demo" id="email-hint" class="field__hint">W demo działają tylko adresy testowe: te powyżej albo dowolny w domenie example.com.</span>
+          <input ref="emailField" v-model="email" type="email" name="email" autocomplete="email" inputmode="email" required :aria-invalid="error ? 'true' : undefined" :aria-describedby="config?.demo ? 'email-hint login-error' : 'login-error'">
+        </label>
+        <p id="login-error" class="field__error" role="alert">{{ error }}</p>
+        <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Wysyłamy…' : 'Wyślij kod' }}</button>
+      </form>
 
-    <StaffPanelNote />
-    <p class="footer-note">
-      Studio Lumi to salon fikcyjny, a ta aplikacja jest częścią portfolio. Bez cookies śledzących i analityki; jedno ciasteczko trzyma sesję logowania.
-      <a href="https://lumi.lukaszzychal.dev/">Wszystkie etapy projektu Lumi</a>
-    </p>
+      <form v-else novalidate @submit.prevent="verify">
+        <p class="notice" role="status">{{ message }}</p>
+        <label class="field">
+          <span class="field__label">Kod z wiadomości</span>
+          <span id="code-hint" class="field__hint">6 cyfr, wysłany na {{ email }}</span>
+          <input ref="codeField" v-model="code" class="code-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required :aria-invalid="error ? 'true' : undefined" aria-describedby="code-hint code-error">
+        </label>
+        <p id="code-error" class="field__error" role="alert">{{ error }}</p>
+        <button type="submit" class="btn btn--block" :disabled="sending">{{ sending ? 'Sprawdzamy…' : 'Zaloguj się' }}</button>
+        <div class="row"><button type="button" class="btn btn--ghost" @click="restart">Zmień adres lub wyślij kod ponownie</button></div>
+
+        <section v-if="demoMail" class="card gap-section" aria-labelledby="mail-title">
+          <h2 id="mail-title">Wiadomość, którą właśnie wysłaliśmy</h2>
+          <p class="card__meta">W demo maile trafiają do skrzynki testowej salonu, więc pokazujemy ją tutaj.</p>
+          <p class="gap-top"><strong>{{ demoMail.subject }}</strong></p>
+          <p class="mail-preview">{{ demoMail.text }}</p>
+        </section>
+      </form>
+
+      <section v-if="config?.demo" class="card gap-section" aria-labelledby="demo-title">
+        <h2 id="demo-title">Albo bez kodu</h2>
+        <p class="card__meta">Te same konta demo jednym kliknięciem. Zmiany znikają w nocy.</p>
+        <div class="row">
+          <button type="button" class="btn btn--ghost" :disabled="sending" @click="demo('client')">Wejdź jako klientka (demo)</button>
+          <button type="button" class="btn btn--ghost" :disabled="sending" @click="demo('owner')">Wejdź jako właścicielka (demo)</button>
+        </div>
+      </section>
+
+      <StaffPanelNote />
+      <p class="footer-note">
+        Studio Lumi to salon fikcyjny, a ta aplikacja jest częścią portfolio. Bez cookies śledzących i analityki; jedno ciasteczko trzyma sesję logowania.
+        <a href="https://lumi.lukaszzychal.dev/">Wszystkie etapy projektu Lumi</a>
+      </p>
+    </div>
   </div>
 </template>
