@@ -1,0 +1,99 @@
+# Demo server stack for A5 "Lumi Cloud" (COMPOSE_FILE=docker-compose.server.yml in the server's .env, see docs/DEPLOY.md).
+# Standalone, not an overlay of docker-compose.yml: the local file bind-mounts the source and publishes ports, the server
+# runs the baked production image and publishes nothing. Caddy (the only public entry, shared network "proxy") reaches
+# the app as lumi-cloud-app-1:8080. Mailpit's UI stays on 127.0.0.1 (SSH tunnel).
+name: lumi-cloud
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    target: production
+  image: lumi-cloud-app:${IMAGE_TAG:-current}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    MAIL_PORT: "1025"
+    SESSION_SECURE_COOKIE: "true"
+  volumes:
+    # Report exports: written by the queue worker, streamed by the app.
+    - exports:/var/www/html/storage/app/private
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  app:
+    <<: *app
+    networks: [default, proxy]
+    mem_limit: 384m
+
+  queue:
+    <<: *app
+    command: ["php", "/var/www/html/artisan", "queue:work", "--sleep=2", "--tries=3", "--max-time=3600", "--memory=128"]
+    stop_signal: SIGTERM
+    healthcheck: { disable: true }
+    mem_limit: 192m
+
+  scheduler:
+    <<: *app
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    stop_signal: SIGTERM
+    healthcheck: { disable: true }
+    mem_limit: 128m
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?set DB_DATABASE in .env}
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Queue, cache and sessions only; the nightly reset empties it anyway, so no persistence.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    mem_limit: 96m
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: "200"
+    ports: ["127.0.0.1:${MAIL_UI_PORT:-8028}:8025"]
+    mem_limit: 64m
+
+volumes:
+  pgdata:
+  exports:
+
+networks:
+  proxy:
+    external: true

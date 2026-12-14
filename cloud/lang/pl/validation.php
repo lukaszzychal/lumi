@@ -1,0 +1,62 @@
+<?php
+
+// Polish validation messages for the rules this app uses. Feature-specific wording lives in the FormRequests.
+return [
+    'accepted' => 'To pole trzeba zaakceptować.',
+    'after' => 'Data musi być późniejsza niż :date.',
+    'after_or_equal' => 'Data końcowa nie może być wcześniejsza niż początkowa.',
+    'array' => 'Nieprawidłowa lista.',
+    'before' => 'Data musi być wcześniejsza niż :date.',
+    'before_or_equal' => 'Data nie może być późniejsza niż :date.',
+    'boolean' => 'Nieprawidłowa wartość.',
+    'can' => 'Nie masz uprawnień do tej wartości.',
+    'date' => 'Podaj poprawną datę.',
+    'date_format' => 'Nieprawidłowy format (oczekiwany :format).',
+    'decimal' => 'Podaj liczbę z :decimal miejscami po przecinku.',
+    'different' => 'Wartości muszą się różnić.',
+    'email' => 'To nie wygląda na adres e-mail.',
+    'distinct' => 'Wartości nie mogą się powtarzać.',
+    'enum' => 'Wybierz jedną z opcji.',
+    'exists' => 'Wybrana pozycja nie istnieje.',
+    'gt' => ['numeric' => 'Wartość musi być większa niż :value.'],
+    'gte' => ['numeric' => 'Wartość musi wynosić co najmniej :value.'],
+    'in' => 'Wybierz jedną z opcji.',
+    'integer' => 'Podaj liczbę całkowitą.',
+    'lt' => ['numeric' => 'Wartość musi być mniejsza niż :value.'],
+    'lte' => ['numeric' => 'Wartość może wynosić najwyżej :value.'],
+    'max' => [
+        'array' => 'Najwyżej :max pozycji.',
+        'numeric' => 'Wartość może wynosić najwyżej :max.',
+        'string' => 'Najwyżej :max znaków.',
+    ],
+    'min' => [
+        'array' => 'Co najmniej :min pozycji.',
+        'numeric' => 'Wartość musi wynosić co najmniej :min.',
+        'string' => 'Co najmniej :min znaków.',
+    ],
+    'multiple_of' => 'Wartość musi być wielokrotnością :value.',
+    'numeric' => 'Podaj liczbę.',
+    'required' => 'To pole jest wymagane.',
+    'regex' => 'Nieprawidłowy format.',
+    'required_if' => 'To pole jest wymagane.',
+    'required_with' => 'To pole jest wymagane.',
+    'required_without' => 'Uzupełnij to pole albo pole :values.',
+    'size' => [
+        'array' => 'Lista musi mieć :size pozycji.',
+        'numeric' => 'Wartość musi wynosić :size.',
+        'string' => 'Wymagane dokładnie :size znaków.',
+    ],
+    'string' => 'Podaj tekst.',
+    'unique' => 'Taka wartość już istnieje.',
+    'url' => 'Podaj poprawny adres (https://…).',
+
+    'custom' => [
+        'client_id' => ['required' => 'Wybierz klientkę lub klienta.'],
+        'stylist_id' => ['required' => 'Wybierz stylistkę.'],
+        'salon_service_id' => ['required' => 'Wybierz usługę.'],
+        'product_id' => ['required' => 'Wybierz produkt.'],
+        'salon_id' => ['required' => 'Wybierz salon.'],
+    ],
+
+    'attributes' => [],
+];

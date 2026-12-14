@@ -1,0 +1,15 @@
+# A5 "Lumi Cloud" (Portfolio360). Goes to /srv/proxy/sites/lumi-cloud.caddy.
+# The app sets CSP, frame, referrer and robots headers (SecurityHeaders) and nginx in the image sets HSTS;
+# Caddy only replaces the robots header on everything (static files too) and hides server names.
+lumi-cloud.lukaszzychal.dev {
+	header {
+		>X-Robots-Tag "noindex, nofollow"
+		-Server
+		-X-Powered-By
+	}
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy lumi-cloud-app-1:8080
+}
