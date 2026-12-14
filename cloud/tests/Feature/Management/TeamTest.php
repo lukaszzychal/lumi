@@ -3,6 +3,7 @@
 use App\Domain\Access\Role;
 use App\Domain\Billing\Plan;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Tests\Support\DemoChain;
 
 beforeEach(function () {
@@ -57,12 +58,13 @@ it('protects demo logins: e-mail, role, salon and active state stay', function (
 
 it('switches a person off: no login, no calendar column, no plan seat', function () {
     $c = $this->chain;
-    $c->stylist->forceFill(['password' => 'tajne-haslo-123'])->save();
+    $password = Str::random(24); // generated, so no password-like literal sits in the repo
+    $c->stylist->forceFill(['password' => $password])->save();
 
     $this->actingAs($c->owner)->put("/zespol/{$c->stylist->id}", personPayload($c->stylist, ['is_active' => false]))->assertSessionHasNoErrors();
     $this->app['auth']->forgetGuards();
 
-    $this->post('/logowanie', ['email' => $c->stylist->email, 'password' => 'tajne-haslo-123'])->assertSessionHasErrors('email');
+    $this->post('/logowanie', ['email' => $c->stylist->email, 'password' => $password])->assertSessionHasErrors('email');
     $this->actingAs($c->stylist->fresh())->get('/moj-dzien')->assertRedirect('/logowanie');
     $this->actingAs($c->reception)->get('/wizyty/nowa')->assertInertia(fn ($page) => $page->where('stylists', []));
 });
