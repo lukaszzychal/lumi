@@ -42,7 +42,7 @@ Bez kluczy aplikacja działa normalnie: „Abonament” pokazuje plan, limity i 
 2. Wpisz je w `cloud/.env` edytorem: `STRIPE_KEY=pk_test_…` i `STRIPE_SECRET=sk_test_…` (plik nie trafia do gita).
 3. `make stripe-prices` — zakłada (albo znajduje) trzy ceny miesięczne Start / Salon / Sieć w PLN, zapisuje ich identyfikatory do `.env` i restartuje aplikację. Wymaga `jq`.
 4. W drugim terminalu: `stripe login` (raz), potem `make stripe-listen` — Stripe CLI przekazuje webhooki na `localhost:8090/stripe/webhook`, a jej sekret trafia do `.env`. Zostaw uruchomione.
-5. Zaloguj się jako „Właścicielka sieci”, otwórz „Abonament”, kliknij „Wybierz ten plan” i zapłać kartą `4242 4242 4242 4242` (dowolna przyszła data, dowolny CVC). Po powrocie plan sieci zmienia się po webhooku (odśwież stronę), a „Faktury i karta” otwiera portal klienta Stripe.
+5. Zaloguj się jako „Właścicielka sieci”, otwórz „Abonament”, kliknij „Opłać ten plan” (sieć demo jest na planie Sieć w okresie próbnym) i zapłać kartą `4242 4242 4242 4242` (dowolna przyszła data, dowolny CVC). Po powrocie subskrypcja jest aktywna po webhooku (odśwież stronę); inny plan zmienia już tę samą subskrypcję, a mniejszy jest dostępny, gdy salony i zespół mieszczą się w jego limitach. „Faktury i karta” otwiera portal klienta Stripe.
 
 Na serwerze to samo robi `server/stripe-sandbox.sh` (docs/DEPLOY.md, krok 6).
 

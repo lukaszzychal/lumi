@@ -49,7 +49,7 @@ Stan: **wdrożone 2026-12-14**: https://lumi-cloud.lukaszzychal.dev (przebieg ni
 ### Krok 6 dla autora (Stripe, tryb testowy)
 1. `ssh portfolio-demo`, potem `cd /srv/apps/lumi-cloud` i edytorem (`nano .env`) wpisać `STRIPE_KEY=pk_test_…` i `STRIPE_SECRET=sk_test_…` z panelu Stripe w trybie testowym (Developers → API keys). Klucze nie trafiają do czatu ani do gita.
 2. `bash server/stripe-sandbox.sh` (wymaga `jq` na serwerze): zakłada albo znajduje 3 ceny (Start, Salon, Sieć), endpoint webhooka `https://lumi-cloud.lukaszzychal.dev/stripe/webhook`, zapisuje id cen i sekret webhooka do `.env` bez wypisywania i odtwarza kontenery.
-3. Sprawdzić: zalogować się jako „Właścicielka sieci”, „Abonament”, „Wybierz ten plan”, karta `4242 4242 4242 4242`; po powrocie plan się zmienia, a w Stripe (Developers → Webhooks) odpowiedzi to 200.
+3. Sprawdzić: zalogować się jako „Właścicielka sieci”, „Abonament”, „Opłać ten plan” (demo jest na planie Sieć w okresie próbnym), karta `4242 4242 4242 4242`; po powrocie plan się zmienia, a w Stripe (Developers → Webhooks) odpowiedzi to 200.
 
 ## Aktualizacja
 Skopiować nowe pliki, potem `server/update.sh`: oznacza bieżący obraz jako `lumi-cloud-app:previous`, buduje nowy, odtwarza `app`, `queue`, `scheduler`, robi reset demo (schemat mógł się zmienić) i sprawdza strony.

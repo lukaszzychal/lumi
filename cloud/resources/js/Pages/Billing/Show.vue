@@ -13,6 +13,7 @@ const props = defineProps<{
     plans: { value: string; label: string; price: string; limits: { salons: number; staff: number; smsPerMonth: number }; canCheckout: boolean; blockedBecause: string | null }[];
     sandbox: { ready: boolean; state: string; message: string; adminNote: string | null };
     hasCustomer: boolean;
+    hasActiveSubscription: boolean;
 }>();
 
 const usageLabels = { salons: 'Salony', staff: 'Konta w zespole', sms: 'SMS w tym miesiącu' } as const;
@@ -61,7 +62,10 @@ function checkout(plan: string): void {
                     <li>do {{ p.limits.staff }} kont w zespole</li>
                     <li>{{ p.limits.smsPerMonth }} SMS miesięcznie</li>
                 </ul>
-                <p v-if="p.value === plan" class="label">Twój plan</p>
+                <template v-if="p.value === plan">
+                    <p class="label">Twój plan</p>
+                    <button v-if="p.canCheckout && !hasActiveSubscription" type="button" class="btn btn-small" @click="checkout(p.value)">Opłać ten plan<span class="sr-only">: {{ p.label }}</span></button>
+                </template>
                 <p v-else-if="p.canCheckout && p.blockedBecause" class="muted" style="font-size: 14px; margin: 0">{{ p.blockedBecause }}</p>
                 <button v-else-if="p.canCheckout" type="button" class="btn btn-small" @click="checkout(p.value)">Wybierz ten plan<span class="sr-only">: {{ p.label }}</span></button>
             </article>

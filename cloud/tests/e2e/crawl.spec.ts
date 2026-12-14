@@ -8,7 +8,7 @@ import { loginAs, type Persona } from './support';
  */
 const personas: Persona[] = ['wlascicielka', 'kierowniczka', 'stylistka', 'recepcja'];
 const SKIP = /^\/(admin|logowanie|wyloguj|stripe)|\/pobierz$/;
-const RISKY_BUTTON = /Wyloguj|archiwum|Usuń|Wyłącz konto|Zamknij salon|Przywróć|Otwórz ponownie|Wybierz ten plan|Faktury/i;
+const RISKY_BUTTON = /Wyloguj|archiwum|Usuń|Wyłącz konto|Zamknij salon|Przywróć|Otwórz ponownie|Wybierz ten plan|Opłać ten plan|Faktury/i;
 const PER_SHAPE = 2;
 const MAX_PAGES = 70;
 

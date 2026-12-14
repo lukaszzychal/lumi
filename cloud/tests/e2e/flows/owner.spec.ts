@@ -20,7 +20,7 @@ test('owner sees the billing sandbox state and the plan limits', async ({ page }
     await loginAs(page, 'wlascicielka');
     await page.goto('/abonament');
     await expect(page.getByRole('heading', { name: 'Abonament' })).toBeVisible();
-    await expect(page.getByText(/Zmiana planu jest w tym demo wyłączona|Zmianę planu możesz przetestować/)).toBeVisible();
+    await expect(page.getByText(/Zmiana planu jest w tym demo wyłączona|Płatność możesz przetestować/)).toBeVisible();
     await expect(page.getByRole('row', { name: /Salony/ })).toContainText('3 z 10');
 });
 

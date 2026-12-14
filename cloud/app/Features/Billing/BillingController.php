@@ -53,6 +53,7 @@ final class BillingController extends Controller
                 'adminNote' => $state->forAdmin() ?? $this->missingPricesNote($state->isReady()),
             ],
             'hasCustomer' => $tenant->hasStripeId(),
+            'hasActiveSubscription' => $subscription !== null && $subscription->valid(),
         ]);
     }
 
@@ -72,6 +73,19 @@ final class BillingController extends Controller
         $blockedBecause = $this->allowance->whyPlanDoesNotFit($tenant, $plan);
         if ($blockedBecause !== null) {
             return back()->with('error', $blockedBecause);
+        }
+
+        // A paying chain changes the price of its one subscription; a second Checkout would start a second subscription.
+        $subscription = $tenant->subscription('default');
+        if ($subscription !== null && $subscription->valid()) {
+            if ($subscription->stripe_price === $price) {
+                return back()->with('error', 'To już jest Twój plan.');
+            }
+            $subscription->swap($price);
+            $tenant->plan = $plan;
+            $tenant->save();
+
+            return redirect('/abonament')->with('success', "Zmieniono plan na {$plan->label()}. Stripe rozliczy różnicę w następnej fakturze testowej.");
         }
 
         $checkout = $tenant->newSubscription('default', $price)->checkout([

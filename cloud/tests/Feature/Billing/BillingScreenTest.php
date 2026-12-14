@@ -36,3 +36,18 @@ it('does not offer a plan smaller than what the chain already uses', function ()
         ->assertRedirect('/abonament')
         ->assertSessionHas('error', fn ($error) => str_starts_with($error, 'Plan Start pozwala'));
 });
+
+it('lets a chain on trial pay for its current plan but not buy it twice once subscribed', function () {
+    config(['cashier.key' => 'pk_test_x', 'cashier.secret' => 'sk_test_x', 'lumi.stripe_prices' => ['start' => 'price_a', 'salon' => 'price_b', 'siec' => 'price_c']]);
+    $c = DemoChain::create();
+
+    $this->actingAs($c->owner)->get('/abonament')->assertInertia(fn ($page) => $page->where('hasActiveSubscription', false));
+
+    $c->tenant->subscriptions()->create(['type' => 'default', 'stripe_id' => 'sub_test', 'stripe_status' => 'active', 'stripe_price' => 'price_c', 'quantity' => 1]);
+
+    $owner = $c->owner->fresh();
+    $this->actingAs($owner)->get('/abonament')->assertInertia(fn ($page) => $page->where('hasActiveSubscription', true));
+    $this->actingAs($owner)->from('/abonament')->post('/abonament/checkout', ['plan' => 'siec'])
+        ->assertRedirect('/abonament')
+        ->assertSessionHas('error', 'To już jest Twój plan.');
+});
