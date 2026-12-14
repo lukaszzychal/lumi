@@ -22,6 +22,12 @@ final readonly class PlanLimits
         return $currentStaff < $this->staff;
     }
 
+    /** SMS are left out on purpose: the monthly count starts again, salons and accounts do not. */
+    public function fitsCurrentUse(int $salons, int $staff): bool
+    {
+        return $salons <= $this->salons && $staff <= $this->staff;
+    }
+
     public function smsLeft(int $sentThisMonth): int
     {
         return max(0, $this->smsPerMonth - $sentThisMonth);

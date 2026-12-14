@@ -10,7 +10,7 @@ const props = defineProps<{
     trialEndsAt: string | null;
     subscription: { status: string; endsAt: string | null } | null;
     usage: Record<'salons' | 'staff' | 'sms', { used: number; limit: number }>;
-    plans: { value: string; label: string; price: string; limits: { salons: number; staff: number; smsPerMonth: number }; canCheckout: boolean }[];
+    plans: { value: string; label: string; price: string; limits: { salons: number; staff: number; smsPerMonth: number }; canCheckout: boolean; blockedBecause: string | null }[];
     sandbox: { ready: boolean; state: string; message: string; adminNote: string | null };
     hasCustomer: boolean;
 }>();
@@ -62,6 +62,7 @@ function checkout(plan: string): void {
                     <li>{{ p.limits.smsPerMonth }} SMS miesięcznie</li>
                 </ul>
                 <p v-if="p.value === plan" class="label">Twój plan</p>
+                <p v-else-if="p.canCheckout && p.blockedBecause" class="muted" style="font-size: 14px; margin: 0">{{ p.blockedBecause }}</p>
                 <button v-else-if="p.canCheckout" type="button" class="btn btn-small" @click="checkout(p.value)">Wybierz ten plan<span class="sr-only">: {{ p.label }}</span></button>
             </article>
         </div>

@@ -47,8 +47,26 @@ enum Plan: string
         return "Plan {$this->label()} pozwala na {$this->limits()->staff} aktywnych kont w zespole. Zmień plan albo wyłącz konto osoby, która już nie pracuje.";
     }
 
+    public function tooSmallMessage(int $salons, int $staff): string
+    {
+        $limits = $this->limits();
+        $salonWord = self::polishPlural($limits->salons, 'salon', 'salony', 'salonów');
+        $staffWord = self::polishPlural($limits->staff, 'konto', 'konta', 'kont');
+
+        return "Plan {$this->label()} pozwala na {$limits->salons} {$salonWord} i {$limits->staff} {$staffWord} w zespole, a teraz masz otwarte salony: {$salons} i aktywne konta: {$staff}. Zamknij salon albo wyłącz konta, zanim wybierzesz ten plan.";
+    }
+
     public function salonLimitMessage(): string
     {
         return "Plan {$this->label()} pozwala na liczbę salonów: {$this->limits()->salons}, i ten limit jest już wykorzystany. Aby dodać kolejny salon, zmień plan w zakładce Abonament.";
+    }
+
+    private static function polishPlural(int $n, string $one, string $few, string $many): string
+    {
+        if ($n === 1) {
+            return $one;
+        }
+
+        return in_array($n % 10, [2, 3, 4], true) && ! in_array($n % 100, [12, 13, 14], true) ? $few : $many;
     }
 }

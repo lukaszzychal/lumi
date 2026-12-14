@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Billing;
 
+use App\Domain\Billing\Plan;
 use App\Features\Messaging\SmsOutbox;
 use App\Models\Salon;
 use App\Models\Tenant;
@@ -31,6 +32,15 @@ final class PlanAllowance
     public function canAddStaff(Tenant $tenant): bool
     {
         return $tenant->plan->limits()->allowsAnotherStaffMember($this->staff($tenant));
+    }
+
+    /** Why the chain cannot move to this plan now, or null when its salons and team fit. */
+    public function whyPlanDoesNotFit(Tenant $tenant, Plan $plan): ?string
+    {
+        $salons = $this->salons($tenant);
+        $staff = $this->staff($tenant);
+
+        return $plan->limits()->fitsCurrentUse($salons, $staff) ? null : $plan->tooSmallMessage($salons, $staff);
     }
 
     /** @return array{salons: array{used: int, limit: int}, staff: array{used: int, limit: int}, sms: array{used: int, limit: int}} */

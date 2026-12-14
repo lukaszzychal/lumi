@@ -44,6 +44,7 @@ final class BillingController extends Controller
                 'price' => Money::format($plan->monthlyPriceGrosze()),
                 'limits' => (array) $plan->limits(),
                 'canCheckout' => $state->isReady() && $this->sandbox->priceFor($plan) !== null,
+                'blockedBecause' => $this->allowance->whyPlanDoesNotFit($tenant, $plan),
             ], Plan::cases()),
             'sandbox' => [
                 'ready' => $state->isReady(),
@@ -68,6 +69,10 @@ final class BillingController extends Controller
         $user = $request->user();
         $tenant = $user->tenant;
         abort_if($tenant === null, 404);
+        $blockedBecause = $this->allowance->whyPlanDoesNotFit($tenant, $plan);
+        if ($blockedBecause !== null) {
+            return back()->with('error', $blockedBecause);
+        }
 
         $checkout = $tenant->newSubscription('default', $price)->checkout([
             'success_url' => url('/abonament?checkout=ok'),

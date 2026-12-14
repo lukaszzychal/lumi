@@ -15,6 +15,17 @@ it('limits salons, staff and SMS per plan', function () {
         ->and($start->smsLeft(500))->toBe(0);
 });
 
+it('fits a plan only when open salons and active staff are within its limits', function () {
+    $salon = Plan::Salon->limits();
+
+    expect($salon->fitsCurrentUse(salons: 2, staff: 12))->toBeTrue()
+        ->and($salon->fitsCurrentUse(salons: 3, staff: 5))->toBeFalse()
+        ->and($salon->fitsCurrentUse(salons: 1, staff: 13))->toBeFalse()
+        ->and(Plan::Start->tooSmallMessage(salons: 3, staff: 16))
+        ->toBe('Plan Start pozwala na 1 salon i 4 konta w zespole, a teraz masz otwarte salony: 3 i aktywne konta: 16. Zamknij salon albo wyłącz konta, zanim wybierzesz ten plan.')
+        ->and(Plan::Salon->tooSmallMessage(salons: 3, staff: 16))->toStartWith('Plan Salon pozwala na 2 salony i 12 kont w zespole,');
+});
+
 it('orders plans from smallest to largest', function () {
     expect(Plan::Start->limits()->salons)->toBeLessThan(Plan::Salon->limits()->salons)
         ->and(Plan::Salon->limits()->salons)->toBeLessThan(Plan::Chain->limits()->salons)
