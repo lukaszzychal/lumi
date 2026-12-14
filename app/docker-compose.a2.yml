@@ -1,0 +1,24 @@
+# A4 overlay on the A2 bookings stack: mounts the lumi-client plugin into the same WordPress and passes its settings.
+# Used with ../bookings/docker-compose.yml (locally through app/Makefile; on the server see docs/DEPLOY.md).
+# A4_PLUGIN_DIR is an absolute path, because relative paths would resolve against bookings/.
+x-a4-env: &a4-env
+  LUMI_CLIENT_SECRET: ${LUMI_CLIENT_SECRET:?set LUMI_CLIENT_SECRET (make env)}
+  LUMI_CLIENT_DEMO: ${LUMI_CLIENT_DEMO:-0}
+  LUMI_VAPID_PUBLIC_KEY: ${LUMI_VAPID_PUBLIC_KEY:-}
+  LUMI_VAPID_PRIVATE_KEY: ${LUMI_VAPID_PRIVATE_KEY:-}
+  LUMI_VAPID_SUBJECT: ${LUMI_VAPID_SUBJECT:-mailto:salon@lumi.example}
+  # Local tests only (app/Makefile): one extra push host that never resolves, so tests send nothing out.
+  LUMI_PUSH_TEST_HOST: ${LUMI_PUSH_TEST_HOST:-}
+  LUMI_APP_URL: ${LUMI_APP_URL:-}
+  # Local only (app/Makefile); unset on the server, where WordPress gives its own login address.
+  LUMI_STAFF_PANEL_URL: ${LUMI_STAFF_PANEL_URL:-}
+
+services:
+  wordpress:
+    environment: *a4-env
+    volumes:
+      - ${A4_PLUGIN_DIR:?set A4_PLUGIN_DIR}:/var/www/html/wp-content/plugins/lumi-client
+  wpcli:
+    environment: *a4-env
+    volumes:
+      - ${A4_PLUGIN_DIR}:/var/www/html/wp-content/plugins/lumi-client

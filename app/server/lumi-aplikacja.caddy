@@ -1,0 +1,13 @@
+# A4 "Lumi Klientka" (Portfolio360). Goes to /srv/proxy/sites/lumi-aplikacja.caddy.
+# TLS and the public entry only; the app's own headers, CSP and the /wp-json proxy live in server/Caddyfile.app.
+lumi-aplikacja.lukaszzychal.dev {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	encode zstd gzip
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy lumi-aplikacja-web-1:80
+}

@@ -1,0 +1,28 @@
+# A4 on the demo server: one small Caddy container with the static app (build/site) and the generated CSP.
+# It joins the shared "proxy" network; the public Caddy reaches it as lumi-aplikacja-web-1:80 (server/lumi-aplikacja.caddy),
+# and it reaches the A2 WordPress as lumi-rezerwacje-wordpress-1:80. No ports are published.
+name: lumi-aplikacja
+
+services:
+  web:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - ./server/Caddyfile.app:/etc/caddy/Caddyfile:ro
+      - ./build/csp.caddy:/etc/caddy/csp.caddy:ro
+      - ./build/site:/srv/site:ro
+    tmpfs: [/data, /config]
+    networks: [proxy]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/logowanie"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits: { memory: 64m }
+
+networks:
+  proxy:
+    external: true
