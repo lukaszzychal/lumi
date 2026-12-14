@@ -1,6 +1,6 @@
 # Wdrożenie A4 na serwer demo (runbook)
 
-Stan: **przygotowane, niewdrożone** (2026-12-10). Wdrożenie, DNS i zmiany na serwerze tylko po zgodzie autora.
+Stan: **wdrożone 2026-12-14** na serwerze demo (alias `portfolio-demo`), za zgodą autora. https://lumi-aplikacja.lukaszzychal.dev
 
 ## Co gdzie działa
 | Element | Rozwiązanie |
@@ -51,3 +51,14 @@ Kolejność ma znaczenie: najpierw A2 (`server/demo-reset.sh` A2 przywraca złot
 
 ## Próba lokalna (2026-12-10)
 Kontener z `server/Caddyfile.app` uruchomiony lokalnie przy stosie A4 (`lumi-a4`, alias `lumi-rezerwacje-wordpress-1`): `/punkty` 200 z CSP i `noindex`, `/wp-json/lumi-client/v1/config` przechodzi do WordPressa, `/wp-json/lumi/v1/services` zwraca 404. Oba pliki Caddy przechodzą `caddy validate`. Skrypty serwerowe sprawdzone składniowo (`bash -n`); na serwerze nie były uruchamiane.
+
+## Wdrożenie 2026-12-14
+- A2: nowa wtyczka (4 pliki: `AvailabilityCalculator`, `CancellationPolicy`, `ReminderJob`, `Rest`; poza nimi serwer był równy `main`), reset, `up -d --wait`, nowy złoty stan; zadania cron `lumi_send_reminders` i `lumi_send_follow_ups` co godzinę.
+- DNS: rekord A `lumi-aplikacja` → 156.67.101.245, tylko DNS. Certyfikat Let's Encrypt wystawiony przez Caddy.
+- `server/install.sh`: `.env` A2 uzupełniony (kopia `.env.bak-2026-12-14`), wtyczka aktywna, dane demo (7 wizyt klientki, 488 wizyt historii), kontener `lumi-aplikacja-web-1` zdrowy, złoty stan A2 z tabelami A4.
+- Caddy: `/srv/proxy/sites/lumi-aplikacja.caddy`, `caddy validate` przed przeładowaniem; inne pliki stron bez zmian.
+- Reset: wpis `lumi-aplikacja` po `lumi-rezerwacje` (kopia `projects.conf.bak-2026-12-14`); próbny reset całości: glina, lumi-rezerwacje, lumi-aplikacja (12 s), lumi-sklep: wszystkie OK.
+- Weryfikacja na żywo (Chromium, 390 i 1440 px): logowanie kodem (`klientka@lumi.example`, kod na ekranie), oba przyciski demo, historia, odwołanie wizyty, rezerwacja „Umów ponownie”, wymiana punktów, ekran powiadomień, eksport JSON, statystyki (4/8/12 tygodni), brak błędów w konsoli. Nagłówki: CSP z hashami, `X-Robots-Tag: noindex, nofollow` (także w API), meta `robots`, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP; inne `/wp-json/` → 404. WordPress widzi publiczny adres odwiedzającego (nie z sieci Dockera). Panel A2: `demo` / `lumi-demo` → `admin.php?page=lumi-panel`, z informacją o aplikacji na ekranie logowania. lumi-rezerwacje i lumi-sklep: 200.
+- Lighthouse mobile na żywo: logowanie 89–100, start 100, punkty 100, statystyki 99; dostępność i dobre praktyki 100; SEO niskie celowo (`noindex`). Pierwszy pomiar logowania pokazał CLS 0,37 (ramka „Konta demo” pojawiała się nad formularzem po pobraniu konfiguracji); poprawione tego samego dnia (ekran pokazuje się w całości po konfiguracji), wdrożone przez `server/update.sh`, CLS 0.
+- Nie sprawdzone automatem: powiadomienie testowe na prawdziwym Androidzie i iPhonie (po dodaniu do ekranu początkowego) oraz tryb offline na telefonie; do przejścia ręcznie.
+
