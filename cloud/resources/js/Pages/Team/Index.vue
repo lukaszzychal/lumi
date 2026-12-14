@@ -124,9 +124,11 @@ function submit(): void {
                     <td data-label="Rola">{{ p.roleLabel }}</td>
                     <td data-label="Salon">{{ p.salon }}</td>
                     <td data-label="Konto">
-                        <span v-if="p.active">aktywne</span>
-                        <span v-else class="badge badge-off">wyłączone</span>
-                        <template v-if="p.demo"> · demo</template>
+                        <span class="account-status">
+                            <span v-if="p.active">aktywne</span>
+                            <span v-else class="badge badge-off">wyłączone</span>
+                            <template v-if="p.demo"> · demo</template>
+                        </span>
                     </td>
                     <td>
                         <div class="row-actions">
@@ -146,3 +148,8 @@ function submit(): void {
         </table>
     </div>
 </template>
+
+<style scoped>
+/* Keeps "aktywne · demo" together in the stacked mobile table. */
+.account-status { white-space: nowrap; }
+</style>
