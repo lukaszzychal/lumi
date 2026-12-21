@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly run, so advisories published after the last push still fail the dependency audits.
+  schedule:
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
@@ -77,9 +80,9 @@ jobs:
           php-version: "8.4"
           tools: composer
 
-      - name: A1 site (types, build, tests)
+      - name: A1 site (types, build, tests, dependency audit)
         working-directory: site
-        run: npm ci && npx astro check && npm run build && npm test
+        run: npm ci && npx astro check && npm run build && npm test && npm audit --omit=dev --audit-level=high
 
       - name: A2 booking plugin (tests, dependency audit)
         working-directory: bookings/plugins/lumi-booking
@@ -93,9 +96,16 @@ jobs:
         working-directory: bookings/plugins/lumi-booking/admin
         run: npm ci && npm test && npm run typecheck && npm run build && npm audit --omit=dev --audit-level=high
 
-      - name: Hub (build, tests)
+      - name: Hub (build, tests, dependency audit)
         working-directory: hub
-        run: npm ci && make test
+        run: npm ci && make test && npm audit --omit=dev --audit-level=high
+
+      # Browser test harnesses: no install needed, npm audit reads the lockfile.
+      - name: Test harnesses (dependency audit)
+        run: |
+          for dir in bookings/tests/a11y bookings/tests/gallery shop/tests/e2e; do
+            (cd "$dir" && npm audit --omit=dev --audit-level=high)
+          done
 
       - name: Secrets scan (Gitleaks)
         uses: gitleaks/gitleaks-action@v2

@@ -11,7 +11,8 @@
 	}
 }
 
-:80 {
+# Shared by normal responses and error pages (handle_errors), so a 404 carries the same headers.
+(app_headers) {
 	import /etc/caddy/csp.caddy
 	header {
 		X-Robots-Tag "noindex, nofollow"
@@ -22,6 +23,10 @@
 		X-Frame-Options "DENY"
 		-Server
 	}
+}
+
+:80 {
+	import app_headers
 
 	handle /wp-json/lumi-client/* {
 		reverse_proxy lumi-rezerwacje-wordpress-1:80
@@ -33,7 +38,17 @@
 		root * /srv/site
 		header /_nuxt/* Cache-Control "public, max-age=31536000, immutable"
 		header /sw.js Cache-Control "no-cache"
-		try_files {path} {path}/index.html /200.html
+		# Every route is prerendered ({path}/index.html), so no SPA fallback: an unknown address is a real 404.
+		try_files {path} {path}/index.html
 		file_server
+	}
+
+	handle_errors 404 {
+		import app_headers
+		root * /srv/site
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
 	}
 }

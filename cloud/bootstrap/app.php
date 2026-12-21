@@ -18,7 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [HandleInertiaRequests::class, SecurityHeaders::class]);
+        // Global, not in the web group: redirects, 404 pages and /up must carry the headers too.
+        $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: [HandleInertiaRequests::class]);
         $middleware->alias(['tenant' => ScopeToTenant::class]);
         // The tenant must be known before {model} parameters are resolved, otherwise the scope hides everything.
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: ScopeToTenant::class);
