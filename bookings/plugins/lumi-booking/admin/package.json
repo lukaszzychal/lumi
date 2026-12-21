@@ -10,15 +10,15 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.0",
-    "@vue/test-utils": "^2.4.6",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
     "jsdom": "^26.0.0",
-    "typescript": "~5.8.0",
+    "typescript": "~5.9.3",
     "vite": "^7.0.0",
     "vitest": "^3.2.0",
-    "vue-tsc": "^3.0.0"
+    "vue-tsc": "^3.4.3"
   }
 }
