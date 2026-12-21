@@ -1,7 +1,7 @@
 # Lumi Cloud image: one image for the web app, the queue worker and the scheduler (different commands).
 # Base: serversideup/php (nginx + php-fpm, non-root www-data), plus intl and bcmath for Filament and Cashier.
 
-FROM serversideup/php:8.4-fpm-nginx AS base
+FROM serversideup/php:8.6-fpm-nginx AS base
 USER root
 RUN install-php-extensions intl bcmath
 COPY docker/nginx/security.conf /etc/nginx/server-opts.d/security.conf
